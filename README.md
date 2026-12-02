@@ -101,6 +101,12 @@ Bumping a shared version (Kotlin, Spring Boot, Java) is a one-line change in the
 | `./gradlew :services:auth:bootJar` | Build a runnable jar for **auth** |
 | `./gradlew projects` | Print the module tree |
 
+## Local runtime-configuration tracer
+
+For the local-only AWS migration configuration tracer, see
+[Local runtime configuration](docs/local-runtime-config.md). It has a separate
+core HTTP/Lambda artifact and does not package the prototype auth service.
+
 ## Auth service
 
 `services/auth` is a standalone Spring Boot service providing user registration, email verification, login, and JWT-based session management.
