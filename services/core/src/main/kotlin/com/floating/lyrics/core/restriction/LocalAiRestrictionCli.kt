@@ -1,6 +1,9 @@
 package com.floating.lyrics.core.restriction
 
 import java.nio.file.Path
+import java.nio.ByteBuffer
+import java.nio.charset.CodingErrorAction
+import java.util.Base64
 import kotlin.system.exitProcess
 import tools.jackson.databind.json.JsonMapper
 
@@ -13,7 +16,8 @@ object LocalAiRestrictionCli {
             .put("paidWorkAuthorized", false).put("authorization", "NONE_LOCAL_REHEARSAL")
         val code = try {
             val command = arguments.firstOrNull() ?: throw LocalRestrictionCommandException()
-            if (command !in setOf("initialize-synthetic", "disable-ai", "status")) throw LocalRestrictionCommandException()
+            if (command !in setOf("initialize-synthetic", "disable-ai", "disable-model", "status")) throw LocalRestrictionCommandException()
+            val disabling = command == "disable-ai" || command == "disable-model"
             val options = linkedMapOf<String, String>()
             var index = 1
             while (index < arguments.size) {
@@ -25,14 +29,18 @@ object LocalAiRestrictionCli {
                 if (options.putIfAbsent(option, value) != null) throw LocalRestrictionCommandException()
             }
             val required = setOf("--synthetic-local-only", "--state-directory", "--journal-directory") +
-                if (command == "disable-ai") setOf("--operation-id", "--reason") else emptySet()
+                (if (disabling) setOf("--operation-id", "--reason") else emptySet()) +
+                (if (command == "disable-model") setOf("--provider", "--family",
+                    if (options.containsKey("--model-id-base64")) "--model-id-base64" else "--model-id") else emptySet())
             if (options.keys != required) throw LocalRestrictionCommandException()
             val state = Path.of(options.getValue("--state-directory"))
             val journal = Path.of(options.getValue("--journal-directory"))
             if (!state.isAbsolute || !journal.isAbsolute) throw LocalRestrictionCommandException()
-            if (command == "disable-ai") {
+            if (disabling) {
                 LocalRestrictionFormat.validateCommand(options.getValue("--operation-id"), options.getValue("--reason"))
             }
+            val model = if (command == "disable-model") LocalModelTarget(options.getValue("--provider"),
+                options.getValue("--family"), modelId(options)) else null
             val store = LocalAiRestrictionStore(state, journal)
             when (command) {
                 "initialize-synthetic", "status" -> {
@@ -41,10 +49,13 @@ object LocalAiRestrictionCli {
                     output.put("restricted", status.restricted)
                     output.put("confirmedOperationCount", status.confirmedOperationCount)
                     output.put("unconfirmedOperationCount", status.unconfirmedOperationCount)
+                    output.put("globalAiRestricted", status.globalAiRestricted)
+                    output.put("modelRestrictionCount", status.modelTargets.size)
                     0
                 }
                 else -> {
-                    val result = store.disableAi(options.getValue("--operation-id"), options.getValue("--reason"))
+                    val result = if (model == null) store.disableAi(options.getValue("--operation-id"), options.getValue("--reason"))
+                        else store.disableModel(options.getValue("--operation-id"), options.getValue("--reason"), model)
                     output.put("outcome", if (result.confirmed) "CONFIRMED_LOCAL" else "UNCONFIRMED")
                         .put("restricted", true).put("operationId", result.operationId).put("recordedAt", result.recordedAt)
                     result.receiptSha256?.let { digest ->
@@ -65,5 +76,18 @@ object LocalAiRestrictionCli {
         }
         println(output.toString())
         exitProcess(code)
+    }
+
+    private fun modelId(options: Map<String, String>): String {
+        val encoded = options["--model-id-base64"] ?: return options.getValue("--model-id")
+        return try {
+            if (encoded.length > 4 * ((1_024 + 2) / 3)) throw LocalRestrictionCommandException()
+            val bytes = Base64.getDecoder().decode(encoded)
+            if (bytes.size > 1_024 || Base64.getEncoder().encodeToString(bytes) != encoded) throw LocalRestrictionCommandException()
+            Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString()
+        } catch (exception: Exception) {
+            throw LocalRestrictionCommandException()
+        }
     }
 }

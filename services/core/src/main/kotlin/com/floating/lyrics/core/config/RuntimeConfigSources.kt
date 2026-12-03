@@ -55,7 +55,8 @@ internal class RuntimeConfigSources {
                     val journal = Path.of(restrictionJournalDirectory)
                     if (!state.isAbsolute || !journal.isAbsolute) throw RuntimeConfigUnavailableException()
                     val status = LocalAiRestrictionStore(state, journal).status()
-                    if (status.restricted) baseline.restrictAi() else baseline
+                    val effective = if (status.globalAiRestricted) baseline.restrictAi() else baseline
+                    effective.restrictModels(status.modelTargets)
                 }
             } catch (exception: Exception) {
                 throw RuntimeConfigUnavailableException(exception)

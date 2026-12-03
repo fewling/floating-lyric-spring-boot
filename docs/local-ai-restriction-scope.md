@@ -1,5 +1,10 @@
 # Independent local AI-disable tracer (#318)
 
+This records the original global-only increment. The later
+[model-specific increment](local-model-restriction-scope.md) extends the local
+command/projection and supersedes the model-only exclusions below; it does not
+waive any production, cloud, clear or paid-admission gate.
+
 ## Approved parent scope and this increment
 
 Issue #318 requires separately permissioned owner-IAM disable/clear controls,

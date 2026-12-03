@@ -19,6 +19,8 @@ internal data class LocalRestrictionStatus(
     val restricted: Boolean,
     val confirmedOperationCount: Int,
     val unconfirmedOperationCount: Int,
+    val globalAiRestricted: Boolean,
+    val modelTargets: Set<LocalModelTarget>,
 )
 
 internal data class LocalDisableResult(
@@ -32,12 +34,18 @@ internal class LocalRestrictionUnavailableException : RuntimeException()
 internal class LocalRestrictionConflictException : RuntimeException()
 internal class LocalRestrictionCommandException : RuntimeException()
 
-internal data class LocalAuditEvent(val operationId: String, val recordedAt: String, val reasonCode: String)
+internal data class LocalAuditEvent(
+    val operationId: String,
+    val recordedAt: String,
+    val reasonCode: String,
+    val target: LocalModelTarget? = null,
+)
 internal data class LocalSnapshot(val storeId: String, val events: List<LocalAuditEvent>)
 
 /** Private synthetic format only; not an AWS authorization or journal protocol. */
 internal object LocalRestrictionFormat {
     const val maxEvents = 1_024
+    private const val maxStateBytes = 1_048_576
     private val token = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
     private val reason = Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
     private val mapper = JsonMapper.builder()
@@ -49,7 +57,7 @@ internal object LocalRestrictionFormat {
         if (!token.matches(operationId) || !reason.matches(reasonCode)) throw LocalRestrictionCommandException()
     }
 
-    fun read(path: Path, limit: Int = 1_048_576): JsonNode {
+    fun read(path: Path, limit: Int = maxStateBytes): JsonNode {
         if (!Files.isRegularFile(path, NOFOLLOW_LINKS)) throw LocalRestrictionUnavailableException()
         val bytes = Files.newInputStream(path).use { it.readNBytes(limit + 1) }
         if (bytes.size > limit) throw LocalRestrictionUnavailableException()
@@ -60,20 +68,23 @@ internal object LocalRestrictionFormat {
 
     fun snapshot(value: JsonNode): LocalSnapshot {
         fields(value, setOf("formatVersion", "synthetic", "storeId", "events"))
-        marker(value)
+        val version = marker(value, setOf(1, 2))
         val storeId = storeId(value)
         val eventsNode = value.get("events")
         if (!eventsNode.isArray || eventsNode.size() > maxEvents) throw LocalRestrictionUnavailableException()
         val events = (0 until eventsNode.size()).map { event(eventsNode.get(it)) }
         if (events.map { it.operationId }.toSet().size != events.size) throw LocalRestrictionUnavailableException()
+        if ((version == 2) != events.any { it.target != null }) throw LocalRestrictionUnavailableException()
         return LocalSnapshot(storeId, events)
     }
 
     fun snapshotBytes(snapshot: LocalSnapshot): ByteArray {
-        val node = base(snapshot.storeId)
+        val node = base(snapshot.storeId, if (snapshot.events.any { it.target != null }) 2 else 1)
         val events = node.putArray("events")
         snapshot.events.forEach { events.add(eventNode(it)) }
-        return bytes(node)
+        val encoded = bytes(node)
+        if (encoded.size > maxStateBytes) throw LocalRestrictionUnavailableException()
+        return encoded
     }
 
     fun journalMarkerBytes(storeId: String): ByteArray = bytes(base(storeId))
@@ -85,7 +96,7 @@ internal object LocalRestrictionFormat {
     }
 
     fun journalBytes(storeId: String, event: LocalAuditEvent): ByteArray {
-        val node = base(storeId)
+        val node = base(storeId, if (event.target == null) 1 else 2)
         node.set("event", eventNode(event))
         return bytes(node)
     }
@@ -97,23 +108,42 @@ internal object LocalRestrictionFormat {
         HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))
 
     private fun event(value: JsonNode): LocalAuditEvent {
-        fields(value, setOf("operationId", "action", "actor", "recordedAt", "reasonCode"))
+        val action = text(value, "action")
+        val target = when (action) {
+            "DISABLE_AI" -> {
+                fields(value, setOf("operationId", "action", "actor", "recordedAt", "reasonCode"))
+                null
+            }
+            "DISABLE_MODEL" -> {
+                fields(value, setOf("operationId", "action", "actor", "recordedAt", "reasonCode", "target"))
+                val selected = value.get("target")
+                fields(selected, setOf("provider", "family", "id"))
+                LocalModelTarget(text(selected, "provider"), text(selected, "family"), text(selected, "id"))
+            }
+            else -> throw LocalRestrictionUnavailableException()
+        }
         val operationId = text(value, "operationId")
         val reasonCode = text(value, "reasonCode")
         if (!token.matches(operationId) || !reason.matches(reasonCode) ||
-            text(value, "action") != "DISABLE_AI" || text(value, "actor") != "synthetic-local-operator"
+            text(value, "actor") != "synthetic-local-operator"
         ) throw LocalRestrictionUnavailableException()
         val at = text(value, "recordedAt")
         if (at.length > 64 || Instant.parse(at).toString() != at) throw LocalRestrictionUnavailableException()
-        return LocalAuditEvent(operationId, at, reasonCode)
+        return LocalAuditEvent(operationId, at, reasonCode, target)
     }
 
-    private fun eventNode(event: LocalAuditEvent): ObjectNode = mapper.createObjectNode()
-        .put("operationId", event.operationId).put("action", "DISABLE_AI")
-        .put("actor", "synthetic-local-operator").put("recordedAt", event.recordedAt).put("reasonCode", event.reasonCode)
+    private fun eventNode(event: LocalAuditEvent): ObjectNode {
+        val node = mapper.createObjectNode()
+            .put("operationId", event.operationId).put("action", if (event.target == null) "DISABLE_AI" else "DISABLE_MODEL")
+            .put("actor", "synthetic-local-operator").put("recordedAt", event.recordedAt).put("reasonCode", event.reasonCode)
+        event.target?.let { target ->
+            node.putObject("target").put("provider", target.provider).put("family", target.family).put("id", target.id)
+        }
+        return node
+    }
 
-    private fun base(storeId: String): ObjectNode = mapper.createObjectNode()
-        .put("formatVersion", 1).put("synthetic", true).put("storeId", storeId)
+    private fun base(storeId: String, version: Int = 1): ObjectNode = mapper.createObjectNode()
+        .put("formatVersion", version).put("synthetic", true).put("storeId", storeId)
 
     private fun bytes(value: JsonNode): ByteArray = (value.toString() + "\n").toByteArray(Charsets.UTF_8)
 
@@ -123,10 +153,11 @@ internal object LocalRestrictionFormat {
         }
     }
 
-    private fun marker(value: JsonNode) {
-        if (!value.get("formatVersion").isInt || value.get("formatVersion").intValue() != 1 ||
+    private fun marker(value: JsonNode, versions: Set<Int> = setOf(1)): Int {
+        if (!value.get("formatVersion").isInt || value.get("formatVersion").intValue() !in versions ||
             !value.get("synthetic").isBoolean || !value.get("synthetic").booleanValue()
         ) throw LocalRestrictionUnavailableException()
+        return value.get("formatVersion").intValue()
     }
 
     private fun storeId(value: JsonNode): String {

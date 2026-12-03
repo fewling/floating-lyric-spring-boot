@@ -51,17 +51,24 @@ internal class LocalAiRestrictionStore(
 
     fun status(): LocalRestrictionStatus = locked {
         val loaded = load()
-        LocalRestrictionStatus(loaded.snapshot.events.isNotEmpty(), loaded.confirmed, loaded.pending)
+        val events = loaded.snapshot.events
+        LocalRestrictionStatus(events.isNotEmpty(), loaded.confirmed, loaded.pending,
+            events.any { it.target == null }, events.mapNotNull { it.target }.toSet())
     }
 
-    fun disableAi(operationId: String, reason: String): LocalDisableResult {
+    fun disableAi(operationId: String, reason: String): LocalDisableResult = disable(operationId, reason, null)
+
+    fun disableModel(operationId: String, reason: String, target: LocalModelTarget): LocalDisableResult =
+        disable(operationId, reason, target)
+
+    private fun disable(operationId: String, reason: String, model: LocalModelTarget?): LocalDisableResult {
         LocalRestrictionFormat.validateCommand(operationId, reason)
         return locked {
             val loaded = load()
             val snapshot = loaded.snapshot
             val existing = snapshot.events.find { it.operationId == operationId }
-            if (existing != null && existing.reasonCode != reason) throw LocalRestrictionConflictException()
-            val event = existing ?: LocalAuditEvent(operationId, Instant.now().toString(), reason)
+            if (existing != null && (existing.reasonCode != reason || existing.target != model)) throw LocalRestrictionConflictException()
+            val event = existing ?: LocalAuditEvent(operationId, Instant.now().toString(), reason, model)
             if (existing == null) {
                 if (snapshot.events.size >= LocalRestrictionFormat.maxEvents) unavailable()
                 writeState(snapshot.copy(events = snapshot.events + event))

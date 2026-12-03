@@ -127,6 +127,8 @@ core HTTP/Lambda artifact and does not package the prototype auth service.
 For the separate synthetic global-AI-disable command and opt-in effective-policy
 projection, see [Local AI restriction](docs/local-ai-restriction.md). This local
 increment does not implement signed owner-IAM controls or complete #318.
+The [model-specific extension](docs/local-model-restriction.md) adds exact
+provider/family/ID restrictions and preserves old global journal receipts.
 
 ## Auth service
 

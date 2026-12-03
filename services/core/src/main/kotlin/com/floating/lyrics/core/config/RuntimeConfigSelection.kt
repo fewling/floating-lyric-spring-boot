@@ -1,5 +1,6 @@
 package com.floating.lyrics.core.config
 
+import com.floating.lyrics.core.restriction.LocalModelTarget
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.node.ObjectNode
 
@@ -14,6 +15,25 @@ internal class RuntimeConfigSelection private constructor(
         val flags = restricted.get("featureFlag") as ObjectNode
         flags.put("isAiTranslatorEnabled", false)
         if (flags.has("isLyricChoreographyEnabled")) flags.put("isLyricChoreographyEnabled", false)
+        return RuntimeConfigSelection(restricted, refreshAfterSeconds)
+    }
+
+    /** Match exact target fields without applying local operator bounds to the baseline. */
+    fun restrictModels(targets: Set<LocalModelTarget>): RuntimeConfigSelection {
+        if (targets.isEmpty()) return this
+        val restricted = (policy as ObjectNode).deepCopy()
+        for (group in restricted.get("featureFlag").get("aiTranslatorProviders")) {
+            for (translator in group.get("translators")) {
+                if (targets.any { target ->
+                        target.provider == translator.get("provider").stringValue() &&
+                            target.family == translator.get("family").stringValue() &&
+                            target.id == translator.get("id").stringValue()
+                    }
+                ) {
+                    (translator as ObjectNode).put("isEnabled", false)
+                }
+            }
+        }
         return RuntimeConfigSelection(restricted, refreshAfterSeconds)
     }
 

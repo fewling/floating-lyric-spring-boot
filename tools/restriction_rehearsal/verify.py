@@ -107,6 +107,7 @@ class Rehearsal:
         require(result.returncode == expected, f"{label}: unexpected exit code")
         require(not result.stderr, f"{label}: unexpected diagnostic output")
         body = json.loads(result.stdout)
+        self.validate_response(body, extra, expected)
         for field, value in {
             "synthetic": True, "cloudDurabilityProven": False,
             "paidWorkAuthorized": False, "authorization": "NONE_LOCAL_REHEARSAL",
@@ -115,6 +116,43 @@ class Rehearsal:
         require(str(self.state) not in str(body) and str(self.journal) not in str(body), "Local path leaked")
         require("synthetic-incident" not in str(body), "Reason leaked")
         return body
+
+    def validate_response(self, body: dict, extra: tuple[str, ...], expected: int) -> None:
+        require(type(body) is dict, "CLI response must be one object")
+        common = {"synthetic", "cloudDurabilityProven", "paidWorkAuthorized", "authorization", "outcome"}
+        outcomes = {0: {"INITIALIZED_SYNTHETIC", "STATUS_LOCAL", "CONFIRMED_LOCAL"},
+                    2: {"UNCONFIRMED"}, 3: {"OPERATION_CONFLICT"},
+                    4: {"RESTRICTION_UNAVAILABLE"}, 64: {"INVALID_COMMAND"}}
+        outcome = body.get("outcome")
+        require(outcome in outcomes[expected] and common <= set(body), "CLI outcome/scope shape is wrong")
+        if outcome in {"INITIALIZED_SYNTHETIC", "STATUS_LOCAL"}:
+            required = common | {"restricted", "confirmedOperationCount", "unconfirmedOperationCount"}
+            allowed = required | {"globalAiRestricted", "modelRestrictionCount"}
+            for field in ["confirmedOperationCount", "unconfirmedOperationCount", "modelRestrictionCount"]:
+                if field in body:
+                    require(type(body[field]) is int and body[field] >= 0, "Invalid status count")
+        elif outcome in {"CONFIRMED_LOCAL", "UNCONFIRMED"}:
+            required = common | {"restricted", "operationId", "recordedAt"}
+            if outcome == "CONFIRMED_LOCAL":
+                required |= {"journalReceipt"}
+            allowed = required
+            require("--operation-id" in extra and body.get("operationId") == extra[extra.index("--operation-id") + 1], "Wrong acknowledged operation")
+            at = body.get("recordedAt")
+            require(isinstance(at, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z", at) is not None, "Invalid audit timestamp")
+            datetime.datetime.fromisoformat(at)
+            require(body.get("restricted") is True, "Disable acknowledgement is not restrictive")
+            if outcome == "CONFIRMED_LOCAL":
+                receipt = body["journalReceipt"]
+                require(type(receipt) is dict and set(receipt) == {"sha256", "versionId"}, "Unknown journal receipt fields")
+                require(isinstance(receipt["sha256"], str) and re.fullmatch(r"[0-9a-f]{64}", receipt["sha256"]) is not None,
+                        "Invalid journal hash")
+                require(receipt["versionId"] == receipt["sha256"], "Invalid local receipt identity")
+        else:
+            required = allowed = common
+        require(required <= set(body) <= allowed, "Unknown or missing CLI response fields")
+        for field in ["synthetic", "cloudDurabilityProven", "paidWorkAuthorized", "restricted", "globalAiRestricted"]:
+            if field in body:
+                require(type(body[field]) is bool, "Invalid boolean scope/status marker")
 
     def start(self, label: str) -> None:
         require(self.server is None, "A server is already running")
@@ -183,17 +221,44 @@ class Rehearsal:
             require(folded.get("cache-control") == "no-cache", "Cache control changed")
         if code == 304:
             require(raw == b"", "304 must be bodyless")
+            require(tag is not None, "Unsolicited 304 has no owned validator")
+            if tag.strip() != "*":
+                require(folded["etag"] == tag.removeprefix("W/"), "304 returned a different validator")
             return None, folded
         body = json.loads(raw)
         if code == 200:
-            expected = json.loads(fixture(self.expected_revision))
-            expected.pop("pollAfterSeconds")
-            if self.expected_restricted:
-                expected["featureFlag"]["isAiTranslatorEnabled"] = False
-                expected["featureFlag"]["isLyricChoreographyEnabled"] = False
-            require(body == expected, "Effective policy changed fields beyond the two global switches or leaked private metadata")
+            require(body == self.expected_policy(), "Effective policy differs from the complete expected projection or leaked private metadata")
             require(hashlib.sha256(raw).hexdigest() == folded["etag"].strip('"'), "ETag does not bind exact policy bytes")
         return body, folded
+
+    def expected_policy(self) -> dict:
+        expected = json.loads(fixture(self.expected_revision))
+        expected.pop("pollAfterSeconds")
+        if self.expected_restricted:
+            expected["featureFlag"]["isAiTranslatorEnabled"] = False
+            expected["featureFlag"]["isLyricChoreographyEnabled"] = False
+        return expected
+
+    def verify_confirmation(self, response: dict, operation_id: str, event: dict, version: int) -> dict:
+        require(response.get("outcome") == "CONFIRMED_LOCAL", "Disable not locally confirmed")
+        require(response.get("operationId") == operation_id, "Operation identity missing or changed")
+        recorded_at = response.get("recordedAt")
+        require(isinstance(recorded_at, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z", recorded_at) is not None, "Missing canonical audit timestamp")
+        datetime.datetime.fromisoformat(recorded_at)
+        receipt = response.get("journalReceipt", {})
+        require(set(receipt) == {"sha256", "versionId"}, "Missing journal receipt")
+        require(re.fullmatch(r"[0-9a-f]{64}", receipt["sha256"]) is not None, "Invalid journal digest")
+        matching = [path for path in self.journal.iterdir() if path.is_file() and digest(path)["sha256"] == receipt["sha256"]]
+        require(len(matching) == 1, "Receipt does not identify one independent journal record")
+        stored = json.loads(matching[0].read_bytes())
+        marker = json.loads((self.journal / "journal-store.json").read_bytes())
+        state = json.loads((self.state / "restriction-state.json").read_bytes())
+        require(stored.get("storeId") == marker.get("storeId") == state.get("storeId"), "Journal receipt belongs to another store")
+        expected_event = {"operationId": operation_id, "actor": "synthetic-local-operator", "recordedAt": recorded_at, **event}
+        require(stored.get("event") == expected_event, "Stored event differs from acknowledged audit")
+        require(stored.get("formatVersion") == version and stored.get("synthetic") is True, "Wrong journal format/scope")
+        require(receipt["versionId"] == receipt["sha256"], "Unexpected local content identity")
+        return digest(matching[0])
 
     def run(self) -> dict:
         initial = self.invoke("01-initialize", "initialize-synthetic")
@@ -208,26 +273,7 @@ class Rehearsal:
         self.read("04-normal-config-unavailable", 503, baseline_tag)
         request = ("--operation-id", "synthetic-disable-001", "--reason", "synthetic-incident")
         confirmed = self.invoke("05-independent-disable", "disable-ai", request)
-        require(confirmed.get("outcome") == "CONFIRMED_LOCAL", "Disable not locally confirmed")
-        require(confirmed.get("operationId") == "synthetic-disable-001", "Operation identity missing or changed")
-        recorded_at = confirmed.get("recordedAt")
-        require(isinstance(recorded_at, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z", recorded_at) is not None, "Missing canonical audit timestamp")
-        datetime.datetime.fromisoformat(recorded_at)
-        require(set(confirmed.get("journalReceipt", {})) == {"sha256", "versionId"}, "Missing journal receipt")
-        require(re.fullmatch(r"[0-9a-f]{64}", confirmed["journalReceipt"]["sha256"]) is not None, "Invalid journal digest")
-        matching_records = [
-            path for path in self.journal.iterdir()
-            if path.is_file() and digest(path)["sha256"] == confirmed["journalReceipt"]["sha256"]
-        ]
-        require(len(matching_records) == 1, "Receipt does not identify one independent journal record")
-        journal_record = json.loads(matching_records[0].read_bytes())
-        require(journal_record.get("event") == {
-            "operationId": "synthetic-disable-001", "action": "DISABLE_AI",
-            "actor": "synthetic-local-operator", "recordedAt": recorded_at,
-            "reasonCode": "synthetic-incident",
-        }, "Independent journal record does not contain the acknowledged audit event")
-        require(confirmed["journalReceipt"]["versionId"] == confirmed["journalReceipt"]["sha256"], "Unexpected local content identity")
-        journal_binding = digest(matching_records[0])
+        journal_binding = self.verify_confirmation(confirmed, "synthetic-disable-001", {"action": "DISABLE_AI", "reasonCode": "synthetic-incident"}, 1)
         status = self.invoke("06-independent-status", "status")
         require(status.get("restricted") is True, "Independent status did not retain disable")
         self.read("07-still-no-fabricated-baseline", 503, "*")
@@ -246,9 +292,11 @@ class Rehearsal:
         self.expected_revision = "synthetic-baseline-v1"
         self.baseline.write_bytes(fixture("synthetic-baseline-v1"))
         self.read("11-baseline-rollback-retains-restriction", 304, restricted_tag)
+        self.read("11b-rollback-policy-body", 200)
         self.stop()
         self.start("12-restart")
         self.read("13-restart-retains-restriction", 304, restricted_tag)
+        self.read("13b-restart-policy-body", 200)
         retried = self.invoke("14-idempotent-retry", "disable-ai", request)
         require(retried.get("operationId") == confirmed["operationId"], "Retry changed operation identity")
         require(retried.get("recordedAt") == confirmed.get("recordedAt"), "Retry changed audit time")
@@ -279,10 +327,30 @@ def main() -> None:
     parser.add_argument("--zip", required=True, type=Path, dest="archive")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
-    java, archive, output = args.java.resolve(strict=True), args.archive.resolve(strict=True), args.output.resolve()
+    execute(args.java, args.archive, args.output, Rehearsal, [Path(__file__).resolve()])
+
+
+def execute(java: Path, archive: Path, output: Path, factory, sources: list[Path]) -> None:
+    java, archive, output = java.resolve(strict=True), archive.resolve(strict=True), output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     archive_before = digest(archive)
-    source_before = digest(Path(__file__).resolve())
+    source_before = [digest(path) for path in sources]
+    jars = extract_runtime(java, archive, output)
+    rehearsal = factory(java, output)
+    try:
+        result = rehearsal.run()
+    finally:
+        rehearsal.stop()
+        write_json(output / "execution-progress.json", {"commands": rehearsal.commands, "httpReads": rehearsal.reads, "servers": rehearsal.servers})
+    require(digest(archive) == archive_before, "Input ZIP changed during rehearsal")
+    require([digest(path) for path in sources] == source_before, "Rehearsal source changed during execution")
+    require([digest(path) for path in sorted((output / "extracted/lib").glob("*.jar"))] == jars, "Executed JAR inventory changed")
+    result.update({"zip": archive_before, "source": source_before[0], "sources": source_before, "runtimeJars": jars, "inputsStable": True})
+    write_json(output / "receipt.json", result)
+    print(json.dumps({"outcome": "PASSED_LOCAL_REHEARSAL", "commands": len(rehearsal.commands), "httpReads": len(rehearsal.reads), "receipt": str(output / "receipt.json"), "cloudDurabilityProven": False}))
+
+
+def extract_runtime(java: Path, archive: Path, output: Path) -> list[dict]:
     version = subprocess.run([str(java), "-version"], capture_output=True, timeout=10, check=True, creationflags=PROCESS_FLAGS)
     (output / "java-version.stdout.log").write_bytes(version.stdout)
     (output / "java-version.stderr.log").write_bytes(version.stderr)
@@ -297,17 +365,7 @@ def main() -> None:
         bundle.extractall(extracted)
     jars = [digest(path) for path in sorted((extracted / "lib").glob("*.jar"))]
     require(bool(jars), "ZIP has no runtime JARs")
-    rehearsal = Rehearsal(java, output)
-    try:
-        result = rehearsal.run()
-    finally:
-        rehearsal.stop()
-        write_json(output / "execution-progress.json", {"commands": rehearsal.commands, "httpReads": rehearsal.reads, "servers": rehearsal.servers})
-    require(digest(archive) == archive_before, "Input ZIP changed during rehearsal")
-    require(digest(Path(__file__).resolve()) == source_before, "Rehearsal source changed during execution")
-    result.update({"zip": archive_before, "source": source_before, "runtimeJars": jars, "inputsStable": True})
-    write_json(output / "receipt.json", result)
-    print(json.dumps({"outcome": "PASSED_LOCAL_REHEARSAL", "commands": len(rehearsal.commands), "httpReads": len(rehearsal.reads), "receipt": str(output / "receipt.json"), "cloudDurabilityProven": False}))
+    return jars
 
 
 if __name__ == "__main__":

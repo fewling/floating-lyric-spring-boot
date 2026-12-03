@@ -5,6 +5,10 @@ public operator endpoint, paid-admission enforcement or production composition.
 The [scope](local-ai-restriction-scope.md) lists the remaining acceptance gates.
 These commands must not be used as production controls.
 
+The [model-specific extension](local-model-restriction.md) adds local
+`disable-model`, explicit global/model status and private mixed-format support.
+The original global format and immutable journal receipts remain supported.
+
 ## Invoke independently
 
 After extracting `core-local-lambda.zip`, use its `lib/*` classpath. Every
@@ -21,7 +25,7 @@ startup or a read. A normal configuration outage does not prevent invoking the
 CLI. Only bounded synthetic identifiers/reason codes are accepted; never pass
 credentials, private incident text, real identities or production exports.
 
-There is deliberately no clear, enable, per-model edit, quota increase, arbitrary
+There is deliberately no clear, enable, quota increase, arbitrary
 state edit, caller-supplied trusted actor/time, deployment or AWS command. Rejecting
 `clear` does not implement baseline-bound clear/reconciliation.
 
@@ -58,7 +62,7 @@ unavailable, not an unrestricted result.
 - Exit `64`, `INVALID_COMMAND`: invalid, unsupported or non-synthetic invocation;
   no general edit capability is exposed.
 
-The atomic `restriction-state.json` snapshot contains a synthetic store identity
+For global-only format 1, the atomic `restriction-state.json` snapshot contains a synthetic store identity
 and the complete disable audit events. Each event records the operation ID,
 `DISABLE_AI` action, fixed synthetic actor, server-generated time and reason code.
 The independent journal has its own store marker and immutable event records.
@@ -116,5 +120,5 @@ When the baseline becomes readable again, the restriction still applies.
 Run the affected JVM tests and the
 [packaged CLI/HTTP rehearsal](../tools/restriction_rehearsal/README.md).
 Neither is signed-IAM, protected/versioned AWS journal, baseline-bound clear,
-per-model identity, transactional reservation/dispatch, paid-provider, physical
+production model/alias identity, transactional reservation/dispatch, paid-provider, physical
 Android, invoice or production acceptance. Both #299 and #318 remain open.
