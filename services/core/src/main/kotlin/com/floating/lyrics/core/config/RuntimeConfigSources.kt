@@ -11,15 +11,15 @@ import tools.jackson.databind.DeserializationFeature
 import tools.jackson.databind.json.JsonMapper
 
 @Configuration
-class RuntimeConfigSources {
+internal class RuntimeConfigSources {
 
     @Bean
     @Profile("local-fixture")
     fun syntheticLocalConfiguration(
         @Value("\${local.runtime-config-file:}") file: String,
     ): RuntimeConfigReadPort {
-        // Preserve exact JSON numeric values for schema checks; a fractional
-        // version near one must not round into a supported integer version.
+        // Preserve exact numbers for schema and delivery-metadata checks;
+        // fractions must not round into supported integer values.
         val mapper = JsonMapper.builder().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).build()
         val source: Resource = if (file.isBlank()) {
             ClassPathResource("local/runtime-config.json")
@@ -28,7 +28,7 @@ class RuntimeConfigSources {
         }
         return RuntimeConfigReadPort {
             try {
-                source.inputStream.use(mapper::readTree)
+                source.inputStream.use { RuntimeConfigSelection.fromLocalFixture(mapper.readTree(it)) }
             } catch (exception: Exception) {
                 throw RuntimeConfigUnavailableException(exception)
             }

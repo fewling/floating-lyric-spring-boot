@@ -78,6 +78,38 @@ pre-paid/foreground refresh, and the future AWS paid-admission boundary remain
 separate work. Client disk snapshots are still display-only; receiving a
 configuration response is not permission to spend.
 
+### Bounded success-response scheduling (#317 / CFG-005)
+
+The additive in-review `Configuration-Refresh-After` response header is separate
+from the public policy JSON and from `Cache-Control: no-cache`. Successful 200
+and bodyless 304 responses emit one decimal integer in the inclusive range
+30–300 seconds; the local source defaults to 300. This is a scheduling hint,
+not policy validity, HTTP freshness, or permission to spend.
+
+Only the explicit local-fixture source reserves the optional storage-only root
+field `pollAfterSeconds`. Absence means 300. A present null, boolean, string,
+fraction, or out-of-range number makes authority unavailable and returns the
+existing safe 503 without an ETag or success scheduling header. JSON-equivalent
+integral forms such as `60.0` and `6e1` are accepted exactly; fractions and large
+numbers are never truncated or rounded into range.
+
+Each request opens and parses its source once into a private selection containing
+public policy and separately validated delivery metadata. The root control field
+is removed from a deep-copied public projection before wire validation,
+serialization, exact-byte hashing, and publication. Changing only that field in
+a private synthetic file on the same running server changes the scheduling
+header without changing the public body or ETag. Strong, weak, list, and
+standalone-wildcard conditional reads retain the scheduling header on 304.
+Invalid policy or metadata is rejected before any conditional success.
+
+For a local demonstration, copy the bundled synthetic fixture into a new ignored
+build directory, add `"pollAfterSeconds": 60` at its root, and pass that file with
+the existing `--local.runtime-config-file` option. Editing it between requests
+does not require a restart. Do not modify a fixture used by another app/native
+verification. This is not a startup-only property, public policy field, disk
+client cadence, deployed AWS store, or release/activation mechanism. Other
+profiles remain unavailable, even if the local-file option is set.
+
 The fixture revision is `local-synthetic-v1`. Both AI flags are false, providers
 are empty, and forced update is false. The displayed minimum version and
 changelog are test data, not production update policy. Local lyrics/cache remain
@@ -149,12 +181,19 @@ production Git configuration or storage.
 .\scripts\verify-local-lambda.ps1 -JavaHome '<JDK-25-directory>'
 ```
 
+Add `-Offline` when the locked dependencies and Gradle distribution are already
+cached and verification must avoid dependency-network requests.
+
 This script builds `:services:core:lambdaZip`, extracts the resulting
 `services/core/build/distributions/core-local-lambda.zip` into a new build
 directory, and invokes the real handler using only the artifact's `lib/*`
 classpath. It checks synthetic HTTP 200, matching weak-validator HTTP 304 with
-an empty body and matching cache headers, and unconfigured HTTP 503 in
-separate Java processes. The source-launcher helper supplies synthetic Lambda
+an empty body and matching cache/default-cadence headers, a new private fixture
+whose cadence-only change returns the same policy ETag with 304 and a 60-second
+header, invalid metadata returning safe 503 without success headers, and
+unconfigured HTTP 503. These packaged cases run in separate Java processes;
+the HTTP and HTTP API v2 integration tests additionally exercise source changes
+within one running server/handler. The source-launcher helper supplies synthetic Lambda
 context metadata; it does not emulate AWS infrastructure or contact AWS.
 
 The ZIP has application/runtime JARs under `lib/`. The entry point is

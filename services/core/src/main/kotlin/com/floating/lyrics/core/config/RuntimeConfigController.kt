@@ -12,14 +12,14 @@ import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-class RuntimeConfigController(private val configuration: RuntimeConfigReadPort) {
+internal class RuntimeConfigController(private val configuration: RuntimeConfigReadPort) {
 
     @GetMapping("/v1/config", produces = [MediaType.APPLICATION_JSON_VALUE])
     fun read(@RequestHeader(HttpHeaders.IF_NONE_MATCH, required = false) ifNoneMatch: String?): ResponseEntity<ByteArray> {
         // Hash the selected representation, not merely its operator-supplied
         // revision. These exact bytes are also the successful response body.
-        val selected = RuntimeConfigPayload.requireSupported(configuration.read())
-        val body = selected.toString().toByteArray(Charsets.UTF_8)
+        val selected = configuration.read()
+        val body = selected.policy.toString().toByteArray(Charsets.UTF_8)
         val digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(body))
         // Spring 7.0's automatic GET handling compares concrete tags but does
         // not treat '*' as existence. Resolve that case after the source read.
@@ -27,6 +27,7 @@ class RuntimeConfigController(private val configuration: RuntimeConfigReadPort) 
         val response = ResponseEntity.status(if (wildcard) HttpStatus.NOT_MODIFIED else HttpStatus.OK)
             .contentType(MediaType.APPLICATION_JSON)
             .cacheControl(CacheControl.noCache())
+            .header("Configuration-Refresh-After", selected.refreshAfterSeconds.toString())
             .eTag("\"$digest\"")
         return if (wildcard) response.build() else response.body(body)
     }

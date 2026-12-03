@@ -18,6 +18,111 @@ import tools.jackson.databind.json.JsonMapper
 class RuntimeConfigHttpTest {
 
     @Test
+    fun `polling metadata accepts exact bounded integers and rejects invalid authority before conditional reads`() {
+        val fixtureRoot = Files.createDirectories(Path.of("build", "local-runtime-config-tests"))
+        val fixture = Files.createTempDirectory(fixtureRoot, "polling-validation-").resolve("config.json").toAbsolutePath()
+        val original = checkNotNull(javaClass.getResourceAsStream("/local/runtime-config.json"))
+            .use { it.readAllBytes().toString(Charsets.UTF_8) }
+        Files.writeString(fixture, original)
+        SpringApplicationBuilder(CoreApplication::class.java).run(
+            "--server.port=0", "--server.address=127.0.0.1", "--spring.profiles.active=local-fixture",
+            "--local.runtime-config-file=$fixture",
+        ).use { context ->
+            val port = checkNotNull((context as ServletWebServerApplicationContext).webServer).port
+            val endpoint = URI("http://127.0.0.1:$port/v1/config")
+            val client = HttpClient.newHttpClient()
+            fun read(validator: String? = null): HttpResponse<String> {
+                val request = HttpRequest.newBuilder(endpoint).GET()
+                if (validator != null) request.header("If-None-Match", validator)
+                return client.send(request.build(), HttpResponse.BodyHandlers.ofString())
+            }
+            val initial = read()
+            val validator = initial.headers().firstValue("ETag").orElseThrow()
+            for ((number, header) in mapOf("30" to "30", "300" to "300", "60.0" to "60", "6e1" to "60")) {
+                Files.writeString(fixture, original.replaceFirst("{", "{\"pollAfterSeconds\":$number,"))
+                val accepted = read(validator)
+                assertEquals(304, accepted.statusCode(), number)
+                assertEquals("", accepted.body(), number)
+                assertEquals(header, accepted.headers().firstValue("Configuration-Refresh-After").orElse(""), number)
+                assertEquals(validator, accepted.headers().firstValue("ETag").orElseThrow(), number)
+            }
+            for (value in listOf(
+                "29", "301", "-1", "0", "9223372036854775808", "1e100",
+                "null", "true", "false", "\"60\"", "60.5", "60.0000000000000000000000001",
+                "59.9999999999999999999999999", "[]", "{}",
+            )) {
+                Files.writeString(fixture, original.replaceFirst("{", "{\"pollAfterSeconds\":$value,"))
+                for (condition in listOf(validator, "*")) {
+                    val rejected = read(condition)
+                    assertEquals(503, rejected.statusCode(), "$value / $condition")
+                    assertTrue(rejected.headers().firstValue("ETag").isEmpty, value)
+                    assertTrue(rejected.headers().firstValue("Configuration-Refresh-After").isEmpty, value)
+                    val error = JsonMapper.builder().build().readTree(rejected.body())
+                    assertEquals("POLICY_UNAVAILABLE", error.get("code").stringValue(), value)
+                    assertEquals("Runtime configuration is unavailable.", error.get("message").stringValue(), value)
+                    assertFalse(rejected.body().contains(fixture.toString()), value)
+                }
+            }
+            Files.writeString(fixture, original.replaceFirst("{", "{\"pollAfterSeconds\":60,"))
+            val recovered = read(validator)
+            assertEquals(304, recovered.statusCode())
+            assertEquals("60", recovered.headers().firstValue("Configuration-Refresh-After").orElse(""))
+            assertEquals(validator, recovered.headers().firstValue("ETag").orElseThrow())
+        }
+    }
+
+    @Test
+    fun `cadence-only source changes preserve policy bytes and conditional validators`() {
+        val fixtureRoot = Files.createDirectories(Path.of("build", "local-runtime-config-tests"))
+        val fixture = Files.createTempDirectory(fixtureRoot, "polling-").resolve("config.json").toAbsolutePath()
+        val original = checkNotNull(javaClass.getResourceAsStream("/local/runtime-config.json"))
+            .use { it.readAllBytes().toString(Charsets.UTF_8) }
+        Files.writeString(fixture, original)
+        SpringApplicationBuilder(CoreApplication::class.java).run(
+            "--server.port=0", "--server.address=127.0.0.1", "--spring.profiles.active=local-fixture",
+            "--local.runtime-config-file=$fixture",
+        ).use { context ->
+            val port = checkNotNull((context as ServletWebServerApplicationContext).webServer).port
+            val endpoint = URI("http://127.0.0.1:$port/v1/config")
+            val client = HttpClient.newHttpClient()
+            fun read(validator: String? = null): HttpResponse<String> {
+                val request = HttpRequest.newBuilder(endpoint).GET()
+                if (validator != null) request.header("If-None-Match", validator)
+                return client.send(request.build(), HttpResponse.BodyHandlers.ofString())
+            }
+            val initial = read()
+            assertEquals(200, initial.statusCode())
+            assertEquals("300", initial.headers().firstValue("Configuration-Refresh-After").orElse(""))
+            val validator = initial.headers().firstValue("ETag").orElseThrow()
+
+            Files.writeString(fixture, original.replaceFirst("{", "{\"pollAfterSeconds\":60,"))
+            val faster = read()
+            assertEquals(200, faster.statusCode())
+            assertEquals("60", faster.headers().firstValue("Configuration-Refresh-After").orElse(""))
+            assertEquals(initial.body(), faster.body())
+            assertEquals(validator, faster.headers().firstValue("ETag").orElseThrow())
+            assertFalse(JsonMapper.builder().build().readTree(faster.body()).has("pollAfterSeconds"))
+            for (condition in listOf(validator, "W/$validator", "\"different\", W/$validator", "*")) {
+                val unchanged = read(condition)
+                assertEquals(304, unchanged.statusCode(), condition)
+                assertEquals("", unchanged.body(), condition)
+                assertEquals(validator, unchanged.headers().firstValue("ETag").orElseThrow(), condition)
+                assertEquals("no-cache", unchanged.headers().firstValue("Cache-Control").orElse(""), condition)
+                assertEquals("60", unchanged.headers().firstValue("Configuration-Refresh-After").orElse(""), condition)
+            }
+
+            Files.writeString(fixture, original.replaceFirst("{", "{\"pollAfterSeconds\":30,"))
+            val changedCadence = read(validator)
+            assertEquals(304, changedCadence.statusCode())
+            assertEquals("30", changedCadence.headers().firstValue("Configuration-Refresh-After").orElse(""))
+            Files.writeString(fixture, original)
+            val defaultRestored = read(validator)
+            assertEquals(304, defaultRestored.statusCode())
+            assertEquals("300", defaultRestored.headers().firstValue("Configuration-Refresh-After").orElse(""))
+        }
+    }
+
+    @Test
     fun `schema version one accepts equivalent JSON number forms without rounding fractions`() {
         val fixtureRoot = Files.createDirectories(Path.of("build", "local-runtime-config-tests"))
         val fixture = Files.createTempDirectory(fixtureRoot, "numeric-schema-").resolve("config.json").toAbsolutePath()
@@ -109,7 +214,7 @@ class RuntimeConfigHttpTest {
         val fixtureRoot = Files.createDirectories(Path.of("build", "local-runtime-config-tests"))
         val fixture = Files.createTempDirectory(fixtureRoot, "schema-").resolve("config.json").toAbsolutePath()
         val valid = """
-            {"schemaVersion":1,"revision":"schema-fixture-v1","featureFlag":{
+            {"pollAfterSeconds":60,"schemaVersion":1,"revision":"schema-fixture-v1","featureFlag":{
                 "isAiTranslatorEnabled":false,"isLyricChoreographyEnabled":false,
                 "aiTranslatorProviders":[{"isEnabled":false,"displayName":"Fixture","translators":[{
                     "isEnabled":false,"provider":"ai_logic","family":"gemini","id":"local-only",
@@ -155,6 +260,7 @@ class RuntimeConfigHttpTest {
                 assertEquals(503, response.statusCode(), reason)
                 assertEquals("POLICY_UNAVAILABLE", JsonMapper.builder().build().readTree(response.body()).get("code").stringValue(), reason)
                 assertTrue(response.headers().firstValue("ETag").isEmpty, reason)
+                assertTrue(response.headers().firstValue("Configuration-Refresh-After").isEmpty, reason)
             }
             Files.writeString(fixture, valid)
             assertEquals(304, client.send(request, HttpResponse.BodyHandlers.ofString()).statusCode(), "Valid recovery")
@@ -191,6 +297,7 @@ class RuntimeConfigHttpTest {
             assertEquals(503, unavailable.statusCode())
             assertEquals("POLICY_UNAVAILABLE", JsonMapper.builder().build().readTree(unavailable.body()).get("code").stringValue())
             assertTrue(unavailable.headers().firstValue("ETag").isEmpty)
+            assertTrue(unavailable.headers().firstValue("Configuration-Refresh-After").isEmpty)
 
             Files.writeString(fixture, original)
             val recovered = client.send(
@@ -276,6 +383,8 @@ class RuntimeConfigHttpTest {
             )
 
             assertEquals(503, response.statusCode())
+            assertTrue(response.headers().firstValue("ETag").isEmpty)
+            assertTrue(response.headers().firstValue("Configuration-Refresh-After").isEmpty)
             val body = JsonMapper.builder().build().readTree(response.body())
             assertEquals("POLICY_UNAVAILABLE", body.get("code").stringValue())
             assertEquals("Runtime configuration is unavailable.", body.get("message").stringValue())
@@ -297,6 +406,7 @@ class RuntimeConfigHttpTest {
             )
 
             assertEquals(200, response.statusCode())
+            assertEquals("300", response.headers().firstValue("Configuration-Refresh-After").orElse(""))
             val body = JsonMapper.builder().build().readTree(response.body())
             assertEquals(1, body.get("schemaVersion").intValue())
             assertEquals("local-synthetic-v1", body.get("revision").stringValue())
