@@ -1,5 +1,6 @@
 package com.floating.lyrics.core.config
 
+import com.floating.lyrics.core.restriction.LocalBaselineIdentity
 import java.math.BigDecimal
 import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
@@ -54,7 +55,8 @@ internal object RuntimeConfigArtifactReader {
         ) {
             throw RuntimeConfigUnavailableException()
         }
-        return RuntimeConfigSelection.fromLocalFixture(parse(configuration))
+        return RuntimeConfigSelection.fromLocalArtifact(parse(configuration),
+            LocalBaselineIdentity(expectedDigest, expectedSchemaDigest, text(source, "commit")))
     }
 
     private fun objectWith(value: JsonNode?, fields: Set<String>): JsonNode {

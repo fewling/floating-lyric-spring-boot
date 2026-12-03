@@ -129,6 +129,9 @@ projection, see [Local AI restriction](docs/local-ai-restriction.md). This local
 increment does not implement signed owner-IAM controls or complete #318.
 The [model-specific extension](docs/local-model-restriction.md) adds exact
 provider/family/ID restrictions and preserves old global journal receipts.
+The [baseline-scoped clear](docs/local-baseline-clear.md) adds explicit local
+reconciliation and receipt-gated removal of one disable for one exact artifact;
+it does not authenticate a release or grant paid-work permission.
 
 ## Auth service
 

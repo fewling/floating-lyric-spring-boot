@@ -1,5 +1,6 @@
 package com.floating.lyrics.core.config
 
+import com.floating.lyrics.core.restriction.LocalBaselineIdentity
 import com.floating.lyrics.core.restriction.LocalModelTarget
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.node.ObjectNode
@@ -8,6 +9,7 @@ import tools.jackson.databind.node.ObjectNode
 internal class RuntimeConfigSelection private constructor(
     val policy: JsonNode,
     val refreshAfterSeconds: Int,
+    val baselineIdentity: LocalBaselineIdentity? = null,
 ) {
     /** A local restriction only narrows already-validated baseline AI switches. */
     fun restrictAi(): RuntimeConfigSelection {
@@ -15,7 +17,7 @@ internal class RuntimeConfigSelection private constructor(
         val flags = restricted.get("featureFlag") as ObjectNode
         flags.put("isAiTranslatorEnabled", false)
         if (flags.has("isLyricChoreographyEnabled")) flags.put("isLyricChoreographyEnabled", false)
-        return RuntimeConfigSelection(restricted, refreshAfterSeconds)
+        return RuntimeConfigSelection(restricted, refreshAfterSeconds, baselineIdentity)
     }
 
     /** Match exact target fields without applying local operator bounds to the baseline. */
@@ -34,10 +36,15 @@ internal class RuntimeConfigSelection private constructor(
                 }
             }
         }
-        return RuntimeConfigSelection(restricted, refreshAfterSeconds)
+        return RuntimeConfigSelection(restricted, refreshAfterSeconds, baselineIdentity)
     }
 
     companion object {
+        fun fromLocalArtifact(value: JsonNode, identity: LocalBaselineIdentity): RuntimeConfigSelection {
+            val selected = fromLocalFixture(value)
+            return RuntimeConfigSelection(selected.policy, selected.refreshAfterSeconds, identity)
+        }
+
         fun fromLocalFixture(value: JsonNode): RuntimeConfigSelection {
             if (value !is ObjectNode) throw RuntimeConfigUnavailableException()
             val refreshAfterSeconds = if (value.has("pollAfterSeconds")) {

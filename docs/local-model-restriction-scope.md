@@ -1,5 +1,10 @@
 # Local model-restriction increment (#318)
 
+Historical scope of the model-only checkpoint. Its clear/reconciliation
+exclusions are superseded only for the synthetic local path by
+[baseline-scoped clear](local-baseline-clear-scope.md); production exclusions
+remain in force.
+
 AWS authentication remains deferred. Extend the existing synthetic local
 global-disable tracer with independently invokable **model-only disable** and
 effective configuration projection. This increment does not implement IAM,

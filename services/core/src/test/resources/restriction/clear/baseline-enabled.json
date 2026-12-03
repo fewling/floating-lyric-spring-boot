@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "revision": "synthetic-clear-v1",
+  "pollAfterSeconds": 60,
+  "featureFlag": {
+    "isAiTranslatorEnabled": true,
+    "isLyricChoreographyEnabled": true,
+    "aiTranslatorProviders": [
+      {
+        "isEnabled": true,
+        "displayName": "Synthetic group; never invoked",
+        "translators": [
+          {"isEnabled": true, "displayName": "Synthetic target", "id": "synthetic-clear-model", "provider": "cloud_function", "family": "gemini"},
+          {"isEnabled": false, "displayName": "Baseline disabled", "id": "synthetic-baseline-disabled", "provider": "cloud_function", "family": "gemini"},
+          {"isEnabled": true, "displayName": "Different route", "id": "synthetic-clear-model", "provider": "ai_logic", "family": "gemini"}
+        ]
+      },
+      {
+        "isEnabled": false,
+        "displayName": "Synthetic disabled group",
+        "translators": [
+          {"isEnabled": true, "displayName": "Duplicate target", "id": "synthetic-clear-model", "provider": "cloud_function", "family": "gemini"}
+        ]
+      }
+    ]
+  }
+}

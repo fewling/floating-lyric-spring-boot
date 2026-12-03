@@ -1,5 +1,9 @@
 # Synthetic model-specific restriction (#318 increment)
 
+The [baseline-scoped clear extension](local-baseline-clear.md) supersedes the
+clear/reconciliation exclusions below only for the synthetic local path.
+Production authorization, durability and paid-work gates remain unmet.
+
 This extends the [local global-disable tracer](local-ai-restriction.md), not its
 production authorization. AWS authentication is deferred. No owner-IAM signing,
 clear, quota editing, cloud journal, paid dispatch or native UI is implemented.
