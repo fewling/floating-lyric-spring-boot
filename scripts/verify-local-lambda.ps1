@@ -73,11 +73,46 @@ try {
                 $body.forceUpdateConfig.forceUpdate -ne $false) {
                 throw 'The actual packaged synthetic response differs from the safe read contract.'
             }
+            $validator = [string]$response.headers.ETag
+            if ($validator -cnotmatch '^"[0-9a-f]{64}"$' -or $response.headers.'Cache-Control' -ne 'no-cache') {
+                throw 'The actual packaged response must expose one representation validator and require revalidation.'
+            }
         } elseif ($response.statusCode -ne 503 -or $body.code -ne 'POLICY_UNAVAILABLE' -or
             $body.message -ne 'Runtime configuration is unavailable.' -or $body.PSObject.Properties['revision']) {
             throw 'An unconfigured packaged invocation must fail closed without serving the fixture.'
         }
-        $results += [ordered]@{ profile = $profile; statusCode = $response.statusCode; body = $body }
+        $results += [ordered]@{
+            profile = $profile
+            requestIfNoneMatch = $null
+            statusCode = $response.statusCode
+            etag = $response.headers.ETag
+            cacheControl = $response.headers.'Cache-Control'
+            body = $body
+        }
+        if ($profile -eq 'local-fixture') {
+            $conditionalEvent = Get-Content -LiteralPath $event -Raw | ConvertFrom-Json
+            $conditionalEvent.headers | Add-Member -NotePropertyName 'if-none-match' -NotePropertyValue "W/$validator" -Force
+            $conditionalEventPath = Join-Path $invocation 'conditional-event.json'
+            $conditionalEvent | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $conditionalEventPath -Encoding UTF8
+            $conditionalResponsePath = Join-Path $invocation 'conditional-response.json'
+            Invoke-CheckedNative $java @("-Dspring.profiles.active=$profile", '-cp', (Join-Path $libraries '*'), $runner, $conditionalEventPath, $conditionalResponsePath)
+            $conditional = Get-Content -LiteralPath $conditionalResponsePath -Raw | ConvertFrom-Json
+            $conditionalBody = if ($conditional.isBase64Encoded -and $conditional.body) {
+                [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($conditional.body))
+            } else { [string]$conditional.body }
+            if ($conditional.statusCode -ne 304 -or $conditionalBody.Length -ne 0 -or
+                $conditional.headers.ETag -cne $validator -or $conditional.headers.'Cache-Control' -ne 'no-cache') {
+                throw 'A matching packaged conditional request must return 304, no body, and matching cache headers.'
+            }
+            $results += [ordered]@{
+                profile = $profile
+                requestIfNoneMatch = "W/$validator"
+                statusCode = $conditional.statusCode
+                etag = $conditional.headers.ETag
+                cacheControl = $conditional.headers.'Cache-Control'
+                body = $conditionalBody
+            }
+        }
     }
     $receipt = [ordered]@{
         scope = 'Local unpacked Lambda ZIP only; no AWS invocation or cost/latency measurement'

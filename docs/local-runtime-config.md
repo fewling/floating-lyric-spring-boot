@@ -31,10 +31,52 @@ small storage seam currently has two compositions:
 
 For local failure/recovery demonstrations only, `local-fixture` also accepts
 `--local.runtime-config-file=<absolute-synthetic-json-path>`. The file is read
-on every request. A missing, unreadable, or syntactically invalid file returns
+on every request. A missing, unreadable, syntactically invalid, or wire-schema-incompatible file returns
 the same safe 503; restoring it allows a subsequent read on the same server.
 The file option has no effect without the explicit fixture profile. Do not
 place secrets or production exports in the synthetic input file.
+
+### Conditional reads (#317 transport foundation)
+
+`GET /v1/config` returns a strong `ETag` derived from the exact UTF-8 JSON bytes
+served, not only from `revision`. A flag change under the same operator-supplied
+revision therefore changes the validator. `Cache-Control: no-cache` requires
+revalidation rather than granting an HTTP freshness interval. This is not a
+polling schedule or paid-work authorization.
+
+The endpoint reads and validates the selected source on every conditional
+request before any successful response. Missing storage and malformed or
+incompatible wire values remain safe HTTP 503 with no validator, even when
+`If-None-Match` is present. The dependency-free wire guard follows the existing
+schema's required fields, types, optional non-null values, revision constraint,
+and provider/family enums; unknown additional properties remain allowed. It is
+not the future release-activation pipeline or immutable-storage gate.
+The schema-version check compares the exact numeric value to one: `1`, `1.0`,
+and `1e0` are equivalent integer values under
+[JSON Schema's numeric semantics](https://json-schema.org/understanding-json-schema/reference/numeric#integer).
+The fixture parser preserves decimal precision so a near-one fraction cannot
+round into a supported version; strings, booleans, and other numeric values
+remain invalid.
+
+An unchanged strong or weak validator, a matching tag in a list, or the existence
+wildcard `*` returns HTTP 304 without a body, retaining `ETag` and cache-control
+headers. These are the conditional GET semantics from
+[RFC 9110 section 13.1.2](https://www.rfc-editor.org/rfc/rfc9110.html#name-if-none-match)
+and [section 15.4.5](https://www.rfc-editor.org/rfc/rfc9110.html#name-304-not-modified).
+
+The dependency lock resolves Spring Web/WebMVC **7.0.8** (not the current online
+reference's 7.1 line). Its automatic `ResponseEntity` conditional GET handles
+concrete strong/weak/list comparisons. Its
+[`ServletWebRequest.matchRequestedETags`](https://github.com/spring-projects/spring-framework/blob/v7.0.8/spring-web/src/main/java/org/springframework/web/context/request/ServletWebRequest.java)
+only treats the wildcard as existence for unsafe methods, so the controller
+handles a standalone `*` explicitly after validating the source. No dependency
+was upgraded to obtain conditional behavior.
+
+This transport foundation does not complete #317. Git/S3/DynamoDB release
+activation, independent rollback/emergency controls, bounded launch/resume/
+pre-paid/foreground refresh, and the future AWS paid-admission boundary remain
+separate work. Client disk snapshots are still display-only; receiving a
+configuration response is not permission to spend.
 
 The fixture revision is `local-synthetic-v1`. Both AI flags are false, providers
 are empty, and forced update is false. The displayed minimum version and
@@ -110,7 +152,8 @@ production Git configuration or storage.
 This script builds `:services:core:lambdaZip`, extracts the resulting
 `services/core/build/distributions/core-local-lambda.zip` into a new build
 directory, and invokes the real handler using only the artifact's `lib/*`
-classpath. It checks both synthetic HTTP 200 and unconfigured HTTP 503 in
+classpath. It checks synthetic HTTP 200, matching weak-validator HTTP 304 with
+an empty body and matching cache headers, and unconfigured HTTP 503 in
 separate Java processes. The source-launcher helper supplies synthetic Lambda
 context metadata; it does not emulate AWS infrastructure or contact AWS.
 

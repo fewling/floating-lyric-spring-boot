@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Profile
 import org.springframework.core.io.ClassPathResource
 import org.springframework.core.io.FileSystemResource
 import org.springframework.core.io.Resource
+import tools.jackson.databind.DeserializationFeature
 import tools.jackson.databind.json.JsonMapper
 
 @Configuration
@@ -17,7 +18,9 @@ class RuntimeConfigSources {
     fun syntheticLocalConfiguration(
         @Value("\${local.runtime-config-file:}") file: String,
     ): RuntimeConfigReadPort {
-        val mapper = JsonMapper.builder().build()
+        // Preserve exact JSON numeric values for schema checks; a fractional
+        // version near one must not round into a supported integer version.
+        val mapper = JsonMapper.builder().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).build()
         val source: Resource = if (file.isBlank()) {
             ClassPathResource("local/runtime-config.json")
         } else {

@@ -8,8 +8,10 @@ import com.amazonaws.services.lambda.runtime.RequestStreamHandler
 import java.io.ByteArrayOutputStream
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import tools.jackson.databind.json.JsonMapper
+import tools.jackson.databind.node.ObjectNode
 
 class RuntimeConfigLambdaTest {
 
@@ -29,9 +31,25 @@ class RuntimeConfigLambdaTest {
             val mapper = JsonMapper.builder().build()
             val response = mapper.readTree(output.toByteArray())
             assertEquals(200, response.get("statusCode").intValue())
+            val validator = response.get("headers").properties()
+                .first { it.key.equals("ETag", ignoreCase = true) }.value.stringValue()
             val body = mapper.readTree(response.get("body").stringValue())
             assertEquals("local-synthetic-v1", body.get("revision").stringValue())
             assertFalse(body.get("featureFlag").get("isAiTranslatorEnabled").booleanValue())
+
+            val event = checkNotNull(javaClass.getResourceAsStream("/events/http-api-v2-config-read.json"))
+                .use { mapper.readTree(it) }
+            (event.get("headers") as ObjectNode).put("if-none-match", "W/$validator")
+            val conditionalOutput = ByteArrayOutputStream()
+            mapper.writeValueAsBytes(event).inputStream().use {
+                handler.handleRequest(it, conditionalOutput, SyntheticLambdaContext())
+            }
+            val conditional = mapper.readTree(conditionalOutput.toByteArray())
+            assertEquals(304, conditional.get("statusCode").intValue())
+            assertEquals(validator, conditional.get("headers").properties()
+                .first { it.key.equals("ETag", ignoreCase = true) }.value.stringValue())
+            val conditionalBody = conditional.get("body")
+            assertTrue(conditionalBody == null || conditionalBody.isNull || conditionalBody.stringValue().isEmpty())
         } finally {
             if (previousProfile == null) {
                 System.clearProperty("spring.profiles.active")

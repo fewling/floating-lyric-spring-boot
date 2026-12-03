@@ -1,5 +1,9 @@
 # Local runtime-configuration verification
 
+The original #314 results below remain historical. The #317 conditional-read
+transport foundation is recorded in the final section; it does not complete the
+independent configuration-delivery acceptance criteria.
+
 Scope: #314 companion backend/OpenAPI/generated-client work only. All backing
 configuration and HTTP API events below are explicitly synthetic. No AWS or
 other paid endpoint was invoked.
@@ -119,3 +123,83 @@ No paid gate, cloud deployment, Cognito hook, AI dispatch, production-parity,
 or AWS timing assertion is inferred from these local results. The parent app
 owner supplies Android/UI evidence and final review; neither companion branch
 publication nor these checks closes #314.
+
+## #317 conditional-read transport foundation
+
+Verification tier: **local real-HTTP integration, all-module JVM build/checks,
+and actual unpacked Lambda ZIP execution**. No AWS, provider, live cost, Android
+lifecycle, bounded polling, or paid-admission result is claimed here.
+
+Public regression seams: the live `/v1/config` HTTP endpoint and the public
+no-argument Lambda handler. Tests do not mock the controller, storage port,
+Spring HTTP machinery, or Lambda adapter.
+
+Observed red-green sequence:
+
+- A real 200 response failed the initial ETag expectation before conditional
+  responses were added; the matching strong-validator 304/no-body test passed
+  after the implementation.
+- A parseable invalid current flag failed the expected-safe-503 regression;
+  source validation then made it fail closed, followed by a legitimate restored
+  source returning 304 with the original validator.
+- The pinned Spring Web **7.0.8** automatic GET path returned 200 for the valid
+  standalone wildcard, rather than the expected 304. Explicit post-validation
+  wildcard handling made the protocol sequence pass without upgrading Spring.
+- An out-of-range integer version produced 500 through the initial Jackson
+  integer conversion. The safe wire guard returns 503 instead.
+- A review regression exposed that `1.0` was incorrectly rejected. Exact numeric
+  comparison and precision-preserving fixture parsing now accept `1.0` and
+  `1e0`, while rejecting near-one fractions without rounding, unsupported
+  versions, strings, and booleans.
+
+The final HTTP suite also verifies weak and list comparison, no validator on
+unavailable responses, malformed/empty/incompatible input rejection, source
+repair, a changed effective flag producing a new validator despite an unchanged
+revision, and rollback restoring the original body/validator. The incompatible
+source matrix covers 20 named variants, including nested optional-null/type/enum
+errors; a separate numeric sequence covers equivalent integer forms and
+precision-sensitive fractions. These are local input-file changes, not the
+future production activation pipeline.
+
+Final execution returned:
+
+```text
+gradlew build --console=plain
+BUILD SUCCESSFUL
+JUnit XML: 51 tests, 15 suites, 0 failures, 0 errors, 0 skipped
+Changed core: 10 tests (8 real HTTP cases, context, real HTTP API v2 handler)
+Unchanged auth/contracts checks: UP-TO-DATE from passing baseline
+
+verify-local-lambda.ps1 -JavaHome <verified-JDK-25>
+exit 0
+local-fixture: HTTP 200, ETag + Cache-Control:no-cache
+local-fixture, matching weak validator: HTTP 304, empty body, matching headers
+unconfigured: HTTP 503, POLICY_UNAVAILABLE, no fixture or ETag
+```
+
+No new changed-core Kotlin diagnostics were emitted. The JVM emitted its
+existing bootstrap-classpath/class-data-sharing warning during tests; the
+build/check exit was zero. `git diff --check` also returned zero.
+
+The exercised Lambda ZIP SHA-256 was:
+
+```text
+27D5A956646C381A3962DE54970CA67087E13091069345BA2335FFCE916DCC7A
+```
+
+The explicitly synthetic fixture's returned strong ETag was:
+
+```text
+"35de7a7cdb23415c8db27c88b8c4c05182046113288b80492ed51aaf5b6ac6bd"
+```
+
+The raw step logs and a hash-bound receipt use the `etag-server-*` prefix in the
+implementing workstation's task scratch area, for archival by the parent task.
+The packaged script also writes the actual response receipt under
+`services/core/build/local-lambda-smoke/receipt.json`. HTTP semantics, the pinned
+Spring wildcard detail, and numeric-schema primary sources are linked in the
+[conditional-read guide](../local-runtime-config.md#conditional-reads-317-transport-foundation).
+
+These checks do not close #317 or the parent migration. Immutable release
+activation, independent rollback/emergency restriction state, bounded lifecycle/
+pre-paid/foreground refresh, AWS admission, and final review remain separate.
