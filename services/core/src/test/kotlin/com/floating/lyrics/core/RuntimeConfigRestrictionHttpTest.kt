@@ -10,7 +10,6 @@ import java.security.MessageDigest
 import java.time.Duration
 import java.util.Base64
 import java.util.HexFormat
-import java.util.concurrent.TimeUnit
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
@@ -266,22 +265,11 @@ class RuntimeConfigRestrictionHttpTest {
     }
 
     private fun cli(cohort: Cohort, command: String, vararg extra: String): JsonNode {
-        val binary = if (System.getProperty("os.name").startsWith("Windows")) "java.exe" else "java"
-        val executable = Path.of(System.getProperty("java.home"), "bin", binary)
-        val process = ProcessBuilder(
-            listOf(executable.toString(), "-cp", checkNotNull(System.getProperty("local.restriction.cli.classpath")),
-                "com.floating.lyrics.core.restriction.LocalAiRestrictionCli", command,
-                "--synthetic-local-only", "--state-directory", cohort.state.toString(),
-                "--journal-directory", cohort.journal.toString()) + extra,
-        ).redirectErrorStream(true).start()
-        try {
-            assertTrue(process.waitFor(20, TimeUnit.SECONDS), "operator process exceeded local test deadline")
-            val output = process.inputStream.readAllBytes().toString(Charsets.UTF_8)
-            assertEquals(0, process.exitValue(), output)
-            return mapper.readTree(output)
-        } finally {
-            if (process.isAlive) process.destroyForcibly().waitFor(5, TimeUnit.SECONDS)
-        }
+        val result = LocalRestrictionOperatorProcess.await(
+            LocalRestrictionOperatorProcess.start(cohort.state, cohort.journal, command, *extra),
+        )
+        assertEquals(0, result.exit, result.raw)
+        return result.body
     }
 
     private fun sha256(bytes: ByteArray): String =

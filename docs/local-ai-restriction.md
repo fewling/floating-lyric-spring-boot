@@ -68,7 +68,15 @@ content identity, **not an S3 version ID**. There is no transaction across files
 The state/audit snapshot is committed before the journal append. Confirmation
 requires reading back the matching immutable event. A retry preserves the original
 event/time; journal failure cannot remove the restrictive state. Pending events
-remain restrictive. Unknown/corrupt/mismatched inputs and journal entries missing
+remain restrictive. Journal events are written and forced to a uniquely owned
+staging file, verified, then published by exclusive hard-link creation before
+the staging name is removed. A partial caught write never publishes a partial
+final event, and an existing final entry is never replaced. The local filesystem
+must support same-directory hard links; failure remains unconfirmed, with no
+non-atomic fallback. An unknown staging entry left by a crash fails closed;
+this is not automatic crash recovery or power-loss durability.
+
+Unknown/corrupt/mismatched inputs and journal entries missing
 from an older snapshot cannot establish an unrestricted policy. There is no TTL
 or ordinary reset. Local atomic replacement/locking and file retention are not
 cloud durability, protected audit access, backup, or disaster-replay acceptance.

@@ -12,6 +12,7 @@ import java.nio.file.StandardOpenOption.WRITE
 import java.time.Instant
 import java.util.UUID
 
+/** Write only the supplied staging file; publication belongs to the store. */
 internal fun interface LocalJournalWriter {
     fun create(path: Path, bytes: ByteArray)
 }
@@ -68,7 +69,7 @@ internal class LocalAiRestrictionStore(
             val bytes = LocalRestrictionFormat.journalBytes(snapshot.storeId, event)
             val target = journal.resolve(LocalRestrictionFormat.journalFileName(event))
             try {
-                if (!Files.exists(target, NOFOLLOW_LINKS)) journalWriter.create(target, bytes)
+                if (!Files.exists(target, NOFOLLOW_LINKS)) publishJournal(target, bytes)
                 verifyBytes(target, bytes)
                 LocalDisableResult(operationId, event.recordedAt, true, LocalRestrictionFormat.sha256(bytes))
             } catch (exception: Exception) {
@@ -113,6 +114,25 @@ internal class LocalAiRestrictionStore(
             writeImmutableLocalFile(temporary, LocalRestrictionFormat.snapshotBytes(snapshot))
             Files.move(temporary, stateFile, ATOMIC_MOVE, REPLACE_EXISTING)
         } finally {
+            Files.deleteIfExists(temporary)
+        }
+    }
+
+    private fun publishJournal(target: Path, bytes: ByteArray) {
+        val temporary = journal.resolve("staged-journal-${UUID.randomUUID()}.tmp")
+        try {
+            journalWriter.create(temporary, bytes)
+            verifyBytes(temporary, bytes)
+            // A same-directory hard link publishes the complete inode with
+            // exclusive name creation. ATOMIC_MOVE alone may replace an
+            // existing target on some filesystems even without REPLACE_EXISTING.
+            // Unsupported hard links remain explicitly unconfirmed, not a
+            // weaker overwrite/copy fallback. This is local-only storage.
+            Files.createLink(target, temporary)
+        } finally {
+            // Caught write errors can retry without adopting a partial final
+            // entry. An orphan after process death is still unknown to load(),
+            // so crash leftovers fail closed rather than being auto-erased.
             Files.deleteIfExists(temporary)
         }
     }
