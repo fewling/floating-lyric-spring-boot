@@ -70,11 +70,9 @@ internal class LocalAiRestrictionStore(
         LocalReconciliationResult(status(loaded, baseline), loaded.stateSha256)
     }
 
-    fun clearForBaseline(operationId: String, reason: String, proof: String, disableOperationId: String,
-        expectedStateSha256: String, baseline: LocalBaselineIdentity): LocalRestrictionOperationResult {
+    fun clearForBaseline(operationId: String, reason: String, change: LocalBaselineClearChange): LocalRestrictionOperationResult {
         LocalRestrictionFormat.validateCommand(operationId, reason)
-        LocalRestrictionFormat.validateClearCommand(disableOperationId, proof, expectedStateSha256)
-        val change = LocalBaselineClearChange(disableOperationId, expectedStateSha256, baseline, proof)
+        LocalRestrictionFormat.validateClearCommand(change.disableOperationId, change.proofCode, change.expectedStateSha256)
         return locked {
             val loaded = load()
             val snapshot = loaded.snapshot
@@ -86,8 +84,8 @@ internal class LocalAiRestrictionStore(
             // other incomplete operation or adopt a new state watermark.
             if (snapshot.events.any { it.operationId !in loaded.confirmedIds && it.operationId != existing?.operationId }) unavailable()
             if (existing == null) {
-                if (loaded.stateSha256 != expectedStateSha256) throw LocalRestrictionConflictException()
-                val disabled = snapshot.events.find { it.operationId == disableOperationId }
+                if (loaded.stateSha256 != change.expectedStateSha256) throw LocalRestrictionConflictException()
+                val disabled = snapshot.events.find { it.operationId == change.disableOperationId }
                 if (disabled?.change !is LocalDisableChange) throw LocalRestrictionConflictException()
             }
             val event = existing ?: LocalAuditEvent(operationId, Instant.now().toString(), reason, change)

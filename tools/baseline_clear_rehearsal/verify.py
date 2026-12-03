@@ -225,8 +225,6 @@ class ClearRehearsal(base.Rehearsal):
         base.require(self.server is None, "A server is already running")
         artifact = self.artifacts[self.context]["build"]
         shutil.copyfile(artifact["artifact"], self.serving)
-        log = self.output / f"{label}.server.log"
-        self.server_log = log.open("xb")
         argv = [str(self.java), "-cp", self.classpath, base.HTTP, "--spring.profiles.active=local-fixture",
                 "--server.address=127.0.0.1", "--server.port=0", "--spring.main.banner-mode=off",
                 f"--local.runtime-config-artifact={self.serving}",
@@ -234,17 +232,7 @@ class ClearRehearsal(base.Rehearsal):
                 f"--local.runtime-config-schema-sha256={artifact['schemaSha256']}",
                 f"--local.ai-restriction-state-directory={self.state}",
                 f"--local.ai-restriction-journal-directory={self.journal}"]
-        self.server = subprocess.Popen(argv, stdout=self.server_log, stderr=subprocess.STDOUT, creationflags=base.PROCESS_FLAGS)
-        self.servers.append({"label": label, "pid": self.server.pid, "argv": argv, "log": str(log)})
-        deadline = time.monotonic() + 45
-        while time.monotonic() < deadline:
-            base.require(self.server.poll() is None, f"{label}: server exited before readiness")
-            match = re.search(r"Tomcat started on port (\d+)", log.read_text(encoding="utf-8", errors="replace"))
-            if match:
-                self.endpoint = f"http://127.0.0.1:{match.group(1)}/v1/config"
-                return
-            time.sleep(0.1)
-        raise TimeoutError("Local artifact HTTP entrypoint did not become ready")
+        self.launch_server(label, argv)
 
     def expected_policy(self) -> dict:
         expected = json.loads(json.dumps(self.artifacts[self.context]["configuration"]))

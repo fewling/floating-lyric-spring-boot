@@ -2,6 +2,7 @@ package com.floating.lyrics.core
 
 import com.floating.lyrics.core.restriction.LocalAiRestrictionStore
 import com.floating.lyrics.core.restriction.LocalBaselineIdentity
+import com.floating.lyrics.core.restriction.LocalBaselineClearChange
 import com.floating.lyrics.core.restriction.LocalJournalWriter
 import com.floating.lyrics.core.restriction.LocalModelTarget
 import java.io.IOException
@@ -147,8 +148,9 @@ class LocalBaselineClearCliTest {
                 file.force(true)
             }
             throw IOException("Synthetic clear journal interruption")
-        }).clearForBaseline("synthetic-pending-clear", "synthetic-reviewed", "synthetic-proof",
-            "synthetic-pending-model", reviewed, baseline.identity())
+        }).clearForBaseline("synthetic-pending-clear", "synthetic-reviewed", LocalBaselineClearChange(
+            disableOperationId = "synthetic-pending-model", expectedStateSha256 = reviewed,
+            baseline = baseline.identity(), proofCode = "synthetic-proof"))
         assertFalse(interrupted.confirmed)
         assertEquals(null, interrupted.receiptSha256)
         assertFalse(Files.exists(checkNotNull(staging)))

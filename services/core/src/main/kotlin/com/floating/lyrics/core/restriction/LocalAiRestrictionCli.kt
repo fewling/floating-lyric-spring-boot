@@ -85,9 +85,15 @@ object LocalAiRestrictionCli {
                     0
                 }
                 else -> {
-                    val result = if (clearing) store.clearForBaseline(options.getValue("--operation-id"),
-                        options.getValue("--reason"), options.getValue("--proof"), options.getValue("--disable-operation-id"),
-                        options.getValue("--expected-state-sha256"), checkNotNull(baseline))
+                    val result = if (clearing) store.clearForBaseline(
+                        operationId = options.getValue("--operation-id"),
+                        reason = options.getValue("--reason"),
+                        change = LocalBaselineClearChange(
+                            disableOperationId = options.getValue("--disable-operation-id"),
+                            expectedStateSha256 = options.getValue("--expected-state-sha256"),
+                            baseline = checkNotNull(baseline),
+                            proofCode = options.getValue("--proof"),
+                        ))
                         else if (model == null) store.disableAi(options.getValue("--operation-id"), options.getValue("--reason"))
                         else store.disableModel(options.getValue("--operation-id"), options.getValue("--reason"), model)
                     output.put("outcome", if (result.confirmed) "CONFIRMED_LOCAL" else "UNCONFIRMED")

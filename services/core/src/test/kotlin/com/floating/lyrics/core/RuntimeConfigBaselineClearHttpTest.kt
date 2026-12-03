@@ -2,6 +2,7 @@ package com.floating.lyrics.core
 
 import com.floating.lyrics.core.restriction.LocalAiRestrictionStore
 import com.floating.lyrics.core.restriction.LocalBaselineIdentity
+import com.floating.lyrics.core.restriction.LocalBaselineClearChange
 import com.floating.lyrics.core.restriction.LocalJournalWriter
 import java.io.IOException
 import java.net.URI
@@ -73,9 +74,11 @@ class RuntimeConfigBaselineClearHttpTest {
             val failureStore = LocalAiRestrictionStore(cohort.state, cohort.journal,
                 LocalJournalWriter { _, _ -> throw IOException("synthetic journal write failure") })
             val prepared = failureStore.clearForBaseline("synthetic-pending-clear", "synthetic-clear-rehearsal",
-                "synthetic-reviewed-baseline", "synthetic-pending-clear-model",
-                reconciliation.get("stateSha256").stringValue(),
-                LocalBaselineIdentity(cohort.artifactSha256, cohort.schemaSha256, cohort.sourceCommit))
+                LocalBaselineClearChange(
+                    disableOperationId = "synthetic-pending-clear-model",
+                    expectedStateSha256 = reconciliation.get("stateSha256").stringValue(),
+                    baseline = LocalBaselineIdentity(cohort.artifactSha256, cohort.schemaSha256, cohort.sourceCommit),
+                    proofCode = "synthetic-reviewed-baseline"))
             assertFalse(prepared.confirmed)
             assertEquals(null, prepared.receiptSha256)
             assertNotModified(read(endpoint, restrictedTag), restrictedTag)

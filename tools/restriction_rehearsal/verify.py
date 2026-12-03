@@ -155,9 +155,6 @@ class Rehearsal:
                 require(type(body[field]) is bool, "Invalid boolean scope/status marker")
 
     def start(self, label: str) -> None:
-        require(self.server is None, "A server is already running")
-        log = self.output / f"{label}.server.log"
-        self.server_log = log.open("xb")
         argv = [
             str(self.java), "-cp", self.classpath, HTTP,
             "--spring.profiles.active=local-fixture", "--server.address=127.0.0.1", "--server.port=0",
@@ -166,6 +163,12 @@ class Rehearsal:
             f"--local.ai-restriction-journal-directory={self.journal}",
             "--spring.main.banner-mode=off",
         ]
+        self.launch_server(label, argv)
+
+    def launch_server(self, label: str, argv: list[str]) -> None:
+        require(self.server is None, "A server is already running")
+        log = self.output / f"{label}.server.log"
+        self.server_log = log.open("xb")
         self.server = subprocess.Popen(argv, stdout=self.server_log, stderr=subprocess.STDOUT, creationflags=PROCESS_FLAGS)
         self.servers.append({"label": label, "pid": self.server.pid, "argv": argv, "log": str(log)})
         deadline = time.monotonic() + 45
