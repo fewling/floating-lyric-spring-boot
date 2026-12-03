@@ -1,0 +1,250 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "AWS299 source-only bootstrap draft: private artifacts, empty secret, and separated roles. Offline validation is not execution authorization.",
+  "Metadata": {
+    "AWS299": {
+      "Scope": "offline-bootstrap-foundation",
+      "InitialRegion": "us-east-1",
+      "ExecutionAuthorization": "NOT_ESTABLISHED",
+      "ParentIssue": "https://github.com/fewling/flutter-floating-lyric/issues/299"
+    }
+  },
+  "Parameters": {
+    "GitHubRepository": {
+      "Type": "String",
+      "AllowedPattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+      "Description": "Explicit owner/repository allowed to publish artifacts."
+    },
+    "GitHubEnvironment": {
+      "Type": "String",
+      "AllowedPattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+      "Description": "Existing protected environment; permitted branches and owner approval require independent verification."
+    },
+    "OidcProviderMode": {
+      "Type": "String",
+      "AllowedValues": ["create", "existing"],
+      "Description": "Explicitly select creation or an inventoried existing GitHub OIDC provider."
+    },
+    "ExistingGitHubOidcProviderArn": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^arn:aws:iam::[0-9]{12}:oidc-provider/token[.]actions[.]githubusercontent[.]com$",
+      "Description": "Required only in existing mode; account ownership and provider configuration remain external prerequisites."
+    },
+    "SecretSupplyPrincipalArn": {
+      "Type": "String",
+      "AllowedPattern": "^arn:aws:iam::[0-9]{12}:role/[A-Za-z0-9_+=,.@-]+(/[A-Za-z0-9_+=,.@-]+)*$",
+      "Description": "Exact existing owner-controlled IAM role; MFA/operator authorization is verified outside this template."
+    },
+    "PermissionsBoundaryArn": {
+      "Type": "String",
+      "AllowedPattern": "^arn:aws:iam::[0-9]{12}:policy/[A-Za-z0-9_+=,.@-]+(/[A-Za-z0-9_+=,.@-]+)*$",
+      "Description": "Existing owner-reviewed managed-policy boundary for every created role."
+    }
+  },
+  "Rules": {
+    "ExistingProviderRequired": {
+      "RuleCondition": {"Fn::Equals": [{"Ref": "OidcProviderMode"}, "existing"]},
+      "Assertions": [{
+        "Assert": {"Fn::Not": [{"Fn::Equals": [{"Ref": "ExistingGitHubOidcProviderArn"}, ""]}]},
+        "AssertDescription": "Existing mode requires an explicitly supplied provider ARN."
+      }]
+    },
+    "CreatedProviderHasNoExistingArn": {
+      "RuleCondition": {"Fn::Equals": [{"Ref": "OidcProviderMode"}, "create"]},
+      "Assertions": [{
+        "Assert": {"Fn::Equals": [{"Ref": "ExistingGitHubOidcProviderArn"}, ""]},
+        "AssertDescription": "Create mode must not also select an existing provider ARN."
+      }]
+    }
+  },
+  "Conditions": {
+    "CreateGitHubOidcProvider": {"Fn::Equals": [{"Ref": "OidcProviderMode"}, "create"]}
+  },
+  "Resources": {
+    "GitHubOidcProvider": {
+      "Type": "AWS::IAM::OIDCProvider",
+      "Condition": "CreateGitHubOidcProvider",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "Url": "https://token.actions.githubusercontent.com",
+        "ClientIdList": ["sts.amazonaws.com"]
+      }
+    },
+    "ArtifactBucket": {
+      "Type": "AWS::S3::Bucket",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "VersioningConfiguration": {"Status": "Enabled"},
+        "BucketEncryption": {"ServerSideEncryptionConfiguration": [{
+          "ServerSideEncryptionByDefault": {"SSEAlgorithm": "AES256"}
+        }]},
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true
+        },
+        "OwnershipControls": {"Rules": [{"ObjectOwnership": "BucketOwnerEnforced"}]}
+      }
+    },
+    "ArtifactBucketPolicy": {
+      "Type": "AWS::S3::BucketPolicy",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "Bucket": {"Ref": "ArtifactBucket"},
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "DenyInsecureTransport",
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "s3:*",
+              "Resource": [
+                {"Fn::GetAtt": ["ArtifactBucket", "Arn"]},
+                {"Fn::Sub": "${ArtifactBucket.Arn}/*"}
+              ],
+              "Condition": {"Bool": {"aws:SecureTransport": "false"}}
+            },
+            {
+              "Sid": "DenyUnconditionalArtifactWrite",
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "s3:PutObject",
+              "Resource": {"Fn::Sub": "${ArtifactBucket.Arn}/artifacts/sha256/*"},
+              "Condition": {"Null": {"s3:if-none-match": "true"}}
+            }
+          ]
+        }
+      }
+    },
+    "BootstrapSecret": {
+      "Type": "AWS::SecretsManager::Secret",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "Description": "AWS299 empty bootstrap secret; value supply and rotation require a separately approved owner operation."
+      }
+    },
+    "ArtifactPublisherRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "PermissionsBoundary": {"Ref": "PermissionsBoundaryArn"},
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [{
+            "Sid": "GitHubProtectedEnvironment",
+            "Effect": "Allow",
+            "Principal": {"Federated": {"Fn::If": [
+              "CreateGitHubOidcProvider",
+              {"Ref": "GitHubOidcProvider"},
+              {"Ref": "ExistingGitHubOidcProviderArn"}
+            ]}},
+            "Action": "sts:AssumeRoleWithWebIdentity",
+            "Condition": {"StringEquals": {
+              "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+              "token.actions.githubusercontent.com:sub": {"Fn::Sub": "repo:${GitHubRepository}:environment:${GitHubEnvironment}"}
+            }}
+          }]
+        },
+        "Policies": [{
+          "PolicyName": "ConditionalArtifactPublication",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "AllowConditionalArtifactPublication",
+                "Effect": "Allow",
+                "Action": "s3:PutObject",
+                "Resource": {"Fn::Sub": "${ArtifactBucket.Arn}/artifacts/sha256/*"},
+                "Condition": {"Null": {"s3:if-none-match": "false"}}
+              },
+              {
+                "Sid": "AllowArtifactReadback",
+                "Effect": "Allow",
+                "Action": ["s3:GetObject", "s3:GetObjectVersion"],
+                "Resource": {"Fn::Sub": "${ArtifactBucket.Arn}/artifacts/sha256/*"}
+              }
+            ]
+          }
+        }]
+      }
+    },
+    "SecretSupplyRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "PermissionsBoundary": {"Ref": "PermissionsBoundaryArn"},
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [{
+            "Sid": "OwnerSecretSupply",
+            "Effect": "Allow",
+            "Principal": {"AWS": {"Ref": "SecretSupplyPrincipalArn"}},
+            "Action": "sts:AssumeRole"
+          }]
+        },
+        "Policies": [{
+          "PolicyName": "OwnerSecretVersionSupply",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [{
+              "Sid": "SupplySecretVersion",
+              "Effect": "Allow",
+              "Action": [
+                "secretsmanager:PutSecretValue",
+                "secretsmanager:UpdateSecretVersionStage",
+                "secretsmanager:DescribeSecret",
+                "secretsmanager:ListSecretVersionIds"
+              ],
+              "Resource": {"Ref": "BootstrapSecret"}
+            }]
+          }
+        }]
+      }
+    },
+    "SecretReaderRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "PermissionsBoundary": {"Ref": "PermissionsBoundaryArn"},
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [{
+            "Sid": "LambdaSecretRetrieval",
+            "Effect": "Allow",
+            "Principal": {"Service": "lambda.amazonaws.com"},
+            "Action": "sts:AssumeRole"
+          }]
+        },
+        "Policies": [{
+          "PolicyName": "BootstrapSecretRetrieval",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [{
+              "Sid": "ReadBootstrapSecret",
+              "Effect": "Allow",
+              "Action": ["secretsmanager:GetSecretValue", "secretsmanager:DescribeSecret"],
+              "Resource": {"Ref": "BootstrapSecret"}
+            }]
+          }
+        }]
+      }
+    }
+  },
+  "Outputs": {
+    "ArtifactBucketName": {"Value": {"Ref": "ArtifactBucket"}},
+    "ArtifactBucketArn": {"Value": {"Fn::GetAtt": ["ArtifactBucket", "Arn"]}},
+    "GitHubOidcProviderArn": {"Value": {"Fn::If": [
+      "CreateGitHubOidcProvider",
+      {"Ref": "GitHubOidcProvider"},
+      {"Ref": "ExistingGitHubOidcProviderArn"}
+    ]}},
+    "ArtifactPublisherRoleArn": {"Value": {"Fn::GetAtt": ["ArtifactPublisherRole", "Arn"]}},
+    "BootstrapSecretArn": {"Value": {"Ref": "BootstrapSecret"}},
+    "SecretSupplyRoleArn": {"Value": {"Fn::GetAtt": ["SecretSupplyRole", "Arn"]}},
+    "SecretReaderRoleArn": {"Value": {"Fn::GetAtt": ["SecretReaderRole", "Arn"]}}
+  }
+}

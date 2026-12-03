@@ -55,6 +55,23 @@ Floating Lyric is a backend made of small, independently deployable **services**
 > ```
 > or set `server.port` in that service's `src/main/resources/application.properties`.
 
+## Offline CloudFormation bootstrap source
+
+The [bootstrap review draft](infra/bootstrap/README.md) defines private artifact
+storage, an empty native secret and separated trust/operation roles. It is not a
+deployed environment or execution approval. Its optional validator uses a separate
+Python 3.14/uv build-tool project; it adds no JVM runtime dependency.
+
+```powershell
+uv sync --project tools/bootstrap_validation --locked --python 3.14
+.\scripts\verify-bootstrap.ps1
+```
+
+The wrapper runs frozen/offline validation and retains a source-bound receipt
+with `deployment_authorized: false`. See the guide for the still-unmet owner,
+cost, change-set and live resource/secret acceptance gates. No automatically
+triggered workflow is added for this source-only slice.
+
 ## Project structure
 
 ```
