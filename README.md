@@ -124,6 +124,10 @@ For the local-only AWS migration configuration tracer, see
 [Local runtime configuration](docs/local-runtime-config.md). It has a separate
 core HTTP/Lambda artifact and does not package the prototype auth service.
 
+For the separate synthetic global-AI-disable command and opt-in effective-policy
+projection, see [Local AI restriction](docs/local-ai-restriction.md). This local
+increment does not implement signed owner-IAM controls or complete #318.
+
 ## Auth service
 
 `services/auth` is a standalone Spring Boot service providing user registration, email verification, login, and JWT-based session management.

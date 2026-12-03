@@ -8,6 +8,15 @@ internal class RuntimeConfigSelection private constructor(
     val policy: JsonNode,
     val refreshAfterSeconds: Int,
 ) {
+    /** A local restriction only narrows already-validated baseline AI switches. */
+    fun restrictAi(): RuntimeConfigSelection {
+        val restricted = (policy as ObjectNode).deepCopy()
+        val flags = restricted.get("featureFlag") as ObjectNode
+        flags.put("isAiTranslatorEnabled", false)
+        if (flags.has("isLyricChoreographyEnabled")) flags.put("isLyricChoreographyEnabled", false)
+        return RuntimeConfigSelection(restricted, refreshAfterSeconds)
+    }
+
     companion object {
         fun fromLocalFixture(value: JsonNode): RuntimeConfigSelection {
             if (value !is ObjectNode) throw RuntimeConfigUnavailableException()

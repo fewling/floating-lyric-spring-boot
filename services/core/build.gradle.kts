@@ -11,6 +11,16 @@ dependencyLocking {
 	lockAllConfigurations()
 }
 
+// The opt-in synthetic operator command has a separate main. Keep the existing
+// HTTP/Boot entrypoint explicit instead of relying on single-main inference.
+springBoot {
+	mainClass = "com.floating.lyrics.core.CoreApplicationKt"
+}
+
+tasks.withType<Test>().configureEach {
+	systemProperty("local.restriction.cli.classpath", sourceSets.test.get().runtimeClasspath.asPath)
+}
+
 tasks.withType<AbstractArchiveTask>().configureEach {
 	isPreserveFileTimestamps = false
 	isReproducibleFileOrder = true

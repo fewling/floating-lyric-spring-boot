@@ -1,5 +1,7 @@
 package com.floating.lyrics.core.config
 
+import com.floating.lyrics.core.restriction.LocalAiRestrictionStore
+import java.nio.file.Path
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -20,6 +22,8 @@ internal class RuntimeConfigSources {
         @Value("\${local.runtime-config-artifact:}") artifactFile: String,
         @Value("\${local.runtime-config-artifact-sha256:}") artifactDigest: String,
         @Value("\${local.runtime-config-schema-sha256:}") schemaDigest: String,
+        @Value("\${local.ai-restriction-state-directory:}") restrictionStateDirectory: String,
+        @Value("\${local.ai-restriction-journal-directory:}") restrictionJournalDirectory: String,
     ): RuntimeConfigReadPort {
         // Preserve exact numbers for schema and delivery-metadata checks;
         // fractions must not round into supported integer values.
@@ -27,9 +31,13 @@ internal class RuntimeConfigSources {
         // Any supplied artifact option selects this path. Invalid or incomplete
         // pins must not silently fall back to a different source.
         val artifactSelected = listOf(artifactFile, artifactDigest, schemaDigest).any { it.isNotEmpty() }
+        val restrictionSelected = listOf(restrictionStateDirectory, restrictionJournalDirectory).any { it.isNotEmpty() }
         return RuntimeConfigReadPort {
             try {
-                if (artifactSelected) {
+                if (restrictionSelected && (restrictionStateDirectory.isBlank() || restrictionJournalDirectory.isBlank())) {
+                    throw RuntimeConfigUnavailableException()
+                }
+                val baseline = if (artifactSelected) {
                     if (artifactFile.isBlank() || file.isNotEmpty()) throw RuntimeConfigUnavailableException()
                     RuntimeConfigArtifactReader.read(artifactFile, artifactDigest, schemaDigest)
                 } else {
@@ -39,6 +47,15 @@ internal class RuntimeConfigSources {
                         FileSystemResource(file)
                     }
                     source.inputStream.use { RuntimeConfigSelection.fromLocalFixture(mapper.readTree(it)) }
+                }
+                if (!restrictionSelected) {
+                    baseline
+                } else {
+                    val state = Path.of(restrictionStateDirectory)
+                    val journal = Path.of(restrictionJournalDirectory)
+                    if (!state.isAbsolute || !journal.isAbsolute) throw RuntimeConfigUnavailableException()
+                    val status = LocalAiRestrictionStore(state, journal).status()
+                    if (status.restricted) baseline.restrictAi() else baseline
                 }
             } catch (exception: Exception) {
                 throw RuntimeConfigUnavailableException(exception)
