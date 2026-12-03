@@ -17,18 +17,29 @@ internal class RuntimeConfigSources {
     @Profile("local-fixture")
     fun syntheticLocalConfiguration(
         @Value("\${local.runtime-config-file:}") file: String,
+        @Value("\${local.runtime-config-artifact:}") artifactFile: String,
+        @Value("\${local.runtime-config-artifact-sha256:}") artifactDigest: String,
+        @Value("\${local.runtime-config-schema-sha256:}") schemaDigest: String,
     ): RuntimeConfigReadPort {
         // Preserve exact numbers for schema and delivery-metadata checks;
         // fractions must not round into supported integer values.
         val mapper = JsonMapper.builder().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).build()
-        val source: Resource = if (file.isBlank()) {
-            ClassPathResource("local/runtime-config.json")
-        } else {
-            FileSystemResource(file)
-        }
+        // Any supplied artifact option selects this path. Invalid or incomplete
+        // pins must not silently fall back to a different source.
+        val artifactSelected = listOf(artifactFile, artifactDigest, schemaDigest).any { it.isNotEmpty() }
         return RuntimeConfigReadPort {
             try {
-                source.inputStream.use { RuntimeConfigSelection.fromLocalFixture(mapper.readTree(it)) }
+                if (artifactSelected) {
+                    if (artifactFile.isBlank() || file.isNotEmpty()) throw RuntimeConfigUnavailableException()
+                    RuntimeConfigArtifactReader.read(artifactFile, artifactDigest, schemaDigest)
+                } else {
+                    val source: Resource = if (file.isBlank()) {
+                        ClassPathResource("local/runtime-config.json")
+                    } else {
+                        FileSystemResource(file)
+                    }
+                    source.inputStream.use { RuntimeConfigSelection.fromLocalFixture(mapper.readTree(it)) }
+                }
             } catch (exception: Exception) {
                 throw RuntimeConfigUnavailableException(exception)
             }

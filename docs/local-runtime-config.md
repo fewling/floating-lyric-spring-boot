@@ -36,6 +36,46 @@ the same safe 503; restoring it allows a subsequent read on the same server.
 The file option has no effect without the explicit fixture profile. Do not
 place secrets or production exports in the synthetic input file.
 
+### Verified local immutable artifacts (#317 foundation)
+
+The contract repository's source-owned
+[offline artifact command](https://github.com/fewling/flutter-floating-lyric-openapi/tree/feat/aws-migration-299/tools/config_artifact)
+builds from explicit pinned Git blobs and independently verifies formal schema,
+Git provenance, and content digests. The draft
+[format 1](https://github.com/fewling/flutter-floating-lyric-openapi/blob/feat/aws-migration-299/docs/configuration-artifact-v1.md)
+keeps the exact source bytes in base64 outside the public policy projection.
+
+Within `local-fixture` only, select that artifact using all three properties:
+
+```text
+--local.runtime-config-artifact=<absolute-synthetic-artifact-json-path>
+--local.runtime-config-artifact-sha256=<externally-verified-artifact-sha256>
+--local.runtime-config-schema-sha256=<externally-verified-exported-schema-sha256>
+```
+
+Do not combine artifact options with `local.runtime-config-file`. Any nonempty
+artifact option, including whitespace, selects artifact mode; missing, invalid,
+or conflicting options return safe 503 rather than silently using a fixture.
+With no artifact options, existing bundled/raw fixture behavior is unchanged.
+Other profiles remain unavailable even when artifact properties are supplied.
+
+Every request opens the file once, reads at most 1 MiB plus one detection byte,
+checks the expected complete-file digest, validates the strict envelope and
+schema pin, then verifies the exact decoded source digest and the 512 KiB source
+limit. UTF-8, duplicate keys, trailing JSON, canonical padded base64, exact numeric
+schema/polling values, and the existing runtime wire guard are enforced before
+the controller can return 200 or 304. No provenance or storage-only polling field
+enters public JSON; the policy-only ETag remains separate from artifact identity.
+Corrupt or missing storage returns safe 503 without success headers; repairing
+the exact expected artifact permits a later successful read on the same server.
+
+This JVM adapter does **not** run Git or a general JSON Schema validator. Full
+formal schema/provenance verification belongs to the offline command; local
+externally supplied digests are not a permissioned production release mechanism.
+The expected selection is fixed for this adapter's lifetime. S3 publication,
+atomic DynamoDB pointer activation, independently authorized rollback/emergency
+controls, running Android acceptance, and production rollout remain unverified.
+
 ### Conditional reads (#317 transport foundation)
 
 `GET /v1/config` returns a strong `ETag` derived from the exact UTF-8 JSON bytes
@@ -206,6 +246,36 @@ The script writes the actual artifact hash and response receipts to
 `services/core/build/local-lambda-smoke/receipt.json`. Build and receipt files
 are ignored, not source-controlled. JVM source compilation and host load are
 part of this local harness; elapsed times are **not** Lambda measurements.
+
+### Verify a Git-built artifact through one packaged handler
+
+Prepare the contract repository's locked Python 3.14/uv tool environment first
+(see its command README). Then use explicit full configuration/schema commits:
+
+```powershell
+.\scripts\verify-local-config-artifact.ps1 `
+  -ContractRepository '<local-contract-repository>' `
+  -ConfigCommit '<reviewed-full-configuration-Git-commit>' `
+  -SchemaCommit '<reviewed-full-contract-Git-commit>' `
+  -JavaHome '<JDK-25-directory>' -Offline
+```
+
+By default the configuration input is this repository's synthetic JSON fixture.
+`-ConfigRepository` and `-ConfigPath` can select another explicitly synthetic
+pinned Git blob; worktree edits are not release inputs. `-OutputDirectory` may
+select a new durable directory; existing evidence directories are never reused.
+
+The command builds and independently verifies the content-addressed artifact,
+builds/extracts the real Lambda ZIP, then makes five reads through one handler in
+one local JVM: valid 200, conditional 304, digest-mismatched serving-copy 503,
+missing-copy 503, and repaired-copy 304. It compares the public policy and cadence
+with the Git-built input and retains responses, native logs, digests and runtime
+JAR inventory. Only a private serving copy is mutated; the immutable original is
+not changed. It checks that the helper exited and the serving copy was restored.
+
+The local expected selection stays fixed throughout this sequence. Separate
+invocations with different valid artifacts are not a live active-pointer switch,
+permissioned rollback, AWS invocation, or Android configuration refresh proof.
 
 ## Verification scope
 
