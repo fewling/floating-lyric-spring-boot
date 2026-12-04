@@ -1,0 +1,218 @@
+{
+  "actualResults": {
+    "backend": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 120
+    },
+    "backendInputs": 207,
+    "iamTests": 17,
+    "localCompileInputs": 102,
+    "localSuite": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 30
+    },
+    "packagedCliProcesses": 37,
+    "packagedDiscoveryPagesByPlatform": {
+      "afdian": 3,
+      "kofi": 2
+    },
+    "packagedImmutableInputs": 501
+  },
+  "artifactIndexRelativePath": "sealed-discovery-01/artifact-index.json",
+  "awsAuthentication": "DEFERRED",
+  "codeHead": "6687708d9d8536410f8d3e0d9940fe33aa05552f",
+  "codeParent": "b906948c44851c2f769bef5cfa064bc50737878b",
+  "costGate": "NO_GO",
+  "diagnosticReferences": [
+    {
+      "bytes": 14041,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-discovery-335-20261204T085359Z\\local-suite-01\\receipt.json",
+      "sha256": "0d2f355a330b70236f13a1f2d776c9581cbb31212f493755eaa1371711dbfa87"
+    },
+    {
+      "bytes": 836,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-discovery-335-20261204T085359Z\\cold-create-probe-02\\receipt.json",
+      "sha256": "3bc417beaab6cf9eec6c8dd1974f62132076e16dbd1bb0ed627db9060d309418"
+    },
+    {
+      "bytes": 33419,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-discovery-335-20261204T085359Z\\diagnostics\\ddl-timeout-inspection-01.json",
+      "sha256": "0789118e86327a101e5f1256f88d0a50e7524f3c4a7fbeec2479cc9f003eecb0"
+    },
+    {
+      "bytes": 59000,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-discovery-335-20261204T085359Z\\diagnostics\\ddl-timeout-addendum-01.json",
+      "sha256": "14033c6d6dc0c81877191b42c0f5fb4c2ecc6c2f078b5ec0c4b78193095fa028"
+    },
+    {
+      "bytes": 3279,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-discovery-335-20261204T085359Z\\diagnostics\\failed-ddb-sqlite-readonly-01.json",
+      "sha256": "d35819151b01d8ca04f16cb2eb809438a618e031146a4c99d24480cf4ae7cce2"
+    },
+    {
+      "bytes": 28906,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-discovery-335-20261204T085359Z\\diagnostics\\history-scan-01.json",
+      "sha256": "996f3b4682e93da2327248c779084b6b4901fdbd2d0647f1e2eb38af11ee2baa"
+    }
+  ],
+  "focusedSdkAudit": {
+    "bytes": 8665,
+    "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-discovery-335-20261204T085359Z\\discovery-database-guards-01\\root-sdk-readback.json",
+    "sha256": "6f30d7404e47cafbe4fc360c8a8ff4c109e2c7fbce0c349ca8eb0a46e51f4658"
+  },
+  "goalComplete": false,
+  "ownerReviewComplete": false,
+  "packagedReadback": {
+    "bytes": 1826,
+    "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-discovery-335-20261204T085359Z\\packaged-cli-01\\root-runtime-readback.json",
+    "sha256": "0f131e741eb10f93af689749c622f57267670647372d5f27786c2685e8b22940"
+  },
+  "productionAccepted": false,
+  "qualifications": [
+    "Partial #299/#335 synthetic-local R2 increment; goalComplete=false. No merge, issue closure, deployment, paid/provider call, cost GO or owner acceptance.",
+    "No new Android/public HTTP/provider/authentication/chronology/automatic scheduler/delivered-alert/cloud-IAM/cloud-durability acceptance. Existing public API/cache behavior is unchanged by this R2 slice.",
+    "Projected candidates are not validated original receipts. One Query/call, evaluated items, post-SDK encoded bytes, monotonic admission, capacity and transport are separate assertions.",
+    "First full run local-suite-01 failed at first inbox CreateTable response-header waiting before discovery. No causal application/timeout fix is claimed. Ten unchanged fresh setup probes and the unchanged full original rerun passed. Missing original native-ingress/DDL-completion/response/client phase timings cannot be retroactively recovered.",
+    "Historical diagnostics bind inputs at their recorded interval; they are not a current cross-build binary/cache inventory or production gate. Preserve original failed/preflight runs without reclassification.",
+    "Raw worktree SHA-256 and Git blob SHA-256 are recorded separately; Git may normalize only CRLF. Later publication head is a separate evidence-only commit and must differ by exactly these two documents.",
+    "Local results do not establish hosted CI. Exact-head hosted checks and remote evidence bytes must be read back separately after draft publication."
+  ],
+  "reviews": {
+    "packaged-control-review-01": {
+      "bytes": 18565,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-discovery-335-20261204T085359Z\\packaged-control-review-01.json",
+      "sha256": "c9d421a716c4ef59ad93266318ec0304aaa574e16938474ee782141ee969460f"
+    },
+    "spec-review": {
+      "bytes": 32212,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-discovery-335-20261204T085359Z\\spec-review.json",
+      "sha256": "ebba3d8c96f79910682569a80d5d626c1e53bd3d97386d7ef8f8831339370f7e"
+    },
+    "standards-review": {
+      "bytes": 23739,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-discovery-335-20261204T085359Z\\standards-review.json",
+      "sha256": "0920e9b460bd0aea3e026380df91267a05a281951f19e18a3093861424acf969"
+    }
+  },
+  "schemaVersion": 1,
+  "scope": "Synthetic-local bounded raw RECEIVED supporter discovery, R2 partial #299/#335",
+  "sourceBindings": [
+    {
+      "gitBlobSha256": "7b41f915b377390a49760a5c70f1ffcbd39db0407fccfc7c3271b301708179d3",
+      "newlineOnlyIfDifferent": false,
+      "rawBytesIdentical": true,
+      "rawSha256": "7b41f915b377390a49760a5c70f1ffcbd39db0407fccfc7c3271b301708179d3",
+      "relativePath": "docs/local-supporter-discovery-scope.md"
+    },
+    {
+      "gitBlobSha256": "904f32b448f61e8f1a8f3ddf8a7a18f29c2efcd3e789a5eb96d696f7b70899dd",
+      "newlineOnlyIfDifferent": false,
+      "rawBytesIdentical": true,
+      "rawSha256": "904f32b448f61e8f1a8f3ddf8a7a18f29c2efcd3e789a5eb96d696f7b70899dd",
+      "relativePath": "docs/local-supporter-discovery.md"
+    },
+    {
+      "gitBlobSha256": "5a5487d704cf392891880a1afd93ad85759ff349361e5580c8b9df9e67ab6b9b",
+      "newlineOnlyIfDifferent": true,
+      "rawBytesIdentical": false,
+      "rawSha256": "8c9ffbc0fd0d643fc23e0552318ed1ffea8f641f828027fbf8a64d788de1ad1f",
+      "relativePath": "infra/workloads/supporters/README.md"
+    },
+    {
+      "gitBlobSha256": "5306641a39a8cea2547f798f6fad6dc027bef718da847c83c54dec1328414993",
+      "newlineOnlyIfDifferent": true,
+      "rawBytesIdentical": false,
+      "rawSha256": "ea936d3c6fa8c6cc88d2a28fd01af609a69b47264ab32f024ca7a2ddc1ca43bd",
+      "relativePath": "infra/workloads/supporters/template.json"
+    },
+    {
+      "gitBlobSha256": "b3a776ed4593228ff3107b648ea3ac66236f79758ceae0b23c410a1f56b7187b",
+      "newlineOnlyIfDifferent": true,
+      "rawBytesIdentical": false,
+      "rawSha256": "0502a94c4411a57f4cbdefa734f1d62197a59527dbc78578942b7b6fcb21b18c",
+      "relativePath": "infra/workloads/supporters/tests/test_workload.py"
+    },
+    {
+      "gitBlobSha256": "a40b09f6949a3210a9d35466ba526be898d2ca74c3a5747b65b9e0d5baf3d0d3",
+      "newlineOnlyIfDifferent": true,
+      "rawBytesIdentical": false,
+      "rawSha256": "19a04034c9f2efb5604f392ef716b0bc4f9f10944c8456497b65cb04027ffd79",
+      "relativePath": "infra/workloads/supporters/workload_policy.py"
+    },
+    {
+      "gitBlobSha256": "dba65c633be880ae82e9f4cd4789fb1b96d7ebbc0014089c90c96f51d1f50261",
+      "newlineOnlyIfDifferent": false,
+      "rawBytesIdentical": true,
+      "rawSha256": "dba65c633be880ae82e9f4cd4789fb1b96d7ebbc0014089c90c96f51d1f50261",
+      "relativePath": "services/core/src/main/kotlin/com/floating/lyrics/core/supporters/DynamoSupporterPendingDiscovery.kt"
+    },
+    {
+      "gitBlobSha256": "8a43223c661a1131c4f43c8c2cef1e3de1b6f761c2fd376b4563b948261f0a2d",
+      "newlineOnlyIfDifferent": true,
+      "rawBytesIdentical": false,
+      "rawSha256": "8730318b35e8c06e401b7e38d7e7014048ef36994fff2f58f55817e3d2cb9ef8",
+      "relativePath": "services/core/src/main/kotlin/com/floating/lyrics/core/supporters/LocalSupporterStoreCli.kt"
+    },
+    {
+      "gitBlobSha256": "14f1e327d36f02afffe3dc5fbbb4b83f27c82268ae1216bb6bf674d5ba2264a8",
+      "newlineOnlyIfDifferent": false,
+      "rawBytesIdentical": true,
+      "rawSha256": "14f1e327d36f02afffe3dc5fbbb4b83f27c82268ae1216bb6bf674d5ba2264a8",
+      "relativePath": "services/core/src/main/kotlin/com/floating/lyrics/core/supporters/SupporterPendingDiscovery.kt"
+    },
+    {
+      "gitBlobSha256": "632cbc86c0b74e13a62d30f52bf183f7fab14a16006f546813cbd754e0d86100",
+      "newlineOnlyIfDifferent": false,
+      "rawBytesIdentical": true,
+      "rawSha256": "632cbc86c0b74e13a62d30f52bf183f7fab14a16006f546813cbd754e0d86100",
+      "relativePath": "services/core/src/test/kotlin/com/floating/lyrics/core/SupporterPendingDiscoveryCliHttpTest.kt"
+    },
+    {
+      "gitBlobSha256": "6121fdf8aa8f593224ef5a8c172e18adcb02f5bfbd367bb94842d7ef10448f91",
+      "newlineOnlyIfDifferent": false,
+      "rawBytesIdentical": true,
+      "rawSha256": "6121fdf8aa8f593224ef5a8c172e18adcb02f5bfbd367bb94842d7ef10448f91",
+      "relativePath": "services/core/src/test/kotlin/com/floating/lyrics/core/SupporterPendingDiscoveryFailureHttpTest.kt"
+    },
+    {
+      "gitBlobSha256": "f993fb1bd0b79e55646e7c32d67bb8f40f0e4a005425f8393d3718fc9d1c001f",
+      "newlineOnlyIfDifferent": false,
+      "rawBytesIdentical": true,
+      "rawSha256": "f993fb1bd0b79e55646e7c32d67bb8f40f0e4a005425f8393d3718fc9d1c001f",
+      "relativePath": "services/core/src/test/kotlin/com/floating/lyrics/core/SupporterPendingDiscoveryReadOnlyHttpTest.kt"
+    },
+    {
+      "gitBlobSha256": "4409921d334b26f7a6b45541c86fc384ec23bf5bb185b5500c25de3947f62839",
+      "newlineOnlyIfDifferent": false,
+      "rawBytesIdentical": true,
+      "rawSha256": "4409921d334b26f7a6b45541c86fc384ec23bf5bb185b5500c25de3947f62839",
+      "relativePath": "services/core/src/test/kotlin/com/floating/lyrics/core/SupporterPendingDiscoveryTest.kt"
+    }
+  ],
+  "verification": {
+    "backend": {
+      "bytes": 12145,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-discovery-335-20261204T085359Z\\backend-final-01\\receipt.json",
+      "sha256": "56b9e5356e0bd710f62602a434950ca42d44c9b96322bfeed56b0ca9e197061c"
+    },
+    "iam": {
+      "bytes": 556,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-discovery-335-20261204T085359Z\\discovery-iam-suite-01\\receipt.json",
+      "sha256": "7400f1045bc5a678dce57424a2b3530fb5a273300f8eef81d8b5e07a81a50916"
+    },
+    "localSuite": {
+      "bytes": 13653,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-discovery-335-20261204T085359Z\\local-suite-02\\receipt.json",
+      "sha256": "5945936ba25f66a3957d44de79c53e625c07a1fa78920a503e96eb6ebbb3e507"
+    },
+    "packaged": {
+      "bytes": 16660,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-discovery-335-20261204T085359Z\\packaged-cli-01\\receipt.json",
+      "sha256": "f1d3fe603fb5cc7835f8d244e561259d6871e0242becc0d3289ecc00623460d8"
+    }
+  }
+}
