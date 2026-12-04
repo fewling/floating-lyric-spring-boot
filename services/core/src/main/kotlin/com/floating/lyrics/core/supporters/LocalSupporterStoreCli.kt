@@ -1,0 +1,213 @@
+package com.floating.lyrics.core.supporters
+
+import java.net.URI
+import java.nio.ByteBuffer
+import java.nio.CharBuffer
+import java.nio.channels.Channels
+import java.nio.charset.CodingErrorAction
+import java.nio.file.Files
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
+import java.nio.file.Path
+import java.nio.file.StandardOpenOption.READ
+import java.util.ArrayDeque
+import java.util.Base64
+import kotlin.system.exitProcess
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.node.ObjectNode
+
+/** Explicit synthetic local operator process; never a provider verifier or cloud control. */
+object LocalSupporterStoreCli {
+    private val json = SupporterCatalogFormat
+    private const val maxEnvelopeBytes = 327_680
+    private const val maxPayloadBytes = 65_536
+    private const val maxMappingBytes = 131_072
+    private const val maxEventIdBytes = 1024
+    private val commonOptions = setOf("--synthetic-local-only", "--endpoint", "--inbox-table", "--catalog-table", "--namespace")
+
+    private enum class Operation(val wire: String, val extra: Set<String>) {
+        INITIALIZE("initialize-synthetic", setOf("--writer-epoch")),
+        RECEIVE("receive-synthetic", setOf("--event-file")),
+        RECEIPT("receipt", setOf("--platform", "--event-id-base64")),
+        PUBLISH("publish-synthetic", setOf("--platform", "--event-id-base64", "--writer-epoch")),
+    }
+
+    private data class Command(
+        val operation: Operation,
+        val endpoint: URI,
+        val settings: SupporterDynamoSettings,
+        val writerEpoch: Long?,
+        val key: SupporterEventKey?,
+        val event: SyntheticMappedSupporterEvent?,
+    )
+
+    private data class Result(val code: Int, val body: ObjectNode)
+    private class InvalidCommand : RuntimeException()
+
+    @JvmStatic
+    fun main(arguments: Array<String>) {
+        val result = try {
+            execute(parse(arguments))
+        } catch (_: InvalidCommand) {
+            Result(64, scope().put("outcome", "INVALID_COMMAND"))
+        } catch (_: SupporterStoreConflictException) {
+            Result(3, scope().put("outcome", "OPERATION_CONFLICT"))
+        } catch (_: SupporterStoreUnconfirmedException) {
+            Result(2, scope().put("outcome", "UNCONFIRMED"))
+        } catch (_: Exception) {
+            Result(4, scope().put("outcome", "SUPPORTER_STORE_UNAVAILABLE"))
+        }
+        // Windows' redirected PrintStream may still use Cp1252. This protocol
+        // owns UTF-8 bytes; println(String) can silently replace exact IDs.
+        System.out.write(json.encode(result.body))
+        System.out.write('\n'.code)
+        System.out.flush()
+        exitProcess(result.code)
+    }
+
+    private fun execute(command: Command): Result = DynamoSupporterStore(
+        LocalSupporterDynamoClient.connect(command.endpoint), command.settings,
+    ).use { store ->
+        when (command.operation) {
+            Operation.INITIALIZE -> {
+                store.initializeSynthetic(checkNotNull(command.writerEpoch))
+                Result(0, scope().put("outcome", "INITIALIZED_SYNTHETIC"))
+            }
+            Operation.RECEIVE -> success("RECEIVED_LOCAL", store.receive(checkNotNull(command.event)))
+            Operation.RECEIPT -> {
+                val receipt = store.receipt(checkNotNull(command.key))
+                if (receipt == null) Result(5, scope().put("outcome", "NOT_FOUND_LOCAL").put("absenceProvesRollback", false))
+                else success("RECEIPT_LOCAL", receipt)
+            }
+            Operation.PUBLISH -> success("APPLIED_LOCAL",
+                store.publish(checkNotNull(command.key), checkNotNull(command.writerEpoch)))
+        }
+    }
+
+    /** Every argument and receive-file check finishes before building a client. */
+    private fun parse(arguments: Array<String>): Command = input {
+        val operation = Operation.entries.firstOrNull { it.wire == arguments.firstOrNull() } ?: invalid()
+        val options = linkedMapOf<String, String>()
+        var index = 1
+        while (index < arguments.size) {
+            val option = arguments[index++]
+            val value = if (option == "--synthetic-local-only") "true" else {
+                if (index >= arguments.size) invalid()
+                arguments[index++]
+            }
+            if (options.putIfAbsent(option, value) != null) invalid()
+        }
+        if (options.keys != commonOptions + operation.extra) invalid()
+        val endpoint = URI(options.getValue("--endpoint"))
+        if (endpoint.scheme != "http" || endpoint.host != "127.0.0.1" || endpoint.port !in 1..65535 ||
+            endpoint.rawAuthority != "127.0.0.1:${endpoint.port}" || endpoint.rawPath !in setOf("", "/") ||
+            endpoint.rawQuery != null || endpoint.rawFragment != null || endpoint.rawUserInfo != null) invalid()
+        val settings = SupporterDynamoSettings(options.getValue("--inbox-table"),
+            options.getValue("--catalog-table"), options.getValue("--namespace"))
+        val epoch = if (operation == Operation.INITIALIZE || operation == Operation.PUBLISH) {
+            val value = options.getValue("--writer-epoch")
+            if (!value.matches(Regex("[1-9][0-9]{0,18}"))) invalid()
+            value.toLongOrNull() ?: invalid()
+        } else null
+        val key = if (operation == Operation.RECEIPT || operation == Operation.PUBLISH) {
+            val platform = platform(options.getValue("--platform"))
+            val bytes = base64(options.getValue("--event-id-base64"), maxEventIdBytes)
+            val id = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString()
+            eventKey(platform, id)
+        } else null
+        val event = if (operation == Operation.RECEIVE) readEvent(options.getValue("--event-file")) else null
+        Command(operation, endpoint, settings, epoch, key, event)
+    }
+
+    private fun readEvent(value: String): SyntheticMappedSupporterEvent {
+        val path = Path.of(value)
+        if (!path.isAbsolute || !Files.isRegularFile(path, NOFOLLOW_LINKS) || Files.isSymbolicLink(path)) invalid()
+        val bytes = Files.newByteChannel(path, setOf(READ, NOFOLLOW_LINKS)).use { channel ->
+            Channels.newInputStream(channel).use { it.readNBytes(maxEnvelopeBytes + 1) }
+        }
+        val envelope = json.decodeJson(bytes, maxEnvelopeBytes)
+        val fields = setOf("schemaVersion", "synthetic", "platform", "eventId", "expectedRecognitionVersion", "rawPayloadBase64", "recognition")
+        if (!envelope.isObject || envelope.properties().map { it.key }.toSet() != fields ||
+            exactInteger(envelope.get("schemaVersion")) != 1L ||
+            envelope.get("synthetic")?.isBoolean != true || !envelope.get("synthetic").booleanValue()) invalid()
+        val selectedPlatform = platform(text(envelope, "platform"))
+        val key = eventKey(selectedPlatform, text(envelope, "eventId"))
+        val expected = exactInteger(envelope.get("expectedRecognitionVersion"))
+        if (expected < 0L) invalid()
+        val payload = base64(text(envelope, "rawPayloadBase64"), maxPayloadBytes)
+        val recognition = envelope.get("recognition")
+        if (recognition?.isObject != true || json.project(recognition).platform != selectedPlatform.wireName) invalid()
+        validateStrings(recognition)
+        val mapping = json.encode(recognition)
+        if (mapping.size > maxMappingBytes) invalid()
+        return SyntheticMappedSupporterEvent(key, payload, mapping.toString(Charsets.UTF_8), expected)
+    }
+
+    private fun exactInteger(value: JsonNode?): Long {
+        if (value?.isIntegralNumber != true) invalid()
+        return json.exactLong(value)
+    }
+
+    private fun platform(value: String): SupporterPlatform =
+        SupporterPlatform.entries.firstOrNull { it.wireName == value } ?: invalid()
+
+    private fun eventKey(platform: SupporterPlatform, id: String): SupporterEventKey {
+        val bytes = utf8(id)
+        if (bytes.isEmpty() || bytes.size > maxEventIdBytes) invalid()
+        val encoded = "event#${platform.wireName}#" + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+        if (encoded.toByteArray(Charsets.UTF_8).size > 1024) invalid()
+        return SupporterEventKey(platform, id)
+    }
+
+    private fun base64(value: String, maxBytes: Int): ByteArray {
+        if (value.length > 4 * ((maxBytes + 2) / 3)) invalid()
+        val bytes = Base64.getDecoder().decode(value)
+        if (bytes.size > maxBytes || Base64.getEncoder().encodeToString(bytes) != value) invalid()
+        return bytes
+    }
+
+    private fun text(node: JsonNode, name: String): String {
+        val value = node.get(name)
+        if (value?.isString != true) invalid()
+        return value.stringValue()
+    }
+
+    private fun utf8(value: String): ByteArray {
+        val encoded = Charsets.UTF_8.newEncoder().onMalformedInput(CodingErrorAction.REPORT)
+            .onUnmappableCharacter(CodingErrorAction.REPORT).encode(CharBuffer.wrap(value))
+        return ByteArray(encoded.remaining()).also { encoded.get(it) }
+    }
+
+    /** JSON escapes must not silently repair an unpaired UTF-16 surrogate. */
+    private fun validateStrings(root: JsonNode) {
+        val pending = ArrayDeque<JsonNode>()
+        pending.add(root)
+        while (pending.isNotEmpty()) {
+            val node = pending.removeLast()
+            when {
+                node.isString -> utf8(node.stringValue())
+                node.isObject -> node.properties().forEach { utf8(it.key); pending.add(it.value) }
+                node.isArray -> node.forEach { pending.add(it) }
+            }
+        }
+    }
+
+    private fun success(outcome: String, receipt: SupporterEventReceipt): Result {
+        val value = json.mapper.createObjectNode().put("platform", receipt.key.platform.wireName)
+            .put("eventId", receipt.key.eventId).put("rawPayloadSha256", receipt.rawPayloadSha256)
+            .put("state", receipt.state.name)
+        receipt.recognitionVersion?.let { value.put("recognitionVersion", it) } ?: value.putNull("recognitionVersion")
+        receipt.catalogVersion?.let { value.put("catalogVersion", it) } ?: value.putNull("catalogVersion")
+        return Result(0, scope().put("outcome", outcome).set("receipt", value))
+    }
+
+    private fun scope(): ObjectNode = json.mapper.createObjectNode()
+            .put("synthetic", true)
+            .put("authorization", "NONE_LOCAL_REHEARSAL")
+            .put("cloudDurabilityProven", false)
+            .put("paidWorkAuthorized", false)
+
+    private inline fun <T> input(operation: () -> T): T = try { operation() }
+    catch (_: Exception) { invalid() }
+    private fun invalid(): Nothing = throw InvalidCommand()
+}
