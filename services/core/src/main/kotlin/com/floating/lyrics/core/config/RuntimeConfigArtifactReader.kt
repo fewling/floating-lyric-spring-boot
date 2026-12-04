@@ -23,14 +23,30 @@ internal object RuntimeConfigArtifactReader {
     private val objectId = Regex("(?:[0-9a-f]{40}|[0-9a-f]{64})")
     private val digest = Regex("[0-9a-f]{64}")
     private val path = Regex("[A-Za-z0-9._/-]+")
-    private const val maxArtifactBytes = 1_048_576
+    const val maxArtifactBytes = 1_048_576
     private const val maxConfigurationBytes = 524_288
 
-    fun read(file: String, expectedDigest: String, expectedSchemaDigest: String): RuntimeConfigSelection {
-        if (!digest.matches(expectedDigest) || !digest.matches(expectedSchemaDigest)) {
-            throw RuntimeConfigUnavailableException()
-        }
+    fun read(
+        file: String,
+        expectedDigest: String,
+        expectedSchemaDigest: String,
+        expectedSourceCommit: String? = null,
+        expectedSchemaCommit: String? = null,
+    ): RuntimeConfigSelection {
+        requirePins(expectedDigest, expectedSchemaDigest, expectedSourceCommit, expectedSchemaCommit)
         val bytes = Files.newInputStream(Path.of(file)).use { it.readNBytes(maxArtifactBytes + 1) }
+        return read(bytes, expectedDigest, expectedSchemaDigest, expectedSourceCommit, expectedSchemaCommit)
+    }
+
+    /** Same strict parse/projection for a caller-owned bounded, no-follow file read. */
+    fun read(
+        bytes: ByteArray,
+        expectedDigest: String,
+        expectedSchemaDigest: String,
+        expectedSourceCommit: String? = null,
+        expectedSchemaCommit: String? = null,
+    ): RuntimeConfigSelection {
+        requirePins(expectedDigest, expectedSchemaDigest, expectedSourceCommit, expectedSchemaCommit)
         if (bytes.size > maxArtifactBytes || sha256(bytes) != expectedDigest) {
             throw RuntimeConfigUnavailableException()
         }
@@ -42,6 +58,8 @@ internal object RuntimeConfigArtifactReader {
         val source = objectWith(artifact.get("source"), setOf("commit", "path", "sha256"))
         val schema = objectWith(artifact.get("schema"), setOf("commit", "path", "definition", "sha256"))
         if (!objectId.matches(text(source, "commit")) || !objectId.matches(text(schema, "commit")) ||
+            (expectedSourceCommit != null && text(source, "commit") != expectedSourceCommit) ||
+            (expectedSchemaCommit != null && text(schema, "commit") != expectedSchemaCommit) ||
             !portablePath(text(source, "path")) || !digest.matches(text(source, "sha256")) ||
             text(schema, "path") != "dtos/runtime_config.yaml" ||
             text(schema, "definition") != "RuntimeConfigResponseDTO" || text(schema, "sha256") != expectedSchemaDigest
@@ -57,6 +75,20 @@ internal object RuntimeConfigArtifactReader {
         }
         return RuntimeConfigSelection.fromLocalArtifact(parse(configuration),
             LocalBaselineIdentity(expectedDigest, expectedSchemaDigest, text(source, "commit")))
+    }
+
+    private fun requirePins(
+        expectedDigest: String,
+        expectedSchemaDigest: String,
+        expectedSourceCommit: String?,
+        expectedSchemaCommit: String?,
+    ) {
+        if (!digest.matches(expectedDigest) || !digest.matches(expectedSchemaDigest) ||
+            (expectedSourceCommit != null && !objectId.matches(expectedSourceCommit)) ||
+            (expectedSchemaCommit != null && !objectId.matches(expectedSchemaCommit))
+        ) {
+            throw RuntimeConfigUnavailableException()
+        }
     }
 
     private fun objectWith(value: JsonNode?, fields: Set<String>): JsonNode {

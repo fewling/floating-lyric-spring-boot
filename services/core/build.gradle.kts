@@ -68,6 +68,8 @@ tasks.register<Test>("localSupportersStoreTest") {
 	// Keep one operator classpath per executor: duplicating the entire resolved
 	// path in JVM system properties exceeds the Windows process command limit.
 	systemProperty("local.supporter.cli.classpath", sourceSets.test.get().runtimeClasspath.asPath)
+	providers.gradleProperty("localConfigReleaseInputs").orNull
+		?.let { systemProperty("local.config.release.inputs", it) }
 	dependsOn(tasks.named("testClasses"), compileLocalDynamoLauncher)
 	useJUnitPlatform { includeTags("local-dynamodb") }
 	doFirst {

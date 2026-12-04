@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
+import org.springframework.core.env.Environment
 import org.springframework.core.io.ClassPathResource
 import org.springframework.core.io.FileSystemResource
 import org.springframework.core.io.Resource
@@ -16,7 +17,7 @@ import tools.jackson.databind.json.JsonMapper
 internal class RuntimeConfigSources {
 
     @Bean
-    @Profile("local-fixture")
+    @Profile("local-fixture & !local-supporter-store")
     fun syntheticLocalConfiguration(
         @Value("\${local.runtime-config-file:}") file: String,
         @Value("\${local.runtime-config-artifact:}") artifactFile: String,
@@ -64,8 +65,38 @@ internal class RuntimeConfigSources {
         }
     }
 
+    @Bean(destroyMethod = "close")
+    @Profile("local-supporter-store")
+    fun activeLocalConfiguration(
+        environment: Environment,
+        @Value("\${local.runtime-config-store.endpoint:}") endpoint: String,
+        @Value("\${local.runtime-config-store.table:}") table: String,
+        @Value("\${local.runtime-config-store.namespace:}") namespace: String,
+        @Value("\${local.runtime-config-store.artifact-directory:}") artifactDirectory: String,
+        @Value("\${local.runtime-config-store.schema-sha256:}") schemaDigest: String,
+        @Value("\${local.ai-restriction-state-directory:}") restrictionStateDirectory: String,
+        @Value("\${local.ai-restriction-journal-directory:}") restrictionJournalDirectory: String,
+    ): LocalActiveRuntimeConfigAdapter {
+        val selected = listOf(endpoint, table, namespace, artifactDirectory, schemaDigest)
+        val fixtureOptions = listOf("local.runtime-config-file", "local.runtime-config-artifact",
+            "local.runtime-config-artifact-sha256", "local.runtime-config-schema-sha256")
+        val restrictionSelected = listOf("local.ai-restriction-state-directory",
+            "local.ai-restriction-journal-directory").any(environment::containsProperty)
+        if (!environment.activeProfiles.contentEquals(arrayOf("local-supporter-store")) ||
+            selected.any { it.isBlank() } || fixtureOptions.any(environment::containsProperty) ||
+            (restrictionSelected && (restrictionStateDirectory.isBlank() || restrictionJournalDirectory.isBlank())) ||
+            table != environment.getProperty("local.supporters-store.catalog-table") ||
+            namespace == environment.getProperty("local.supporters-store.namespace")
+        ) {
+            return LocalActiveRuntimeConfigAdapter.unavailable()
+        }
+        return LocalActiveRuntimeConfigAdapter.selected(endpoint, table, namespace, artifactDirectory, schemaDigest,
+            environment.getProperty("local.supporters-store.endpoint").orEmpty(),
+            restrictionStateDirectory, restrictionJournalDirectory)
+    }
+
     @Bean
-    @Profile("!local-fixture")
+    @Profile("!local-fixture & !local-supporter-store")
     fun unconfiguredStorage(): RuntimeConfigReadPort = RuntimeConfigReadPort {
         throw RuntimeConfigUnavailableException()
     }
