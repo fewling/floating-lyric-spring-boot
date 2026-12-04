@@ -168,7 +168,7 @@ internal object KofiPendingProcessorRecoveryTestSupport {
             val response = delegate.transactWriteItems(request)
             if (effect) checkNotNull(traffic).completed.incrementAndGet()
             val lostAck = admissionAckLoss
-            if (thirdAdmission && lostAck != null && lostAck.armed.compareAndSet(true, false)) {
+            if (thirdAdmission && lostAck.armed.compareAndSet(true, false)) {
                 lostAck.actualCommittedAdmissions.incrementAndGet()
                 lostAck.acknowledgementsDiscarded.incrementAndGet()
                 throw SdkClientException.create("Synthetic test: actual third admission acknowledgement discarded after SDK return.")
