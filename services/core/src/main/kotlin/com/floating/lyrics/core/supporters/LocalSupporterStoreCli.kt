@@ -9,6 +9,7 @@ import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption.READ
+import java.time.Clock
 import java.util.ArrayDeque
 import java.util.Base64
 import kotlin.system.exitProcess
@@ -29,6 +30,7 @@ object LocalSupporterStoreCli {
         RECEIVE("receive-synthetic", setOf("--event-file")),
         RECEIPT("receipt", setOf("--platform", "--event-id-base64")),
         PUBLISH("publish-synthetic", setOf("--platform", "--event-id-base64", "--writer-epoch")),
+        RECOVER("recover-synthetic", setOf("--platform", "--event-id-base64", "--writer-epoch")),
     }
 
     private data class Command(
@@ -64,22 +66,32 @@ object LocalSupporterStoreCli {
         exitProcess(result.code)
     }
 
-    private fun execute(command: Command): Result = DynamoSupporterStore(
-        LocalSupporterDynamoClient.connect(command.endpoint), command.settings,
-    ).use { store ->
-        when (command.operation) {
-            Operation.INITIALIZE -> {
-                store.initializeSynthetic(checkNotNull(command.writerEpoch))
-                Result(0, scope().put("outcome", "INITIALIZED_SYNTHETIC"))
+    private fun execute(command: Command): Result {
+        val client = LocalSupporterDynamoClient.connect(command.endpoint)
+        return DynamoSupporterStore(client, command.settings).use { store ->
+            when (command.operation) {
+                Operation.INITIALIZE -> {
+                    store.initializeSynthetic(checkNotNull(command.writerEpoch))
+                    Result(0, scope().put("outcome", "INITIALIZED_SYNTHETIC"))
+                }
+                Operation.RECEIVE -> success("RECEIVED_LOCAL", store.receive(checkNotNull(command.event)))
+                Operation.RECEIPT -> {
+                    val receipt = store.receipt(checkNotNull(command.key))
+                    if (receipt == null) Result(5, scope().put("outcome", "NOT_FOUND_LOCAL").put("absenceProvesRollback", false))
+                    else success("RECEIPT_LOCAL", receipt)
+                }
+                Operation.PUBLISH -> success("APPLIED_LOCAL",
+                    store.publish(checkNotNull(command.key), checkNotNull(command.writerEpoch)))
+                Operation.RECOVER -> {
+                    val recovery = SupporterRecoveryCoordinator(store,
+                        DynamoSupporterRecoveryJournal(client, command.settings), Clock.systemUTC())
+                        .recover(checkNotNull(command.key), checkNotNull(command.writerEpoch))
+                    val result = success("RECOVERY_LOCAL", recovery.receipt)
+                    result.body.set("recovery", json.mapper.createObjectNode()
+                        .put("state", recovery.state.name).put("attemptCount", recovery.attemptCount))
+                    if (recovery.state == SupporterRecoveryState.UNCONFIRMED) result.copy(code = 2) else result
+                }
             }
-            Operation.RECEIVE -> success("RECEIVED_LOCAL", store.receive(checkNotNull(command.event)))
-            Operation.RECEIPT -> {
-                val receipt = store.receipt(checkNotNull(command.key))
-                if (receipt == null) Result(5, scope().put("outcome", "NOT_FOUND_LOCAL").put("absenceProvesRollback", false))
-                else success("RECEIPT_LOCAL", receipt)
-            }
-            Operation.PUBLISH -> success("APPLIED_LOCAL",
-                store.publish(checkNotNull(command.key), checkNotNull(command.writerEpoch)))
         }
     }
 
@@ -103,12 +115,12 @@ object LocalSupporterStoreCli {
             endpoint.rawQuery != null || endpoint.rawFragment != null || endpoint.rawUserInfo != null) invalid()
         val settings = SupporterDynamoSettings(options.getValue("--inbox-table"),
             options.getValue("--catalog-table"), options.getValue("--namespace"))
-        val epoch = if (operation == Operation.INITIALIZE || operation == Operation.PUBLISH) {
+        val epoch = if (operation in setOf(Operation.INITIALIZE, Operation.PUBLISH, Operation.RECOVER)) {
             val value = options.getValue("--writer-epoch")
             if (!value.matches(Regex("[1-9][0-9]{0,18}"))) invalid()
             value.toLongOrNull() ?: invalid()
         } else null
-        val key = if (operation == Operation.RECEIPT || operation == Operation.PUBLISH) {
+        val key = if (operation in setOf(Operation.RECEIPT, Operation.PUBLISH, Operation.RECOVER)) {
             val platform = platform(options.getValue("--platform"))
             val bytes = base64(options.getValue("--event-id-base64"), maxEventIdBytes)
             val id = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
