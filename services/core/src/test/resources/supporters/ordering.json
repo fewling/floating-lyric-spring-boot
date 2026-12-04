@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "platform": "kofi",
+      "id": "synthetic-kofi-old",
+      "supportedAt": "2024-06-01T12:30:00Z",
+      "displayName": "Earlier recognition",
+      "avatarUrl": null
+    },
+    {
+      "platform": "afdian",
+      "userId": "synthetic-afdian-history",
+      "tier": "Historical tier",
+      "rank": 20,
+      "supporterSince": "2023-05-01T00:00:00Z",
+      "lastSupportAt": "2025-01-01T00:00:00Z",
+      "active": false,
+      "displayName": null,
+      "avatarUrl": null,
+      "privateEvent": {
+        "amount": "synthetic-private-amount",
+        "applicationUuid": "synthetic-not-an-account-link"
+      }
+    },
+    {
+      "platform": "afdian",
+      "userId": "synthetic-tie-b",
+      "tier": "Middle tier",
+      "rank": 10,
+      "supporterSince": "2025-01-01T00:00:00Z",
+      "lastSupportAt": "2026-11-01T00:00:00Z",
+      "active": true,
+      "displayName": "Tie B",
+      "avatarUrl": null
+    },
+    {
+      "platform": "kofi",
+      "id": "synthetic-kofi-new",
+      "supportedAt": "2026-11-22T08:15:00.123456+00:00",
+      "displayName": "",
+      "avatarUrl": null
+    },
+    {
+      "platform": "afdian",
+      "userId": "synthetic-afdian-current",
+      "tier": "Top tier",
+      "rank": 30,
+      "supporterSince": "2024-01-01T00:00:00Z",
+      "lastSupportAt": "2026-11-20T00:00:00Z",
+      "active": true,
+      "displayName": "Current recognition",
+      "avatarUrl": null
+    },
+    {
+      "platform": "afdian",
+      "userId": "synthetic-tie-a",
+      "tier": "Middle tier",
+      "rank": 10,
+      "supporterSince": "2025-01-01T00:00:00Z",
+      "lastSupportAt": "2026-11-15T00:00:00Z",
+      "active": true,
+      "displayName": "Tie A",
+      "avatarUrl": null
+    }
+  ],
+  "pollAfterSeconds": 300
+}

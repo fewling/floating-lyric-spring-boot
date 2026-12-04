@@ -1,5 +1,6 @@
 # Gradle
 .gradle/
+.kotlin/
 **/build/
 
 # Keep the Gradle wrapper jar tracked (needed to build the repo)

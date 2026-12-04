@@ -55,6 +55,23 @@ Floating Lyric is a backend made of small, independently deployable **services**
 > ```
 > or set `server.port` in that service's `src/main/resources/application.properties`.
 
+## Offline CloudFormation bootstrap source
+
+The [bootstrap review draft](infra/bootstrap/README.md) defines private artifact
+storage, an empty native secret and separated trust/operation roles. It is not a
+deployed environment or execution approval. Its optional validator uses a separate
+Python 3.14/uv build-tool project; it adds no JVM runtime dependency.
+
+```powershell
+uv sync --project tools/bootstrap_validation --locked --python 3.14
+.\scripts\verify-bootstrap.ps1
+```
+
+The wrapper runs frozen/offline validation and retains a source-bound receipt
+with `deployment_authorized: false`. See the guide for the still-unmet owner,
+cost, change-set and live resource/secret acceptance gates. No automatically
+triggered workflow is added for this source-only slice.
+
 ## Project structure
 
 ```
@@ -100,6 +117,21 @@ Bumping a shared version (Kotlin, Spring Boot, Java) is a one-line change in the
 | `./gradlew :services:auth:bootRun` | Run the **auth** service |
 | `./gradlew :services:auth:bootJar` | Build a runnable jar for **auth** |
 | `./gradlew projects` | Print the module tree |
+
+## Local runtime-configuration tracer
+
+For the local-only AWS migration configuration tracer, see
+[Local runtime configuration](docs/local-runtime-config.md). It has a separate
+core HTTP/Lambda artifact and does not package the prototype auth service.
+
+For the separate synthetic global-AI-disable command and opt-in effective-policy
+projection, see [Local AI restriction](docs/local-ai-restriction.md). This local
+increment does not implement signed owner-IAM controls or complete #318.
+The [model-specific extension](docs/local-model-restriction.md) adds exact
+provider/family/ID restrictions and preserves old global journal receipts.
+The [baseline-scoped clear](docs/local-baseline-clear.md) adds explicit local
+reconciliation and receipt-gated removal of one disable for one exact artifact;
+it does not authenticate a release or grant paid-work permission.
 
 ## Auth service
 

@@ -1,0 +1,4 @@
+# Generated compatibility records and their seal are byte identities, not text
+# to normalize on checkout. Preserve their exact old-writer journal receipts.
+services/core/src/test/resources/restriction/v1/** -text
+services/core/src/test/resources/restriction/v1-provenance.json -text

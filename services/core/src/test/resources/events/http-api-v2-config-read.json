@@ -1,0 +1,28 @@
+{
+  "version": "2.0",
+  "routeKey": "GET /v1/config",
+  "rawPath": "/v1/config",
+  "rawQueryString": "",
+  "headers": {
+    "host": "localhost",
+    "x-forwarded-proto": "http"
+  },
+  "requestContext": {
+    "accountId": "000000000000",
+    "apiId": "local-synthetic",
+    "domainName": "localhost",
+    "domainPrefix": "local",
+    "http": {
+      "method": "GET",
+      "path": "/v1/config",
+      "protocol": "HTTP/1.1",
+      "sourceIp": "127.0.0.1",
+      "userAgent": "local-configuration-rehearsal"
+    },
+    "requestId": "local-synthetic-request",
+    "routeKey": "GET /v1/config",
+    "stage": "$default",
+    "timeEpoch": 0
+  },
+  "isBase64Encoded": false
+}

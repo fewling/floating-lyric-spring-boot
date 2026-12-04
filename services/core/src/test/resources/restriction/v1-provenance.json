@@ -1,0 +1,36 @@
+{
+  "formatVersion": 1,
+  "sourceCommit": "1096420b749358d0714354e67a86f9331a7c44d0",
+  "sourceZipSha256": "378d3f8790e587bff4e8b153ab6d8fd5fcf32ed1bfbfae367c72b8f0bc0ebbc7",
+  "generationReceiptSha256": "e248d0b1b45a06a8b6a99a4b3c3667b67d25affd28e6a394bacaa1a598d60c70",
+  "files": {
+    "empty/journal/journal-store.json": {
+      "bytes": 86,
+      "sha256": "4f80a9cfa87bc491066e464c681ce740fd3d3822b5ebe7e2f23481befefec3c3"
+    },
+    "empty/state/restriction-state.json": {
+      "bytes": 98,
+      "sha256": "2a7424cdb1f29759c171375771febec0f874095a3240dee69b9715db9591b1b3"
+    },
+    "empty/state/restriction.lock": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "global/journal/event-7ea4ec8ad884b4ca72139a7b277344213ef8ac59a016e9b50c91a5be9e56d367.json": {
+      "bytes": 284,
+      "sha256": "9e531ab6bd1dc262293ce1f0546230f034eaf9b1b00456b7c5bbda48a1e1b48a"
+    },
+    "global/journal/journal-store.json": {
+      "bytes": 86,
+      "sha256": "365180abe830c8d90f17767420425903701bf0e39a3d79c3337d374249437d5d"
+    },
+    "global/state/restriction-state.json": {
+      "bytes": 287,
+      "sha256": "94c0141e84f3e531852a635c30d0e5c2089de51c406ad066ede07de0c521ab8a"
+    },
+    "global/state/restriction.lock": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

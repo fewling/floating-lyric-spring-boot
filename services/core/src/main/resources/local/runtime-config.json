@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "revision": "local-synthetic-v1",
+  "featureFlag": {
+    "isAiTranslatorEnabled": false,
+    "isLyricChoreographyEnabled": false,
+    "aiTranslatorProviders": []
+  },
+  "forceUpdateConfig": {
+    "minimumVersionAndroid": "6.0.0",
+    "forceUpdate": false,
+    "changelog": "Synthetic local configuration; no hosted services."
+  }
+}

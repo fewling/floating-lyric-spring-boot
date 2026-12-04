@@ -1,0 +1,229 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "AWS299 shared supporter workload draft. Offline source only; GATE-COST NO-GO and no deployment authorization.",
+  "Metadata": {
+    "AWS299": {
+      "Scope": "shared-supporter-workload",
+      "InitialRegion": "us-east-1",
+      "CostGate": "NO_GO",
+      "ExecutionAuthorization": "NOT_ESTABLISHED",
+      "ParentIssue": "https://github.com/fewling/flutter-floating-lyric/issues/299",
+      "SliceIssue": "https://github.com/fewling/flutter-floating-lyric/issues/335"
+    }
+  },
+  "Parameters": {
+    "Environment": {
+      "Type": "String",
+      "AllowedValues": ["dev", "uat", "prod"],
+      "Description": "Explicit environment namespace. No environment is selected by default."
+    },
+    "SchemaVersion": {
+      "Type": "String",
+      "AllowedPattern": "^v[1-9][0-9]{0,2}$",
+      "Description": "Explicit versioned namespace, such as v1. A new value is a retained table replacement, not a migration."
+    },
+    "PermissionsBoundaryArn": {
+      "Type": "String",
+      "AllowedPattern": "^arn:aws:iam::[0-9]{12}:policy/[A-Za-z0-9_+=,.@-]+(/[A-Za-z0-9_+=,.@-]+)*$",
+      "Description": "Existing owner-reviewed managed-policy boundary. Contents, account ownership and DynamoDB allowance remain unverified."
+    },
+    "InboxMaxReadUnits": {
+      "Type": "Number",
+      "Default": 5,
+      "AllowedValues": [1, 2, 5, 10, 25, 50],
+      "Description": "Draft per-table read request units per second cap, not a cost or availability guarantee."
+    },
+    "InboxMaxWriteUnits": {
+      "Type": "Number",
+      "Default": 5,
+      "AllowedValues": [1, 2, 5, 10, 25, 50],
+      "Description": "Draft per-table write request units per second cap, not a cost or availability guarantee."
+    },
+    "CatalogMaxReadUnits": {
+      "Type": "Number",
+      "Default": 5,
+      "AllowedValues": [1, 2, 5, 10, 25, 50],
+      "Description": "Draft per-table read request units per second cap, not a cost or availability guarantee."
+    },
+    "CatalogMaxWriteUnits": {
+      "Type": "Number",
+      "Default": 5,
+      "AllowedValues": [1, 2, 5, 10, 25, 50],
+      "Description": "Draft per-table write request units per second cap, not a cost or availability guarantee."
+    }
+  },
+  "Resources": {
+    "SupporterInbox": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": {"Fn::Sub": "floating-lyric-supporters-${Environment}-${SchemaVersion}-inbox"},
+        "BillingMode": "PAY_PER_REQUEST",
+        "DeletionProtectionEnabled": true,
+        "SSESpecification": {"SSEEnabled": false},
+        "AttributeDefinitions": [
+          {"AttributeName": "pk", "AttributeType": "S"},
+          {"AttributeName": "sk", "AttributeType": "S"}
+        ],
+        "KeySchema": [
+          {"AttributeName": "pk", "KeyType": "HASH"},
+          {"AttributeName": "sk", "KeyType": "RANGE"}
+        ],
+        "OnDemandThroughput": {
+          "MaxReadRequestUnits": {"Ref": "InboxMaxReadUnits"},
+          "MaxWriteRequestUnits": {"Ref": "InboxMaxWriteUnits"}
+        },
+        "Tags": [
+          {"Key": "Project", "Value": "floating-lyric"},
+          {"Key": "Workload", "Value": "supporters"},
+          {"Key": "Environment", "Value": {"Ref": "Environment"}},
+          {"Key": "SchemaVersion", "Value": {"Ref": "SchemaVersion"}}
+        ]
+      }
+    },
+    "SupporterCatalog": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "TableName": {"Fn::Sub": "floating-lyric-supporters-${Environment}-${SchemaVersion}-catalog"},
+        "BillingMode": "PAY_PER_REQUEST",
+        "DeletionProtectionEnabled": true,
+        "SSESpecification": {"SSEEnabled": false},
+        "AttributeDefinitions": [
+          {"AttributeName": "pk", "AttributeType": "S"},
+          {"AttributeName": "sk", "AttributeType": "S"}
+        ],
+        "KeySchema": [
+          {"AttributeName": "pk", "KeyType": "HASH"},
+          {"AttributeName": "sk", "KeyType": "RANGE"}
+        ],
+        "OnDemandThroughput": {
+          "MaxReadRequestUnits": {"Ref": "CatalogMaxReadUnits"},
+          "MaxWriteRequestUnits": {"Ref": "CatalogMaxWriteUnits"}
+        },
+        "Tags": [
+          {"Key": "Project", "Value": "floating-lyric"},
+          {"Key": "Workload", "Value": "supporters"},
+          {"Key": "Environment", "Value": {"Ref": "Environment"}},
+          {"Key": "SchemaVersion", "Value": {"Ref": "SchemaVersion"}}
+        ]
+      }
+    },
+    "SupporterReaderRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "PermissionsBoundary": {"Ref": "PermissionsBoundaryArn"},
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [{
+            "Effect": "Allow",
+            "Principal": {"Service": "lambda.amazonaws.com"},
+            "Action": "sts:AssumeRole"
+          }]
+        },
+        "Policies": [{
+          "PolicyName": "SharedSupporterCatalogRead",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [{
+              "Sid": "ReadCoherentCatalogSnapshot",
+              "Effect": "Allow",
+              "Action": ["dynamodb:GetItem"],
+              "Resource": {"Fn::GetAtt": ["SupporterCatalog", "Arn"]},
+              "Condition": {
+                "ForAllValues:StringEquals": {"dynamodb:LeadingKeys": [{"Fn::Sub": "${Environment}#supporters#${SchemaVersion}"}]},
+                "Null": {"dynamodb:LeadingKeys": "false"},
+                "StringEquals": {"dynamodb:EnclosingOperation": "TransactGetItems"},
+                "Bool": {"aws:SecureTransport": "true"}
+              }
+            }]
+          }
+        }]
+      }
+    },
+    "SupporterWriterRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "PermissionsBoundary": {"Ref": "PermissionsBoundaryArn"},
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [{
+            "Effect": "Allow",
+            "Principal": {"Service": "lambda.amazonaws.com"},
+            "Action": "sts:AssumeRole"
+          }]
+        },
+        "Policies": [{
+          "PolicyName": "SharedSupporterInboxAndCatalogWrite",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "ReadReceiptAndCatalogByKey",
+                "Effect": "Allow",
+                "Action": ["dynamodb:GetItem"],
+                "Resource": [
+                  {"Fn::GetAtt": ["SupporterInbox", "Arn"]},
+                  {"Fn::GetAtt": ["SupporterCatalog", "Arn"]}
+                ],
+                "Condition": {
+                  "ForAllValues:StringEquals": {"dynamodb:LeadingKeys": [{"Fn::Sub": "${Environment}#supporters#${SchemaVersion}"}]},
+                  "Null": {"dynamodb:LeadingKeys": "false"},
+                  "Bool": {"aws:SecureTransport": "true"}
+                }
+              },
+              {
+                "Sid": "ReceiveInboxEvent",
+                "Effect": "Allow",
+                "Action": ["dynamodb:PutItem"],
+                "Resource": {"Fn::GetAtt": ["SupporterInbox", "Arn"]},
+                "Condition": {
+                  "ForAllValues:StringEquals": {"dynamodb:LeadingKeys": [{"Fn::Sub": "${Environment}#supporters#${SchemaVersion}"}]},
+                  "Null": {"dynamodb:LeadingKeys": "false", "dynamodb:EnclosingOperation": "true"},
+                  "Bool": {"aws:SecureTransport": "true"}
+                }
+              },
+              {
+                "Sid": "PublishFencedProjectionAndReceipt",
+                "Effect": "Allow",
+                "Action": ["dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:ConditionCheckItem"],
+                "Resource": [
+                  {"Fn::GetAtt": ["SupporterInbox", "Arn"]},
+                  {"Fn::GetAtt": ["SupporterCatalog", "Arn"]}
+                ],
+                "Condition": {
+                  "ForAllValues:StringEquals": {"dynamodb:LeadingKeys": [{"Fn::Sub": "${Environment}#supporters#${SchemaVersion}"}]},
+                  "Null": {"dynamodb:LeadingKeys": "false"},
+                  "StringEquals": {"dynamodb:EnclosingOperation": "TransactWriteItems"},
+                  "Bool": {"aws:SecureTransport": "true"}
+                }
+              },
+              {
+                "Sid": "DiscoverPendingInboxCandidates",
+                "Effect": "Allow",
+                "Action": ["dynamodb:Query"],
+                "Resource": {"Fn::GetAtt": ["SupporterInbox", "Arn"]},
+                "Condition": {
+                  "ForAllValues:StringEquals": {"dynamodb:LeadingKeys": [{"Fn::Sub": "${Environment}#supporters#${SchemaVersion}"}]},
+                  "Null": {"dynamodb:LeadingKeys": "false"},
+                  "Bool": {"aws:SecureTransport": "true"}
+                }
+              }
+            ]
+          }
+        }]
+      }
+    }
+  },
+  "Outputs": {
+    "Namespace": {"Value": {"Fn::Sub": "${Environment}#supporters#${SchemaVersion}"}},
+    "InboxTableName": {"Value": {"Ref": "SupporterInbox"}},
+    "InboxTableArn": {"Value": {"Fn::GetAtt": ["SupporterInbox", "Arn"]}},
+    "CatalogTableName": {"Value": {"Ref": "SupporterCatalog"}},
+    "CatalogTableArn": {"Value": {"Fn::GetAtt": ["SupporterCatalog", "Arn"]}},
+    "ReaderRoleArn": {"Value": {"Fn::GetAtt": ["SupporterReaderRole", "Arn"]}},
+    "WriterRoleArn": {"Value": {"Fn::GetAtt": ["SupporterWriterRole", "Arn"]}}
+  }
+}

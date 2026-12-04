@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "revision": "synthetic-clear-v2",
+  "pollAfterSeconds": 60,
+  "featureFlag": {
+    "isAiTranslatorEnabled": true,
+    "isLyricChoreographyEnabled": true,
+    "aiTranslatorProviders": [
+      {
+        "isEnabled": true,
+        "displayName": "Synthetic next baseline; never invoked",
+        "translators": [
+          {"isEnabled": true, "displayName": "Synthetic target", "id": "synthetic-clear-model", "provider": "cloud_function", "family": "gemini"}
+        ]
+      }
+    ]
+  }
+}

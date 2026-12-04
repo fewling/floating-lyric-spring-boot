@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "testedCodeHeads": {
+    "spring": "2dacca3f80773a9cb917388a5d310e029e7978fc",
+    "contract": "6aa7ea6c0a1db53fbd7714712fb33191ff8e9bd4",
+    "app": "36bd2d58121025701295dec6e3704c3b711873e3"
+  },
+  "evidenceCommit": null,
+  "evidenceCommitQualification": "Root creates a later single-parent evidence-only commit; only these two docs are intended.",
+  "scope": "Bounded synthetic Ko-fi discovered processing and real private Android Supporters scenes",
+  "goalComplete": false,
+  "productionAcceptance": false,
+  "ownerAcceptance": false,
+  "costGate": "NO_GO",
+  "awsAuthentication": "DEFERRED",
+  "wholeBootAnrClean": false,
+  "verification": {
+    "backend": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\backend-final-01\\receipt.json",
+      "bytes": 22686,
+      "sha256": "9e80562a1d37403d56c29e418bde44a793f28329b63186331afcb36e911c75ae"
+    },
+    "backendWarnings": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\backend-final-01-warning-baseline.json",
+      "bytes": 1834,
+      "sha256": "fa509a18c4eb75ba5fb4673d2c4a68a6844a79c4e6a63415a3e3b5ac00184941"
+    },
+    "local": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\local-suite-02\\receipt.json",
+      "bytes": 27224,
+      "sha256": "91824380532dc00a3dfcaee06f9e913179744726bc18229dcea91b2dfb0b5309"
+    },
+    "localCleanup": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\local-suite-02-cleanup-readback.json",
+      "bytes": 182971,
+      "sha256": "bf9d332b457a0187b744683f27f912f332705e5392d0ce155ffb31561fcb5b52"
+    },
+    "nativeBackend": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\native-processing-backend-02\\receipt.json",
+      "bytes": 8862,
+      "sha256": "289ce77c8d667896c3a833c6ccf20243b7acac2974aa817fed8296d8edb98892"
+    },
+    "nativeAvd": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\native-processing-avd-02\\receipt.json",
+      "bytes": 4180,
+      "sha256": "0031506d173610ac6c04ce97c92d79a2e9098c4761ad232f74c37b122f3df8c4"
+    },
+    "nativeCapture": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\native-processing-uid-log-02\\receipt.json",
+      "bytes": 3926,
+      "sha256": "4eeaf0fe852f81bd343d4416f13724f999900063cf0b50fd6eafdbd9ade6ecfa"
+    },
+    "nativeCleanup": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\native-processing-cleanup-readback-01.json",
+      "bytes": 9530,
+      "sha256": "54be9f94b7e30f55e80dda91593bff4d03fdd9d3d3b1f7f2e9619e8a1ad203d4"
+    },
+    "nativeVisual": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\native-processing-visual-final-01.json",
+      "bytes": 13428,
+      "sha256": "c079f8ec736e531aa0594003d1dc46a7071e31ee1f455264619aae92ec7addeb"
+    },
+    "nativeAudit": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\reviews\\native-processing-closed-protocol-audit-01.json",
+      "bytes": 30763,
+      "sha256": "475c30fba0abdfa23b7d23203461915c0ce9af3957962dd3552f137dc1a57718"
+    },
+    "specReview": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\reviews\\kofi-processing-spec-01.json",
+      "bytes": 28107,
+      "sha256": "2db8c8f41978c2da714e123cfa18ed33868e1a375ce663a9f4de751f60d19515"
+    },
+    "standardsReview": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\reviews\\kofi-processing-standards-01.json",
+      "bytes": 13365,
+      "sha256": "b3dd9621da8c36763379335c10f6cd9b62e4a8d5b1fad225cc111142c2681557"
+    },
+    "controllerV2Review": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\reviews\\native-processing-controller-safety-02.json",
+      "bytes": 6531,
+      "sha256": "4580ae28ad679aa15c7e7f19cfc284b9ca301e0f15d90f014a0c6a245e19a2bc"
+    },
+    "captureReview": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\reviews\\processing-capture-safety-01.json",
+      "bytes": 7524,
+      "sha256": "f87c7262fe763b6fd585f196a940ad95fa7fdd173d51572bb2c0907d13144415"
+    },
+    "firstRed": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\first-red-readback-01.json",
+      "bytes": 2877,
+      "sha256": "8a8da7cea7beba37846538356ab7bf4dd0ce4df9ce460b3af2021989908c829a"
+    },
+    "firstGreen": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\first-green-readback-01.json",
+      "bytes": 4410,
+      "sha256": "91a333020b261d3dcb16fb1a80538afbcb5a815e4d1691f5cfc64249d8b1ef8a"
+    },
+    "affected": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\kofi-processing-affected-01\\receipt.json",
+      "bytes": 4182,
+      "sha256": "6435f42b87c04c0db9ee7dc8bd9acbc23463de99bd3f3521a3f6282237722cb5"
+    },
+    "historicalLocal": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\local-suite-01\\receipt.json",
+      "bytes": 27224,
+      "sha256": "916180462e1b1fb9c8eef70d8720ed5c9b535e292d5e1afbd72693153ad659c7"
+    },
+    "warningFix": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\test-support-warning-checkpoint-01\\receipt.json",
+      "bytes": 635,
+      "sha256": "70446a5ee756b98ed63d468fae893e2cc88a5dab10eba83be147ccca81205a26"
+    },
+    "rejectedControllerV1": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\reviews\\native-processing-controller-safety-01.json",
+      "bytes": 7644,
+      "sha256": "e1939755b3845aa09e11033bf7b85ad148ee2bf2cda1e11033aef8b657732c92"
+    },
+    "collectorDeviations": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\native-root-recorder-deviations-01.json",
+      "bytes": 4367,
+      "sha256": "e17c9a5e990cd76d4e9125fd32802cf965ffe558669b233f3972b46a6e242e8e"
+    }
+  },
+  "results": {
+    "backend": {
+      "tests": 145,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "local": {
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "stableInputs": 365,
+    "newKotlinCompilerWarnings": 0,
+    "unchangedBaselineWarnings": 2,
+    "nativeScenes": 6,
+    "backendCommands": 14,
+    "firstRed": {
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "firstGreen": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "affected": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "historicalLocal": {
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "warmPid": "4269",
+    "coldAndRestoredPid": "4833",
+    "noRebuildInstallOrDataReset": true,
+    "wholeBootAnrClean": false
+  },
+  "sourceBindings": {
+    "services/core/src/main/kotlin/com/floating/lyrics/core/supporters/LocalSupporterStoreCli.kt": {
+      "raw": {
+        "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-processing\\services\\core\\src\\main\\kotlin\\com\\floating\\lyrics\\core\\supporters\\LocalSupporterStoreCli.kt",
+        "bytes": 21789,
+        "sha256": "1773cc5face41de29a505d198972dda31723a192756b9aa08949dd83bc507a5f"
+      },
+      "gitBlob": "18f0cffa1dcc1d5e708ed67fbc9d9c890b2c4072",
+      "gitBlobBytes": 21419,
+      "gitBlobSha256": "3d960ed9b587ea70be551804b7617da6fb77300420bd6ae58fa0deca7f09bfc2",
+      "newlineNormalizedEquals": true
+    },
+    "services/core/src/main/kotlin/com/floating/lyrics/core/supporters/KofiPendingProcessor.kt": {
+      "raw": {
+        "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-processing\\services\\core\\src\\main\\kotlin\\com\\floating\\lyrics\\core\\supporters\\KofiPendingProcessor.kt",
+        "bytes": 4944,
+        "sha256": "a8212f928417fd5b7e74331cb4e8a0fbde845675d32bfafbe3d34544a2f76482"
+      },
+      "gitBlob": "fe2d99bbfac4538307ffacabb20afe1d280a05a8",
+      "gitBlobBytes": 4944,
+      "gitBlobSha256": "a8212f928417fd5b7e74331cb4e8a0fbde845675d32bfafbe3d34544a2f76482",
+      "newlineNormalizedEquals": true
+    },
+    "services/core/src/main/kotlin/com/floating/lyrics/core/supporters/SupporterRecovery.kt": {
+      "raw": {
+        "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-processing\\services\\core\\src\\main\\kotlin\\com\\floating\\lyrics\\core\\supporters\\SupporterRecovery.kt",
+        "bytes": 14974,
+        "sha256": "02bdac503041b3eb4cb5448e3956f11bf4ef52ede799680760f18a6482be8b31"
+      },
+      "gitBlob": "89e885fe1a628be70c62e8cc3478f0b43295e1c1",
+      "gitBlobBytes": 14657,
+      "gitBlobSha256": "e9eb41e9af85d2e53d8444cde0c1dcf6cc985b4ce37a5e00adaa0c5ccf2a0ff2",
+      "newlineNormalizedEquals": true
+    },
+    "docs/local-kofi-processing-scope.md": {
+      "raw": {
+        "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-processing\\docs\\local-kofi-processing-scope.md",
+        "bytes": 7357,
+        "sha256": "b87f433a4144f744142b912083e7ef1d0cfbb235f5a0e415e2ad31a8856647a8"
+      },
+      "gitBlob": "724e753d1f71362d7f3f863177b5ddf18edc9116",
+      "gitBlobBytes": 7357,
+      "gitBlobSha256": "b87f433a4144f744142b912083e7ef1d0cfbb235f5a0e415e2ad31a8856647a8",
+      "newlineNormalizedEquals": true
+    }
+  },
+  "privateBuildHashes": {
+    "apk": "f4f667c718c03ef19c61b31c1450b8b81fe059614f9321348d17199a2ecbf654",
+    "kernel": "e6b0d6349ee9c9bae3391eba27714384af9c5dd61207612368ec42fb9f048ee4"
+  },
+  "earlierAnr": {
+    "status": "UNRESOLVED_OUTSIDE_CAPTURE_WINDOW",
+    "deviceLocalTimestamp": "2026-12-05 00:14:50.928",
+    "pid": 1439,
+    "description": "Background MediaNotificationListener executing-service ANR before capture cutoff; exposed by historical exit-info in this boot. First-trigger logs/trace not collected. No root cause, fix or whole-boot ANR-clean claim.",
+    "source": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-processing-337-20261204T142729Z\\native-processing-ui-02\\115-final-exit-info\\stdout.bin",
+      "bytes": 6940,
+      "sha256": "72f881eb5080f0ea20f7a2fc6c20ef1a6b334db986e73238f9e607e3ecebedff"
+    }
+  },
+  "capturedCutoffDeviceLocal": "2026-12-05 00:18:55.113",
+  "artifactIndexRelativePath": "sealed-kofi-processing-r4-01/artifact-index.json",
+  "qualifications": [
+    "Partial synthetic-local #337/#335/#299 checkpoint. goalComplete=false, productionAcceptance=false, ownerAcceptance=false; no merge, issue closure or hosted-CI-green inference.",
+    "AWS authentication deferred; cost gate NO_GO. No real provider delivery, deployed automatic scheduler/trigger, production DLQ/alert delivery, cloud IAM/durability/SLO, rollout or final owner acceptance.",
+    "HTTP receipt alone does not publish. The separate operator process-kofi-pending discovers one max1 page with no manual event key and invokes existing R1. Actual continuation is evaluated-position, not a durable processed watermark; reported queryCount is not physical SDK instrumentation.",
+    "First genuine behavioral RED remains one failed test after HTTP200/RECEIVED/public-empty and CLI64/INVALID_COMMAND; unchanged first test GREEN is one pass. Focused9, historical full39 on7de and final full39/145 on2dacca remain distinct source/tier records.",
+    "Final2dacca changes only a redundant test-support null-check guard relative to7de. Production bytes remain unchanged. Historical checkpoint pending flags are not overwritten; later actual local-suite-02/backend-final-01 reverify final code.",
+    "Zero new Kotlin compiler warnings, not zero repository warnings: two exact baseline AuthControllerTest asText deprecations and unchanged generated-Java notes remain.",
+    "Rejected native v1 cleanup-schema guard report remains NEEDS_WORK; versioned v2 and capture-only controls passed independent static recheck. Root's separate read-only schema/parser diagnostics, literal viewport scrolls and qualified CR name/once-only emu-kill evidence remain retained, not product fixes.",
+    "No rebuild, reinstall or data reset. Exact existing private APK/kernel and lyrics/preferences preserved; supporters Hive cache legitimately changes. Original PNGs remain primary; JPEGs are explicitly qualified preview derivatives.",
+    "Six viewed native scenes and14 actual backend commands are bounded local evidence. Native request attribution is a qualified inference from isolated action windows/unmatched access logs, not UA/client-ID instrumentation.",
+    "Capture after device-local2026-12-05 00:18:55.113 drained without captured framework firstError/package ANR. Earlier1439 MediaNotificationListener ANR at00:14:50.928 is UNRESOLVED outside capture; no first-trigger trace/root cause/fix or whole-boot ANR-clean claim.",
+    "Config remained503 and handled outage errors occurred; no zero-exception-log claim. API stops were deliberate retained-Popen Windows termination, not graceful JVM stop. DB/AVD stop were ordinary acknowledged exit0; no blanket all-processes-exit0 claim.",
+    "The evidence-only commit is created later by root and is unknown here. Raw file SHA256 and committed Git blob bytes have separate checkout-normalization qualifications. Compact documents include references, not private forms/tokens/emails or APK payload bytes."
+  ]
+}
