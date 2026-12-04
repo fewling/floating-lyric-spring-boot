@@ -12,6 +12,7 @@ import java.nio.file.StandardOpenOption.READ
 import java.time.Clock
 import java.util.ArrayDeque
 import java.util.Base64
+import java.util.UUID
 import kotlin.system.exitProcess
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.node.ObjectNode
@@ -31,6 +32,9 @@ object LocalSupporterStoreCli {
         RECEIPT("receipt", setOf("--platform", "--event-id-base64")),
         PUBLISH("publish-synthetic", setOf("--platform", "--event-id-base64", "--writer-epoch")),
         RECOVER("recover-synthetic", setOf("--platform", "--event-id-base64", "--writer-epoch")),
+        INSPECT("inspect-recovery", setOf("--platform", "--event-id-base64")),
+        REPLAY("replay-synthetic", setOf("--platform", "--event-id-base64",
+            "--expected-recovery-revision", "--replay-request-id")),
     }
 
     private data class Command(
@@ -40,6 +44,8 @@ object LocalSupporterStoreCli {
         val writerEpoch: Long?,
         val key: SupporterEventKey?,
         val event: SyntheticMappedSupporterEvent?,
+        val expectedRecoveryRevision: Long?,
+        val replayRequestId: String?,
     )
 
     private data class Result(val code: Int, val body: ObjectNode)
@@ -91,8 +97,57 @@ object LocalSupporterStoreCli {
                         .put("state", recovery.state.name).put("attemptCount", recovery.attemptCount))
                     if (recovery.state == SupporterRecoveryState.UNCONFIRMED) result.copy(code = 2) else result
                 }
+                Operation.INSPECT -> {
+                    val inspection = SupporterRecoveryCoordinator(store,
+                        DynamoSupporterRecoveryJournal(client, command.settings), Clock.systemUTC())
+                        .inspect(checkNotNull(command.key))
+                    val result = success("RECOVERY_INSPECTION_LOCAL", inspection.receipt)
+                    result.body.put("publicationConfirmed", inspection.receipt.state == SupporterReceiptState.APPLIED)
+                        .put("absenceProvesRollback", false)
+                    val snapshot = inspection.snapshot
+                    if (snapshot == null) result.body.putNull("recovery")
+                    else result.body.set("recovery", inspectionView(snapshot))
+                    result
+                }
+                Operation.REPLAY -> {
+                    val replay = SupporterRecoveryCoordinator(store,
+                        DynamoSupporterRecoveryJournal(client, command.settings), Clock.systemUTC())
+                        .replay(checkNotNull(command.key), checkNotNull(command.expectedRecoveryRevision),
+                            checkNotNull(command.replayRequestId))
+                    val result = success("REPLAY_ACCEPTED_LOCAL", replay.receipt)
+                    val acknowledgement = replay.acknowledgement
+                    result.body.set("replay", json.mapper.createObjectNode()
+                        .put("requestId", acknowledgement.requestId)
+                        .put("fromRevision", acknowledgement.fromRevision)
+                        .put("toRevision", acknowledgement.toRevision)
+                        .put("newRunId", acknowledgement.newRunId))
+                    result
+                }
             }
         }
+    }
+
+    private fun inspectionView(snapshot: SupporterRecoverySnapshot): ObjectNode {
+        val value = json.mapper.createObjectNode().put("state", snapshot.state.name)
+            .put("attemptCount", snapshot.attemptCount).put("revision", snapshot.revision)
+            .put("runId", snapshot.runId).put("attemptId", snapshot.attemptId)
+            .put("expectedWriterEpoch", snapshot.expectedWriterEpoch)
+        snapshot.previousRunId?.let { value.put("previousRunId", it) } ?: value.putNull("previousRunId")
+        snapshot.previousAttemptId?.let { value.put("previousAttemptId", it) } ?: value.putNull("previousAttemptId")
+        snapshot.reasonCode?.let { value.put("reasonCode", it.name) } ?: value.putNull("reasonCode")
+        val reservationDeadline = if (snapshot.state == SupporterRecoveryState.RUNNING)
+            SupporterRecoveryPolicy.reservationDeadline(checkNotNull(snapshot.admittedAtEpochMillis)) else null
+        for ((name, timestamp) in mapOf("admittedAtEpochMillis" to snapshot.admittedAtEpochMillis,
+            "reservationExpiresAtEpochMillis" to reservationDeadline,
+            "backoffAtEpochMillis" to snapshot.backoffAtEpochMillis,
+            "nextAttemptAtEpochMillis" to snapshot.nextAttemptAtEpochMillis,
+            "quarantinedAtEpochMillis" to snapshot.quarantinedAtEpochMillis)) {
+            if (timestamp == null) value.putNull(name) else value.put(name, timestamp)
+        }
+        val alert = snapshot.alert
+        if (alert == null) value.putNull("alert")
+        else value.set("alert", json.mapper.createObjectNode().put("kind", alert.kind).put("delivery", alert.delivery))
+        return value
     }
 
     /** Every argument and receive-file check finishes before building a client. */
@@ -120,7 +175,7 @@ object LocalSupporterStoreCli {
             if (!value.matches(Regex("[1-9][0-9]{0,18}"))) invalid()
             value.toLongOrNull() ?: invalid()
         } else null
-        val key = if (operation in setOf(Operation.RECEIPT, Operation.PUBLISH, Operation.RECOVER)) {
+        val key = if (operation in setOf(Operation.RECEIPT, Operation.PUBLISH, Operation.RECOVER, Operation.INSPECT, Operation.REPLAY)) {
             val platform = platform(options.getValue("--platform"))
             val bytes = base64(options.getValue("--event-id-base64"), maxEventIdBytes)
             val id = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
@@ -128,7 +183,17 @@ object LocalSupporterStoreCli {
             eventKey(platform, id)
         } else null
         val event = if (operation == Operation.RECEIVE) readEvent(options.getValue("--event-file")) else null
-        Command(operation, endpoint, settings, epoch, key, event)
+        val expectedRecoveryRevision = if (operation == Operation.REPLAY) {
+            val value = options.getValue("--expected-recovery-revision")
+            if (!value.matches(Regex("[1-9][0-9]{0,18}"))) invalid()
+            value.toLongOrNull() ?: invalid()
+        } else null
+        val replayRequestId = if (operation == Operation.REPLAY) {
+            val value = options.getValue("--replay-request-id")
+            if (UUID.fromString(value).toString() != value) invalid()
+            value
+        } else null
+        Command(operation, endpoint, settings, epoch, key, event, expectedRecoveryRevision, replayRequestId)
     }
 
     private fun readEvent(value: String): SyntheticMappedSupporterEvent {
