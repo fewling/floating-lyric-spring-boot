@@ -1,0 +1,2597 @@
+{
+  "schemaVersion": 1,
+  "codeHead": "c61114552ddba51e2bd97440a2e997c3df102bda",
+  "foundation": "9a2eae3b9e98cfcaaf6c4253564cb66c248a1099",
+  "sealedUtc": "2026-12-04T08:25:24.589563+00:00",
+  "verificationTier": "Exact-source synthetic local R1: actual local tagged JUnit, full ordinary backend checks/fresh package, packaged CLI smoke, static review/budget and raw source/Git bindings.",
+  "goalComplete": false,
+  "productionAccepted": false,
+  "deploymentAuthorized": false,
+  "costGate": "NO_GO",
+  "verification": {
+    "local": {
+      "receipt": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\receipt.json",
+        "bytes": 11972,
+        "sha256": "7853acc9e1a54c5e7656f54e0befc4accbc27753fb0af047bd9192159729e4ab"
+      },
+      "summary": {
+        "verificationTier": "Pinned owned DynamoDB Local/core command; not AWS/provider/Android acceptance",
+        "exitCode": 0,
+        "startedUtc": "2026-12-04T07:25:57.439921+00:00",
+        "endedUtc": "2026-12-04T07:31:10.679135+00:00",
+        "durationSeconds": 313.621,
+        "inputCount": 96,
+        "inputsStable": true,
+        "changedInputs": [],
+        "reports": [
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.LocalSupporterStoreCliHttpTest",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.LocalSupporterStoreCliHttpTest.xml",
+            "sha256": "64d963c5b8b09c242a9a10bf61f917af328ede399b23022f256bda957b406cb7",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterRecoveryBackoffHttpTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterRecoveryBackoffHttpTest.xml",
+            "sha256": "f56ddc4070813ec2dd1d54b805144c9fdd4f32f3a839536a01098592b66b23fa",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterRecoveryBoundaryHttpTest",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterRecoveryBoundaryHttpTest.xml",
+            "sha256": "11f77d4fd857bbf463204841e27ec5161b311328948da3cf3b277d32208d1fb7",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterRecoveryCliHttpTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterRecoveryCliHttpTest.xml",
+            "sha256": "bfe83d03bd6789913c572c4317848ce617cb2e094251512771b4f04e0ff8b2fa",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterRecoveryConflictHttpTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterRecoveryConflictHttpTest.xml",
+            "sha256": "e94f98bb334dc6bda91251df2a83462f711e93de9212ad57910a19acf5527ee1",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterRecoveryConflictReconciliationHttpTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterRecoveryConflictReconciliationHttpTest.xml",
+            "sha256": "13afac1762fe23e74cdf1a9b9140087bbeb8e55ba8bfce47fab3c5f4a51bb9f3",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterRecoveryExhaustionHttpTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterRecoveryExhaustionHttpTest.xml",
+            "sha256": "22acf1b1f8e68df5c1cac5953a8978aacd628e82291724139450cd98f0cc504e",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterRecoveryExpiryHttpTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterRecoveryExpiryHttpTest.xml",
+            "sha256": "204b9806b6157b45fa290f2ef6a339f473e76727a0f49279051bfe1c40ae5aca",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterRecoveryExpiryLastSlotHttpTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterRecoveryExpiryLastSlotHttpTest.xml",
+            "sha256": "e1e020f50e23ee7c0dd9c36fb42fe134d7356b324fb193d88e63b8bbc28b43a9",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterRecoveryReplayFaultHttpTest",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterRecoveryReplayFaultHttpTest.xml",
+            "sha256": "203737d70a1f1cbd6d1c505df42fbb2be677543985d103edbf2e90fd5bcadebd",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterRecoveryReplayHttpTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterRecoveryReplayHttpTest.xml",
+            "sha256": "aade0015e4a2bebb94ddd7b9a1a17410666e775e3a77cf42ccedc4000e330041",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterRecoveryUnconfirmedHttpTest",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterRecoveryUnconfirmedHttpTest.xml",
+            "sha256": "a55f6b3162bdf490d42f58d075dc63465b67abf6b7bfa4c839079e4cd5c75d5c",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterRecoveryWriterFencingHttpTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterRecoveryWriterFencingHttpTest.xml",
+            "sha256": "d130dd0c3c8bb15406b3de898cf4f694c1621d13e29dfcaa80800c344e358485",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterStoreCompetingRetryHttpTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterStoreCompetingRetryHttpTest.xml",
+            "sha256": "2431b914e123cc4ea1144621d07015e80bf18ff803de3178b5a92d7652b0f7fa",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterStoreFencingHttpTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterStoreFencingHttpTest.xml",
+            "sha256": "c7b082bb7c7f775c5f442c8b433a002f8c59ac3a5dd447c3483e1b147b699bc9",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterStoreHttpTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterStoreHttpTest.xml",
+            "sha256": "fceb745dbfb8137140be04e89b768557bd5e4912bab7e32a7a3ffce8d1b58185",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterStoreIdentityHttpTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterStoreIdentityHttpTest.xml",
+            "sha256": "7273f4fa63a0e625b374ae3a510d12aa62586ad6cfb2967cb80e318944cc56e0",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterStoreLargeCatalogHttpTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterStoreLargeCatalogHttpTest.xml",
+            "sha256": "fac16a563d583b707cfd57f6f87b2d485b61562e9cfe56c4e0208d69ab9d4e8b",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterStoreRestartHttpTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterStoreRestartHttpTest.xml",
+            "sha256": "b2fb678f9d2b0f7fd461694dd70802a45fa60a520e71fef480a3e34d12ebf104",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterStoreSameHeadRetryHttpTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterStoreSameHeadRetryHttpTest.xml",
+            "sha256": "dd5b749e281f40dd4520c11f9efd5203b429465e9a9627dd0f9dd4eca5edaef4",
+            "failuresDetail": []
+          },
+          {
+            "task": "localSupportersStoreTest",
+            "suite": "com.floating.lyrics.core.SupporterStoreUnknownAcknowledgementHttpTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\localSupportersStoreTest-TEST-com.floating.lyrics.core.SupporterStoreUnknownAcknowledgementHttpTest.xml",
+            "sha256": "a39666d616672647ce613c87355d49c2d465d490c74e3766189daa78be43bc20",
+            "failuresDetail": []
+          }
+        ],
+        "totals": {
+          "tests": 25,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "stdoutSha256": "5de21459e0f51aecebf91b3ecd244734746bbf6b1f6b3f15620aae6da6e4746f",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "command": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\command.json",
+        "bytes": 978,
+        "sha256": "f4e02cd83b52712068bfcd900764fc42bb3a9ab66e12ad8445f2a3f906b9681a"
+      },
+      "inputs": {
+        "before": {
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\inputs-before.json",
+          "bytes": 34978,
+          "sha256": "c5cf22c1077bfbb0f6d1a4669e26610394b7b98b4af3785290c15ae06771b9ad"
+        },
+        "after": {
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\inputs-after.json",
+          "bytes": 34978,
+          "sha256": "c5cf22c1077bfbb0f6d1a4669e26610394b7b98b4af3785290c15ae06771b9ad"
+        },
+        "inputCount": 96,
+        "validatedArchiveCount": 94,
+        "currentRawInputsMatch": true
+      },
+      "junitValidation": {
+        "totals": {
+          "tests": 25,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "reportCount": 21,
+        "modules": [],
+        "freshOriginalAndArchiveMatch": true
+      },
+      "lifecycle": {
+        "receipt": {
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\lifecycle-audit.json",
+          "bytes": 57560,
+          "sha256": "2736399523a359e46b67f06ded69fab788ffd4f1fd55a6598660627ea1f5439f"
+        },
+        "counts": {
+          "database": 29,
+          "operator": 36,
+          "producer-fault": 1
+        },
+        "operatorCommandCaptureCounts": {
+          "legacyArgumentFileOnly": 18,
+          "recordedCommandJson": 18
+        },
+        "operatorCaptures": [
+          {
+            "family": "operator-admission",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-10384141358715343610\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "8b9fd4c298675c8d555e91b9fcd7ae289b1ab3587af26ffa6f6f4dcc30ab88e8"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-10384141358715343610\\java-arguments.txt",
+              "bytes": 20425,
+              "sha256": "efca7dd472253f3ebf052f729fa887c9011d5068293ed843e2fcc6d0e5803907"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-10384141358715343610\\stdout.log",
+              "bytes": 173,
+              "sha256": "493c04442fe74e352fd7a4c4b539d2beb6814df37cb666054671cf0831d5ba1a"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-10384141358715343610\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "LEGACY_ARGUMENT_FILE_ONLY",
+            "separateCommandJsonCaptured": false,
+            "qualification": "No separate command JSON was captured by the actual tested helper; exact existing @argfile/process/stdout/stderr evidence is bound without reconstructing argv."
+          },
+          {
+            "family": "operator-admission",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-10661796252223386193\\process-receipt.json",
+              "bytes": 156,
+              "sha256": "393cda76e885a0b13c2b2fbd12694c1404291ee9d186d28efb3320fcdf580c4a"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-10661796252223386193\\java-arguments.txt",
+              "bytes": 20426,
+              "sha256": "0e121ddf6382da180bf72eb7b2350a6b0171b36ef511b9b8e3ecbbcf7900ce13"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-10661796252223386193\\stdout.log",
+              "bytes": 357,
+              "sha256": "99b486c6e1e6d1976d57cfa93a08ea5b65de6a5496fd3a73af5e94428e4afa1d"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-10661796252223386193\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "LEGACY_ARGUMENT_FILE_ONLY",
+            "separateCommandJsonCaptured": false,
+            "qualification": "No separate command JSON was captured by the actual tested helper; exact existing @argfile/process/stdout/stderr evidence is bound without reconstructing argv."
+          },
+          {
+            "family": "operator-admission",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-10689903763459939579\\process-receipt.json",
+              "bytes": 158,
+              "sha256": "2bb74f54d273a797631d57e3e29ac55dd88eeec6ed862fa2918ac276407dcce0"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-10689903763459939579\\java-arguments.txt",
+              "bytes": 20587,
+              "sha256": "0c49046181750f232d64a77101dbbec9bec0780212c6c17d3779fece9a45b08d"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-10689903763459939579\\stdout.log",
+              "bytes": 143,
+              "sha256": "721cda77e77197824ca45088b7063596e16275ce2bf89ba39da9fcb76bf65264"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-10689903763459939579\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "LEGACY_ARGUMENT_FILE_ONLY",
+            "separateCommandJsonCaptured": false,
+            "qualification": "No separate command JSON was captured by the actual tested helper; exact existing @argfile/process/stdout/stderr evidence is bound without reconstructing argv."
+          },
+          {
+            "family": "operator-admission",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-1433749000019305873\\process-receipt.json",
+              "bytes": 155,
+              "sha256": "d14ce2d7f72064d9e57cad45c764c505a6e2292e5cef019a287fce9174c6e721"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-1433749000019305873\\java-arguments.txt",
+              "bytes": 20587,
+              "sha256": "bb19f228a7b0cec4786b36969bc9395b4603b9c5582a4bd3c752aa28cb0dff9b"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-1433749000019305873\\stdout.log",
+              "bytes": 143,
+              "sha256": "721cda77e77197824ca45088b7063596e16275ce2bf89ba39da9fcb76bf65264"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-1433749000019305873\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "LEGACY_ARGUMENT_FILE_ONLY",
+            "separateCommandJsonCaptured": false,
+            "qualification": "No separate command JSON was captured by the actual tested helper; exact existing @argfile/process/stdout/stderr evidence is bound without reconstructing argv."
+          },
+          {
+            "family": "operator-admission",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-14501005274759803522\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "f202951f4d4e9d9f24451a5e79f79b3821a9a9258d60e69eba20fbefa7bf80a8"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-14501005274759803522\\java-arguments.txt",
+              "bytes": 20587,
+              "sha256": "1a80298c0b0729587fa18165dd185da522cc8083777cb4e992a6fb28ee478276"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-14501005274759803522\\stdout.log",
+              "bytes": 358,
+              "sha256": "ee7fa4aa61c5ea92ca3950d2bd15a0587e352a933a4fdd2571d64c15550ff1eb"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-14501005274759803522\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "LEGACY_ARGUMENT_FILE_ONLY",
+            "separateCommandJsonCaptured": false,
+            "qualification": "No separate command JSON was captured by the actual tested helper; exact existing @argfile/process/stdout/stderr evidence is bound without reconstructing argv."
+          },
+          {
+            "family": "operator-admission",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-15930300363339874178\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "52919f8ae0050a23f0f380035671949f1af05c5cbd53478a39b4f867639e8d63"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-15930300363339874178\\java-arguments.txt",
+              "bytes": 20389,
+              "sha256": "cdf13036062dfd5865f75cfd5c440d87320f57efb5985b7b6d050f0c9972ce56"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-15930300363339874178\\stdout.log",
+              "bytes": 149,
+              "sha256": "abac582fcf5ce0225115f0ec53f30227da9a474dbd659b8bffae78db0864393a"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-15930300363339874178\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "LEGACY_ARGUMENT_FILE_ONLY",
+            "separateCommandJsonCaptured": false,
+            "qualification": "No separate command JSON was captured by the actual tested helper; exact existing @argfile/process/stdout/stderr evidence is bound without reconstructing argv."
+          },
+          {
+            "family": "operator-admission",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-16552039110993045130\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "a03d74147e430ef7858ed1b8207edbe1737a06d499e48e6ff82f1850c87be0a9"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-16552039110993045130\\java-arguments.txt",
+              "bytes": 20588,
+              "sha256": "3f39893acf1735b5f5c22e0d9dde8d87a3260526be472f0b296278eb05d7f4bf"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-16552039110993045130\\stdout.log",
+              "bytes": 358,
+              "sha256": "ee7fa4aa61c5ea92ca3950d2bd15a0587e352a933a4fdd2571d64c15550ff1eb"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-16552039110993045130\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "LEGACY_ARGUMENT_FILE_ONLY",
+            "separateCommandJsonCaptured": false,
+            "qualification": "No separate command JSON was captured by the actual tested helper; exact existing @argfile/process/stdout/stderr evidence is bound without reconstructing argv."
+          },
+          {
+            "family": "operator-admission",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-256471544516297957\\process-receipt.json",
+              "bytes": 158,
+              "sha256": "8d3524ffc37cb46e101f7dacb4ab71a755c3ff2e5cf07ebf4440c2f1ff4bb743"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-256471544516297957\\java-arguments.txt",
+              "bytes": 20587,
+              "sha256": "34689dff7664d9db899eb697aea3677d923872c9c2292948906b5af236e3dbcf"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-256471544516297957\\stdout.log",
+              "bytes": 143,
+              "sha256": "721cda77e77197824ca45088b7063596e16275ce2bf89ba39da9fcb76bf65264"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-256471544516297957\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "LEGACY_ARGUMENT_FILE_ONLY",
+            "separateCommandJsonCaptured": false,
+            "qualification": "No separate command JSON was captured by the actual tested helper; exact existing @argfile/process/stdout/stderr evidence is bound without reconstructing argv."
+          },
+          {
+            "family": "operator-admission",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-4734298494979701833\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "73e7a49e7dc075a6b0e345951f366168b8c7e698d363bde2cf301a6bde7d52f3"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-4734298494979701833\\java-arguments.txt",
+              "bytes": 20456,
+              "sha256": "4f08525b708a371759c7c65be64ab04472dc53bf439f4c56db5e4e6b947a182e"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-4734298494979701833\\stdout.log",
+              "bytes": 350,
+              "sha256": "dcd05a742cf241561448f050e74f4ab735e1ab8cc3af780aff5df2a0446f86d5"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-4734298494979701833\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "LEGACY_ARGUMENT_FILE_ONLY",
+            "separateCommandJsonCaptured": false,
+            "qualification": "No separate command JSON was captured by the actual tested helper; exact existing @argfile/process/stdout/stderr evidence is bound without reconstructing argv."
+          },
+          {
+            "family": "operator-admission",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-5184522964203240804\\process-receipt.json",
+              "bytes": 158,
+              "sha256": "8a5ef7854552b5b260ac7545f0c7a1ef9f1c097102da6dabf4ebb685d55c4635"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-5184522964203240804\\java-arguments.txt",
+              "bytes": 20587,
+              "sha256": "8c8f7e04dc251c96059591dc3f43cfd952445bebcda0fd85854c2986380d9bf7"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-5184522964203240804\\stdout.log",
+              "bytes": 143,
+              "sha256": "721cda77e77197824ca45088b7063596e16275ce2bf89ba39da9fcb76bf65264"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-5184522964203240804\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "LEGACY_ARGUMENT_FILE_ONLY",
+            "separateCommandJsonCaptured": false,
+            "qualification": "No separate command JSON was captured by the actual tested helper; exact existing @argfile/process/stdout/stderr evidence is bound without reconstructing argv."
+          },
+          {
+            "family": "operator-admission",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-9182390695106585285\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "9320aa66338bf63799f470f4f8ae5ab7a249b56575c83a79e927f50baf6d42e6"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-9182390695106585285\\java-arguments.txt",
+              "bytes": 20456,
+              "sha256": "9834f957b886143c4a44a73068d6245133085c64a060e658f32acae45eb537fd"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-9182390695106585285\\stdout.log",
+              "bytes": 350,
+              "sha256": "dcd05a742cf241561448f050e74f4ab735e1ab8cc3af780aff5df2a0446f86d5"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-11308789174705869471\\operator-admission\\invocation-9182390695106585285\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "LEGACY_ARGUMENT_FILE_ONLY",
+            "separateCommandJsonCaptured": false,
+            "qualification": "No separate command JSON was captured by the actual tested helper; exact existing @argfile/process/stdout/stderr evidence is bound without reconstructing argv."
+          },
+          {
+            "family": "operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-13241265768041028616\\process-receipt.json",
+              "bytes": 154,
+              "sha256": "79efad13f722750989e7811e94528e566dd4baac19fb41f6c9e07b69bae163e6"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-13241265768041028616\\java-arguments.txt",
+              "bytes": 20593,
+              "sha256": "0de269ac6d88b202f6deadaa1501a8bec80cb058b077e2bdee9ffda21f706a22"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-13241265768041028616\\stdout.log",
+              "bytes": 358,
+              "sha256": "b0fb483d0396dc52af8cc11e87a7d40e2e08aab4e28529eae2c4258db35263b3"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-13241265768041028616\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "LEGACY_ARGUMENT_FILE_ONLY",
+            "separateCommandJsonCaptured": false,
+            "qualification": "No separate command JSON was captured by the actual tested helper; exact existing @argfile/process/stdout/stderr evidence is bound without reconstructing argv."
+          },
+          {
+            "family": "operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-14336037025259624930\\process-receipt.json",
+              "bytes": 154,
+              "sha256": "dec9b9fa9746f97f7bbea40fb687b8aee7d5605cca6e7e627facd17b747f07db"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-14336037025259624930\\java-arguments.txt",
+              "bytes": 20456,
+              "sha256": "9324044b1f7da48ec57e6cd963aaafcd6927221d01e2acb5d59a7615ec613e23"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-14336037025259624930\\stdout.log",
+              "bytes": 350,
+              "sha256": "fd97193a44f35bc71b1d64782f6834d13164607aaf2c338d723740251d1611be"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-14336037025259624930\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "LEGACY_ARGUMENT_FILE_ONLY",
+            "separateCommandJsonCaptured": false,
+            "qualification": "No separate command JSON was captured by the actual tested helper; exact existing @argfile/process/stdout/stderr evidence is bound without reconstructing argv."
+          },
+          {
+            "family": "operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-3443207608092617415\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "bd353bd704f280a696463a4c62fcf5deb7ede72f24f766f0b16d715b262cec12"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-3443207608092617415\\java-arguments.txt",
+              "bytes": 20457,
+              "sha256": "4f44ae07335e8db190a569ccc9b95d4ce5737d223799772dd535b1f4d37b9371"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-3443207608092617415\\stdout.log",
+              "bytes": 350,
+              "sha256": "fd97193a44f35bc71b1d64782f6834d13164607aaf2c338d723740251d1611be"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-3443207608092617415\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "LEGACY_ARGUMENT_FILE_ONLY",
+            "separateCommandJsonCaptured": false,
+            "qualification": "No separate command JSON was captured by the actual tested helper; exact existing @argfile/process/stdout/stderr evidence is bound without reconstructing argv."
+          },
+          {
+            "family": "operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-5564466169930819726\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "acac3a7a2921994a5f037c32890113bc6fa32f2bf73284148bfdac14acf03765"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-5564466169930819726\\java-arguments.txt",
+              "bytes": 20593,
+              "sha256": "9b8296e608bb322f1b31d8bfcd80a7b9ed2e349aa0c6141575f878e97a9d6aa5"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-5564466169930819726\\stdout.log",
+              "bytes": 358,
+              "sha256": "b0fb483d0396dc52af8cc11e87a7d40e2e08aab4e28529eae2c4258db35263b3"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-5564466169930819726\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "LEGACY_ARGUMENT_FILE_ONLY",
+            "separateCommandJsonCaptured": false,
+            "qualification": "No separate command JSON was captured by the actual tested helper; exact existing @argfile/process/stdout/stderr evidence is bound without reconstructing argv."
+          },
+          {
+            "family": "operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-5590707879866990837\\process-receipt.json",
+              "bytes": 153,
+              "sha256": "ad3c4bd2d59f536998a93d406bbe6c85ef74d551284e4ccfa643f04ca8b529c0"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-5590707879866990837\\java-arguments.txt",
+              "bytes": 20390,
+              "sha256": "7f77f75b064d441854716f4b971cd6e03a74c64468aef0c98d3b4386307334b0"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-5590707879866990837\\stdout.log",
+              "bytes": 149,
+              "sha256": "abac582fcf5ce0225115f0ec53f30227da9a474dbd659b8bffae78db0864393a"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-5590707879866990837\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "LEGACY_ARGUMENT_FILE_ONLY",
+            "separateCommandJsonCaptured": false,
+            "qualification": "No separate command JSON was captured by the actual tested helper; exact existing @argfile/process/stdout/stderr evidence is bound without reconstructing argv."
+          },
+          {
+            "family": "operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-5791652720298129713\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "d5f8cb5934f11fcd89e767f4691d5ff0a601ea076744d53f2df55d3fc0cb30be"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-5791652720298129713\\java-arguments.txt",
+              "bytes": 20425,
+              "sha256": "e1620088b6b28ca4aba6f522d5148aed76e3de32772ad7e1ce1827e8d210fdf0"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-5791652720298129713\\stdout.log",
+              "bytes": 350,
+              "sha256": "08eeedc8f265c83ba08e613830dd081167cdf57d289eb07a9cb4b3915646ce3e"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-5791652720298129713\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "LEGACY_ARGUMENT_FILE_ONLY",
+            "separateCommandJsonCaptured": false,
+            "qualification": "No separate command JSON was captured by the actual tested helper; exact existing @argfile/process/stdout/stderr evidence is bound without reconstructing argv."
+          },
+          {
+            "family": "operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-8122122740820067901\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "efaa42b4989a0845266412090aded6e1ec7fd9296bf4ffae8e3c82991d9fb841"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-8122122740820067901\\java-arguments.txt",
+              "bytes": 20425,
+              "sha256": "37b7c89683756d63c09b36d608497a43abbf878f8a3d0f1e2a2a0ee9bf6f5334"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-8122122740820067901\\stdout.log",
+              "bytes": 357,
+              "sha256": "5cbf8c505cfeaa21f828ddf358febd3d4ec42bc68fa516ba1fe0cd75b2f4ed4b"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-17456815399185065163\\operator-processes\\invocation-8122122740820067901\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "LEGACY_ARGUMENT_FILE_ONLY",
+            "separateCommandJsonCaptured": false,
+            "qualification": "No separate command JSON was captured by the actual tested helper; exact existing @argfile/process/stdout/stderr evidence is bound without reconstructing argv."
+          },
+          {
+            "family": "exhaustion-inspection-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-16754411649966278360\\process-receipt.json",
+              "bytes": 153,
+              "sha256": "5c0cffd7f3d2828e7be42758a86083019440aa6a2194c5d80eb9cd64b5ff4a66"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-16754411649966278360\\java-arguments.txt",
+              "bytes": 20461,
+              "sha256": "933533bc38ca26ddd54d17d66ceaaba300e9a4b1cdf7c906d52026b2df23b8a4"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-16754411649966278360\\stdout.log",
+              "bytes": 1002,
+              "sha256": "891c954348d9eedc76811e3289446f661d012d538014678c0ebe36dc7d64cdea"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-16754411649966278360\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "RECORDED_COMMAND_JSON",
+            "separateCommandJsonCaptured": true,
+            "commandJson": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-16754411649966278360\\process-command.json",
+              "bytes": 975,
+              "sha256": "7b11e329c4e7a7d1df48a52f845941eda8b2af4e9659268afd78215effe41548"
+            }
+          },
+          {
+            "family": "exhaustion-inspection-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-18347634742204412560\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "24398563b5f153b1e0e6fabc6021e4095679f3d239fc019f3c5d4ffdf95512e1"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-18347634742204412560\\java-arguments.txt",
+              "bytes": 20462,
+              "sha256": "3c6e6826d4d3db2037985f3b83875b2dcb2c06179c2ecf513ceca18b492b9e24"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-18347634742204412560\\stdout.log",
+              "bytes": 1002,
+              "sha256": "891c954348d9eedc76811e3289446f661d012d538014678c0ebe36dc7d64cdea"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-18347634742204412560\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "RECORDED_COMMAND_JSON",
+            "separateCommandJsonCaptured": true,
+            "commandJson": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-18347634742204412560\\process-command.json",
+              "bytes": 975,
+              "sha256": "17db1f43bcc87675a6fdc4e4278514d62f81a24a0544384fe2344f1bfa978619"
+            }
+          },
+          {
+            "family": "exhaustion-inspection-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-5068848418268115927\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "f5ee1eedd995f52696cd44ba58a221a3ca2055042c85e9f9d8039684004e4333"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-5068848418268115927\\java-arguments.txt",
+              "bytes": 20461,
+              "sha256": "f35e888a65eed8a1e96e18d1123a37d85fd261caadd400c68913cb14012bd1fc"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-5068848418268115927\\stdout.log",
+              "bytes": 1002,
+              "sha256": "891c954348d9eedc76811e3289446f661d012d538014678c0ebe36dc7d64cdea"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-5068848418268115927\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "RECORDED_COMMAND_JSON",
+            "separateCommandJsonCaptured": true,
+            "commandJson": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-5068848418268115927\\process-command.json",
+              "bytes": 972,
+              "sha256": "a65bb0736e0c71fc67a609c066faf1a9ee0967f3afe59d47a9f94950efb87fe9"
+            }
+          },
+          {
+            "family": "exhaustion-inspection-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-8135821507432118610\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "f87d4c6a3a3693fa9c9c71c51bcfb8fee80c2f6f8c8f1d5504d9d51b48143a92"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-8135821507432118610\\java-arguments.txt",
+              "bytes": 20461,
+              "sha256": "55b11e3f0335502725f9bb44e382be13604daddd170e4662514b120d3fb3ead3"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-8135821507432118610\\stdout.log",
+              "bytes": 1002,
+              "sha256": "891c954348d9eedc76811e3289446f661d012d538014678c0ebe36dc7d64cdea"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-8135821507432118610\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "RECORDED_COMMAND_JSON",
+            "separateCommandJsonCaptured": true,
+            "commandJson": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-6299190029848303495\\exhaustion-inspection-processes\\invocation-8135821507432118610\\process-command.json",
+              "bytes": 972,
+              "sha256": "aed8a644e3ac53d202ae2a77d4d15008979a4ce29afe92e0969fba6291d6dd99"
+            }
+          },
+          {
+            "family": "replay-operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-12984440025592167410\\process-receipt.json",
+              "bytes": 154,
+              "sha256": "9f951057697d7262653cef75828a1dc083a44605571a8d98d8ff905b2d832757"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-12984440025592167410\\java-arguments.txt",
+              "bytes": 20549,
+              "sha256": "b76c1422bb4987943a40de367b7743dd5cfdd6d0d7a3a96415e28a54ae3b165b"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-12984440025592167410\\stdout.log",
+              "bytes": 509,
+              "sha256": "415db66179e6ddc0bbe4415b90d2a100410387b2559ac617f1b83d1595414ec0"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-12984440025592167410\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "RECORDED_COMMAND_JSON",
+            "separateCommandJsonCaptured": true,
+            "commandJson": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-12984440025592167410\\process-command.json",
+              "bytes": 957,
+              "sha256": "4a837d26023b0da146693e9f8d32b3976ccd7286b79bf7468d3fe66a609927cd"
+            }
+          },
+          {
+            "family": "replay-operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-13565275314544417632\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "7a048c7a90ed9befebd28e6dbebfdebf8ec927f91e58dc51debf30101d2c9f12"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-13565275314544417632\\java-arguments.txt",
+              "bytes": 20549,
+              "sha256": "b778cfd2799fb2a3afe856a0da8f3a89fb29ce9a3bd783f517c87dec03b1cd0f"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-13565275314544417632\\stdout.log",
+              "bytes": 146,
+              "sha256": "1985a4ca82e5ede4a74d5121431c6df1dbdd1794eed8af18cb23a8433b1f2632"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-13565275314544417632\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "RECORDED_COMMAND_JSON",
+            "separateCommandJsonCaptured": true,
+            "commandJson": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-13565275314544417632\\process-command.json",
+              "bytes": 957,
+              "sha256": "82b98d5ed880b8ae4243cb8310bc2ce133f09ba9c4ddcaea54a94dd133d68bf1"
+            }
+          },
+          {
+            "family": "replay-operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-14790692680940722293\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "9e95fa79818959aed1490e78b446225d38758171bce1220626ba1f70a727a705"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-14790692680940722293\\java-arguments.txt",
+              "bytes": 20549,
+              "sha256": "5f115e2625ac5f536b2ea8d60d7532132e9c23f64c903a98d7100750c1eb10bc"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-14790692680940722293\\stdout.log",
+              "bytes": 516,
+              "sha256": "216b581cf9e0c1d987390e672b3a5f67728d3cc5c70a2c6c0ee77256540f456a"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-14790692680940722293\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "RECORDED_COMMAND_JSON",
+            "separateCommandJsonCaptured": true,
+            "commandJson": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-14790692680940722293\\process-command.json",
+              "bytes": 957,
+              "sha256": "e33fec60e5f76ca3091232ff6cde43d8d60767e2e10b3850bfea773b22134c2c"
+            }
+          },
+          {
+            "family": "replay-operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-15276890049141639364\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "b54e06765a4acc78b18aa2af743f5d9880ddcf5f3f2660c86e842fad429b2510"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-15276890049141639364\\java-arguments.txt",
+              "bytes": 20454,
+              "sha256": "6390706b659c2ec8b431e0f82fb4bbda592908dfc5b7cfa4d8752ff2201f4f6e"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-15276890049141639364\\stdout.log",
+              "bytes": 855,
+              "sha256": "5510c083591fb63ab16b400bc3b2674de3f1760052d52ec1a32cbe42d0c9aad3"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-15276890049141639364\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "RECORDED_COMMAND_JSON",
+            "separateCommandJsonCaptured": true,
+            "commandJson": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-15276890049141639364\\process-command.json",
+              "bytes": 957,
+              "sha256": "2777cb974e871fa075014913fb7553309e0f1e7efa6855ae08dab8e9c2bd5868"
+            }
+          },
+          {
+            "family": "replay-operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-7372032064208464056\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "caaa3c7b5175c2df305d99c4072b1b826e746ee3a6274e140195ce60ca9735b3"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-7372032064208464056\\java-arguments.txt",
+              "bytes": 20453,
+              "sha256": "ed27eef2873a0b901cab541caacc2905e0f379c5cafa75ea7a00f90242fc64fa"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-7372032064208464056\\stdout.log",
+              "bytes": 890,
+              "sha256": "889d1002ae41bf9077a5ddacf844e29879c76025446f95a151a9589c31547bf5"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-7372032064208464056\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "RECORDED_COMMAND_JSON",
+            "separateCommandJsonCaptured": true,
+            "commandJson": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-7372032064208464056\\process-command.json",
+              "bytes": 954,
+              "sha256": "c9e0a7ba3d792dd0328c94d0a05d12b3d0eaa079e64fc8a452f7f3a9b6eb27d4"
+            }
+          },
+          {
+            "family": "replay-operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-7706856689731623313\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "f04538713c4f0b9f6b03a84616d0f06d83556b47e3d56cb9abea50331b67d074"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-7706856689731623313\\java-arguments.txt",
+              "bytes": 20453,
+              "sha256": "05e868a95b3b14806994b7f12e9132a7eba2a91ced66c9fcb315ee8b9a49c356"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-7706856689731623313\\stdout.log",
+              "bytes": 998,
+              "sha256": "0d3f93895621b7c7cf420c2f6b56dbc54f1bf82cc669f81e310bc81aa7f48ca8"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-7706856689731623313\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "RECORDED_COMMAND_JSON",
+            "separateCommandJsonCaptured": true,
+            "commandJson": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-7706856689731623313\\process-command.json",
+              "bytes": 954,
+              "sha256": "0c08d39a8cf514395f19a6ceaab90c1661755230552f66162ea10be4a6989e4d"
+            }
+          },
+          {
+            "family": "replay-operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-912615972548268959\\process-receipt.json",
+              "bytes": 154,
+              "sha256": "a47a8ee4e969b85c1f5235f9dcaec429767c2261c0c544b47812c99d2bc90121"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-912615972548268959\\java-arguments.txt",
+              "bytes": 20548,
+              "sha256": "58076161ad0bd4f6b66c1849f743ff6cd5e6ee5bed1294644b8c18b4714f5172"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-912615972548268959\\stdout.log",
+              "bytes": 516,
+              "sha256": "216b581cf9e0c1d987390e672b3a5f67728d3cc5c70a2c6c0ee77256540f456a"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-912615972548268959\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "RECORDED_COMMAND_JSON",
+            "separateCommandJsonCaptured": true,
+            "commandJson": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-7647860077629496768\\replay-operator-processes\\invocation-912615972548268959\\process-command.json",
+              "bytes": 951,
+              "sha256": "ea4394e11d280c07c2b66a0556f0ee07d17878842cd448c572d8a1edb7a78ff9"
+            }
+          },
+          {
+            "family": "recovery-operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-10502203751613022012\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "092ccc99d7f0d3bc38ee24af2b27c15efb1e7561e011892fb7e4c9f3446902ef"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-10502203751613022012\\java-arguments.txt",
+              "bytes": 20435,
+              "sha256": "4fb994119dfb909a3bd9fb5c823cd35423b7eabb5012f8b091f0f2dba3485eae"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-10502203751613022012\\stdout.log",
+              "bytes": 350,
+              "sha256": "bce5d281d2da55b8a3fec6677bf8a80ed49baff9aad911b987814387c2ccb884"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-10502203751613022012\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "RECORDED_COMMAND_JSON",
+            "separateCommandJsonCaptured": true,
+            "commandJson": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-10502203751613022012\\process-command.json",
+              "bytes": 954,
+              "sha256": "11fc8f684e53c3225abd69212c8065afa5e95927164340a4cca2a5415de7fd7a"
+            }
+          },
+          {
+            "family": "recovery-operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-17336471207381544383\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "44fd78d08c5840015283ab7550e7b3bb1dc2396ef6d8921a2b34f6be319480f6"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-17336471207381544383\\java-arguments.txt",
+              "bytes": 20466,
+              "sha256": "0d776c754e85de6007a7107c899011ffa6df40946234a8dea1d1364d86f05f06"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-17336471207381544383\\stdout.log",
+              "bytes": 399,
+              "sha256": "6ae730e0d2d1d40c527627fa0781b2d8fba54343840922187f84514c15e565b8"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-17336471207381544383\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "RECORDED_COMMAND_JSON",
+            "separateCommandJsonCaptured": true,
+            "commandJson": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-17336471207381544383\\process-command.json",
+              "bytes": 964,
+              "sha256": "0d23c3df1baa8860877925fe9c2cf9f14b93693542f248b57af7fc4f1e6dcc90"
+            }
+          },
+          {
+            "family": "recovery-operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-2156766067024566290\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "f2ac5214ee2dd5d6c850bdd1fb281288f02a3bd070ebb203bef1d62d6deede08"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-2156766067024566290\\java-arguments.txt",
+              "bytes": 20435,
+              "sha256": "a89196cb289af117e8d0274b0bb9068d2bc1b3871fe2318b01aacdb1cd24c42b"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-2156766067024566290\\stdout.log",
+              "bytes": 357,
+              "sha256": "0a8d4f30706b3657ee459534633e28b7e350eb83f34f8775e40a96578bfeedca"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-2156766067024566290\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "RECORDED_COMMAND_JSON",
+            "separateCommandJsonCaptured": true,
+            "commandJson": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-2156766067024566290\\process-command.json",
+              "bytes": 951,
+              "sha256": "a88a406fb97d672377977905e6c863e9c3e68af64467e82d44b448fcb84747f3"
+            }
+          },
+          {
+            "family": "recovery-operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-2650428110561921767\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "d0a44613dae894cb103da73be0157b7ff0cdecc4581077434f44a14eaeff0ae3"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-2650428110561921767\\java-arguments.txt",
+              "bytes": 20466,
+              "sha256": "09ac9a1bec4c7b4ceb646b2c804decaa2258c3c1e2f576ff5fa54ccb53b4e65f"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-2650428110561921767\\stdout.log",
+              "bytes": 399,
+              "sha256": "6ae730e0d2d1d40c527627fa0781b2d8fba54343840922187f84514c15e565b8"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-2650428110561921767\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "RECORDED_COMMAND_JSON",
+            "separateCommandJsonCaptured": true,
+            "commandJson": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-2650428110561921767\\process-command.json",
+              "bytes": 961,
+              "sha256": "e1a821cb1194944cce91a511c8745e6cd449d387b2e1f9dc196c06c309487dd4"
+            }
+          },
+          {
+            "family": "recovery-operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-2858160680669963977\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "8d0581e2b10f2f37457896cc56cc01fe27c85415dd74e88a7edf92144e39cdd2"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-2858160680669963977\\java-arguments.txt",
+              "bytes": 20434,
+              "sha256": "87af78c2a134cf5fd128d2b6e56029fba380d12598032123a834dac719e5b93e"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-2858160680669963977\\stdout.log",
+              "bytes": 350,
+              "sha256": "bce5d281d2da55b8a3fec6677bf8a80ed49baff9aad911b987814387c2ccb884"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-2858160680669963977\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "RECORDED_COMMAND_JSON",
+            "separateCommandJsonCaptured": true,
+            "commandJson": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-2858160680669963977\\process-command.json",
+              "bytes": 951,
+              "sha256": "dfce4f293521a6354a289225e3c07f3ea66ccda2b9d701a5d73992d624daa18a"
+            }
+          },
+          {
+            "family": "recovery-operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-6580835329643034235\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "3ca30cb7e62ce09f50b5665cdc81a6d4d172b1ecfc536b624095561db7c72419"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-6580835329643034235\\java-arguments.txt",
+              "bytes": 20399,
+              "sha256": "24fb2d1660b715fa805bc06e11eecf1305c45752f2ba5c6c78f93c5bc7a3c419"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-6580835329643034235\\stdout.log",
+              "bytes": 149,
+              "sha256": "abac582fcf5ce0225115f0ec53f30227da9a474dbd659b8bffae78db0864393a"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-6580835329643034235\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "RECORDED_COMMAND_JSON",
+            "separateCommandJsonCaptured": true,
+            "commandJson": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-6580835329643034235\\process-command.json",
+              "bytes": 964,
+              "sha256": "feb5cad59ba9fe483b9248fd40a18319456231f1bb991f0b917417999dfd47e5"
+            }
+          },
+          {
+            "family": "recovery-operator-processes",
+            "processReceipt": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-7501631883120706486\\process-receipt.json",
+              "bytes": 157,
+              "sha256": "72e69c9b2ef9317d0966c24f4fa691c67a3c025f939aa6d4132431043e887693"
+            },
+            "argumentFile": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-7501631883120706486\\java-arguments.txt",
+              "bytes": 20613,
+              "sha256": "b1f8c0eaeeb5c9e2a32ddbbc587bb94e343e7fa8258085a6b9842005c42e1278"
+            },
+            "stdout": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-7501631883120706486\\stdout.log",
+              "bytes": 358,
+              "sha256": "ac46120647829de11a55afcb3ad4106b80539089152e28a280ddb270c88ce3d7"
+            },
+            "stderr": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-7501631883120706486\\stderr.log",
+              "bytes": 0,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "captureMode": "RECORDED_COMMAND_JSON",
+            "separateCommandJsonCaptured": true,
+            "commandJson": {
+              "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\database-runs\\local-dynamodb-8225437303851242726\\recovery-operator-processes\\invocation-7501631883120706486\\process-command.json",
+              "bytes": 961,
+              "sha256": "c62fe3f5b3e6e98588e56d4110a101573433b32fa3cda207fad765c4d432e8c6"
+            }
+          }
+        ],
+        "legacyInvocationSource": {
+          "source": {
+            "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-recovery\\services\\core\\src\\test\\kotlin\\com\\floating\\lyrics\\core\\LocalSupporterStoreCliHttpTest.kt",
+            "bytes": 20275,
+            "sha256": "36f2125bfb8521c1f85003657ad9cddfe576e01ba681d2f0d80115d201d907e6"
+          },
+          "testedSnapshot": {
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\source-blobs\\36f2125bfb8521c1f85003657ad9cddfe576e01ba681d2f0d80115d201d907e6.blob",
+            "bytes": 20275,
+            "sha256": "36f2125bfb8521c1f85003657ad9cddfe576e01ba681d2f0d80115d201d907e6"
+          },
+          "sourceLines": "176-238",
+          "qualification": "This unchanged helper invokes Java with the actual @java-arguments.txt and retains process/stdout/stderr, but never writes process-command.json."
+        },
+        "collectorDiagnostic": {
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\seal-diagnostic-01.json",
+          "bytes": 8643,
+          "sha256": "eb78bbfa96d0c632499343fdbba57edaa1284f389b72c7c927aeaeb6d1aa7ee0"
+        },
+        "qualification": "Source-owned fixture asserted exact owned process/listener absence during stop.18 operators have actual command JSON;18 legacy operators have the exact recorded argfile/process/stdout/stderr only. No missing record is invented, no late PID selection or new runtime probe."
+      }
+    },
+    "backend": {
+      "receipt": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\receipt.json",
+        "bytes": 11634,
+        "sha256": "4f97e84fb4df6e4ebc4919ac621c040accaaf91ff696fa71da33e126d25bd970"
+      },
+      "summary": {
+        "verificationTier": "Pinned offline JDK25 full ordinary JVM checks and requested packaging; no AWS/provider/Android acceptance",
+        "exitCode": 0,
+        "startedUtc": "2026-12-04T07:42:10.601817+00:00",
+        "endedUtc": "2026-12-04T07:50:50.454366+00:00",
+        "durationSeconds": 520.64,
+        "inputCount": 197,
+        "inputsStable": true,
+        "changedInputs": [],
+        "reports": [
+          {
+            "module": "libs/contracts",
+            "suite": "com.floating.lyrics.contracts.JwtClaimsTest",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\libs-contracts-TEST-com.floating.lyrics.contracts.JwtClaimsTest.xml",
+            "sha256": "70d12a5204c8ba7cae3d8de79a5c83021aa33f4d4ace2964ba8c7399fbebbb10"
+          },
+          {
+            "module": "services/auth",
+            "suite": "com.floating.lyrics.auth.AuthApplicationTests",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-auth-TEST-com.floating.lyrics.auth.AuthApplicationTests.xml",
+            "sha256": "0c091291d65a1f9dbc5bca32db9ff71c4c60a49209d3bce49dfc35997a3177b5"
+          },
+          {
+            "module": "services/auth",
+            "suite": "com.floating.lyrics.auth.config.KeyConfigTest",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-auth-TEST-com.floating.lyrics.auth.config.KeyConfigTest.xml",
+            "sha256": "e5318f0d966bc8d1b06fa628481474611384dbb4385e7f90ff85598ca7b7e93d"
+          },
+          {
+            "module": "services/auth",
+            "suite": "com.floating.lyrics.auth.password.PasswordServiceTest",
+            "tests": 7,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-auth-TEST-com.floating.lyrics.auth.password.PasswordServiceTest.xml",
+            "sha256": "12bd0a1a78ccceb43873284d360d85458d5a00d3bf4a39817674b767a95bbaec"
+          },
+          {
+            "module": "services/auth",
+            "suite": "com.floating.lyrics.auth.token.AccessTokenServiceTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-auth-TEST-com.floating.lyrics.auth.token.AccessTokenServiceTest.xml",
+            "sha256": "abbfffbbc7b6dd90ce2dc48babeea478369ae7520d165fdc19d47272c7e1f167"
+          },
+          {
+            "module": "services/auth",
+            "suite": "com.floating.lyrics.auth.token.RefreshTokenServiceTest",
+            "tests": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-auth-TEST-com.floating.lyrics.auth.token.RefreshTokenServiceTest.xml",
+            "sha256": "c0ca8c894def5b95dd124a88c8be83ae24bc1c999101c1f14dc7224144f4eb0c"
+          },
+          {
+            "module": "services/auth",
+            "suite": "com.floating.lyrics.auth.token.TokenHasherTest",
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-auth-TEST-com.floating.lyrics.auth.token.TokenHasherTest.xml",
+            "sha256": "bacc4f1a88b70c829bc6b12c53aa981ad675e2343787b774dcecc9ae8b465740"
+          },
+          {
+            "module": "services/auth",
+            "suite": "com.floating.lyrics.auth.user.UserRepositoryTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-auth-TEST-com.floating.lyrics.auth.user.UserRepositoryTest.xml",
+            "sha256": "70beac4e03d12874022470a66dbda36b75feb4f19aae18ead2b60b2e848dd2a2"
+          },
+          {
+            "module": "services/auth",
+            "suite": "com.floating.lyrics.auth.user.UserServiceTest",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-auth-TEST-com.floating.lyrics.auth.user.UserServiceTest.xml",
+            "sha256": "771503fdb3715e06d2595bc4ab83391eb7f658281b92faf83b651d2a7fca1772"
+          },
+          {
+            "module": "services/auth",
+            "suite": "com.floating.lyrics.auth.web.AccountAndJwksTest",
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-auth-TEST-com.floating.lyrics.auth.web.AccountAndJwksTest.xml",
+            "sha256": "46fa96cece7f2083e71fb0d46e8e4d5a7cc4a9fb0dec74723e569d8145867115"
+          },
+          {
+            "module": "services/auth",
+            "suite": "com.floating.lyrics.auth.web.AuthControllerTest",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-auth-TEST-com.floating.lyrics.auth.web.AuthControllerTest.xml",
+            "sha256": "caa50d97805be20c55af8810da10b17192409f09bca9408fdc8d8699fe673ca1"
+          },
+          {
+            "module": "services/auth",
+            "suite": "com.floating.lyrics.auth.web.PasswordControllerTest",
+            "tests": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-auth-TEST-com.floating.lyrics.auth.web.PasswordControllerTest.xml",
+            "sha256": "505a11398e68b6c2909a98e7c3a527462805f730b7fb040dec66b54bae91f667"
+          },
+          {
+            "module": "services/core",
+            "suite": "com.floating.lyrics.core.CoreApplicationTests",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-core-TEST-com.floating.lyrics.core.CoreApplicationTests.xml",
+            "sha256": "3bec1d39681afa2c876d3366d452a40cecc93633a5e9d8a33e33233c056e0e8f"
+          },
+          {
+            "module": "services/core",
+            "suite": "com.floating.lyrics.core.LocalAiRestrictionCliTest",
+            "tests": 9,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-core-TEST-com.floating.lyrics.core.LocalAiRestrictionCliTest.xml",
+            "sha256": "1cf067ae130470e2bb8ace8c145705100124b9b3242a68491d3a63e5401926fe"
+          },
+          {
+            "module": "services/core",
+            "suite": "com.floating.lyrics.core.LocalBaselineClearCliTest",
+            "tests": 9,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-core-TEST-com.floating.lyrics.core.LocalBaselineClearCliTest.xml",
+            "sha256": "c9222f31353812d1a851e8935b4a73638ef2ac2765bfb8a86f48f23c536b1072"
+          },
+          {
+            "module": "services/core",
+            "suite": "com.floating.lyrics.core.LocalModelRestrictionCliTest",
+            "tests": 9,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-core-TEST-com.floating.lyrics.core.LocalModelRestrictionCliTest.xml",
+            "sha256": "16c4e4cc7242e9e5eecd592da1879c65035d5754440240ad8bfc29d49f63990c"
+          },
+          {
+            "module": "services/core",
+            "suite": "com.floating.lyrics.core.RuntimeConfigArtifactHttpTest",
+            "tests": 9,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-core-TEST-com.floating.lyrics.core.RuntimeConfigArtifactHttpTest.xml",
+            "sha256": "92bb9d145e9098f4345d649368c89a6bbb5204deb6527d6530eb702527b35534"
+          },
+          {
+            "module": "services/core",
+            "suite": "com.floating.lyrics.core.RuntimeConfigBaselineClearHttpTest",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-core-TEST-com.floating.lyrics.core.RuntimeConfigBaselineClearHttpTest.xml",
+            "sha256": "f6685d1ab8c423f2fe7df6d623177de5ae34cd6d6848588e829b8a99e50ab6db"
+          },
+          {
+            "module": "services/core",
+            "suite": "com.floating.lyrics.core.RuntimeConfigHttpTest",
+            "tests": 10,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-core-TEST-com.floating.lyrics.core.RuntimeConfigHttpTest.xml",
+            "sha256": "afe4439e81e2d3a46275c89da4f7449ecd6aba4354154e391915ffaa25c02ab4"
+          },
+          {
+            "module": "services/core",
+            "suite": "com.floating.lyrics.core.RuntimeConfigLambdaTest",
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-core-TEST-com.floating.lyrics.core.RuntimeConfigLambdaTest.xml",
+            "sha256": "f176eacda7dc31e5829855f80782786dbef88a2fab9af5ebea83e515e0913baf"
+          },
+          {
+            "module": "services/core",
+            "suite": "com.floating.lyrics.core.RuntimeConfigModelRestrictionHttpTest",
+            "tests": 6,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-core-TEST-com.floating.lyrics.core.RuntimeConfigModelRestrictionHttpTest.xml",
+            "sha256": "5832a44aa254c21baafeb1e8c091c89c84ab5e19fe6678cad144fd6e428beb5b"
+          },
+          {
+            "module": "services/core",
+            "suite": "com.floating.lyrics.core.RuntimeConfigRestrictionHttpTest",
+            "tests": 8,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-core-TEST-com.floating.lyrics.core.RuntimeConfigRestrictionHttpTest.xml",
+            "sha256": "18f4bb283d34caf614a6190395120635a6dced1360ae7360c57831584e9419ac"
+          },
+          {
+            "module": "services/core",
+            "suite": "com.floating.lyrics.core.SupportersHttpTest",
+            "tests": 7,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "xml": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\services-core-TEST-com.floating.lyrics.core.SupportersHttpTest.xml",
+            "sha256": "c2d195e9642182cee369484720b47cea22af7a1db9dc463fd05a7ce8ac8697de"
+          }
+        ],
+        "problems": [],
+        "totals": {
+          "tests": 116,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "stdoutSha256": "119b4f747a50b23eb2ff8e788f7a5d7e2a580f4504dfb4e3745a446dfe4cc074",
+        "stderrSha256": "b408ce2780fba8b12e90478e7bd0cd665e80accc7493fc13c6633dcd8950b739"
+      },
+      "command": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\command.json",
+        "bytes": 848,
+        "sha256": "b87b7e2c18e724c2f6c200f97b462238fd085b8828a8ec2e7c1a4c47d2653b2d"
+      },
+      "inputs": {
+        "before": {
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\inputs-before.json",
+          "bytes": 36924,
+          "sha256": "f921813fbc591f894e7f20a61ce9d524b5088f42e5fff1003426dfb0f25b2c16"
+        },
+        "after": {
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\inputs-after.json",
+          "bytes": 36924,
+          "sha256": "f921813fbc591f894e7f20a61ce9d524b5088f42e5fff1003426dfb0f25b2c16"
+        },
+        "inputCount": 197,
+        "validatedArchiveCount": 194,
+        "currentRawInputsMatch": true
+      },
+      "junitValidation": {
+        "totals": {
+          "tests": 116,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "reportCount": 23,
+        "modules": [
+          "libs/contracts",
+          "services/auth",
+          "services/core"
+        ],
+        "freshOriginalAndArchiveMatch": true
+      },
+      "freshArtifacts": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\fresh-artifacts.json",
+        "bytes": 2503,
+        "sha256": "0d38aff68866085017f4ca90016e27fd964a30296e171753f9901f564e1e4956"
+      }
+    },
+    "packaged": {
+      "receipt": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\receipt.json",
+        "bytes": 12474,
+        "sha256": "fb64f6157078537f89525b177c002a1a2ed6fa464f5841fc571c776df5738447"
+      },
+      "summary": {
+        "backendBinding": {
+          "bytes": 10975,
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\backend-binding.json",
+          "sha256": "d7040aa4a5ff9db1e5b52189df83d8a770859e9d2320d1f6f00f7f5440555d9b"
+        },
+        "backendReceipt": {
+          "bytes": 11634,
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\receipt.json",
+          "sha256": "4f97e84fb4df6e4ebc4919ac621c040accaaf91ff696fa71da33e126d25bd970"
+        },
+        "codeHead": "c61114552ddba51e2bd97440a2e997c3df102bda",
+        "commandCount": 25,
+        "commands": [
+          {
+            "bytes": 1001,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\001-initialize-synthetic\\operator-receipt.json",
+            "sha256": "e2fff051b40987e75dfbbce47ed583ddc38f473ba77917370c60e7de0b1d17a4"
+          },
+          {
+            "bytes": 1275,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\002-receive-synthetic\\operator-receipt.json",
+            "sha256": "ad1395cda735887d42909768b17320dc172dc9981ee227c76488988b32039bde"
+          },
+          {
+            "bytes": 1275,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\003-receive-synthetic\\operator-receipt.json",
+            "sha256": "28126efeba40afb879711a34031cf302e59996148fd0e8e98fcf24b065af70d8"
+          },
+          {
+            "bytes": 1244,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\004-receipt\\operator-receipt.json",
+            "sha256": "8e4f6860bf6e39c94050cfc21e0ae3056b4bb43192f67b9887ab27395cc60745"
+          },
+          {
+            "bytes": 1244,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\005-receipt\\operator-receipt.json",
+            "sha256": "5e20dd956a906252181ad87b796b7cf1ae9d464ca62731f6724f0186c88cf3fb"
+          },
+          {
+            "bytes": 1343,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\006-recover-synthetic\\operator-receipt.json",
+            "sha256": "b9b258ec002672f4111c6a16475033054594af851a776f821ae5be76eb0e0a4d"
+          },
+          {
+            "bytes": 1354,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\007-recover-synthetic\\operator-receipt.json",
+            "sha256": "c3321e5c9d2de703344c9a2faacd6f79ec4e95b4bc1cefb472ecc3d82a273160"
+          },
+          {
+            "bytes": 2031,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\008-inspect-recovery\\operator-receipt.json",
+            "sha256": "69baf2e4ae96e0ad96eca91fcde864d27f4fcec745fa931fccc6cb34fe39671c"
+          },
+          {
+            "bytes": 1466,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\009-replay-synthetic\\operator-receipt.json",
+            "sha256": "1b311a725c347ce602ef39ae4c78f100c7326257deb07cda02075c3bbb32e4ef"
+          },
+          {
+            "bytes": 1466,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\010-replay-synthetic\\operator-receipt.json",
+            "sha256": "37d8abb052a2e9acdae9a5bb6c50b24a7d5b1a08c02b51070a048b647bd1586a"
+          },
+          {
+            "bytes": 1905,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\011-inspect-recovery\\operator-receipt.json",
+            "sha256": "32988c14865bccb9198282b00be7fb0f085d01069b9893db5dbc5b5e5acf63dc"
+          },
+          {
+            "bytes": 1354,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\012-recover-synthetic\\operator-receipt.json",
+            "sha256": "4938ff98529ef9cd370a1fafab4f2d6afbbf2a9d88e6527afcd0ab80a45a7f4a"
+          },
+          {
+            "bytes": 2065,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\013-inspect-recovery\\operator-receipt.json",
+            "sha256": "f4efc2c5ec09a05e369a6a6f77362ed935b7910c6540e980f2770954b5590c84"
+          },
+          {
+            "bytes": 1237,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\014-receipt\\operator-receipt.json",
+            "sha256": "e5f43e33d453fb3e28c2ddb17bb84abb4b8c25f9c29e801f8b91aff71b399784"
+          },
+          {
+            "bytes": 1244,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\015-receipt\\operator-receipt.json",
+            "sha256": "94c0926fc41e8930c6f5613a1982face366ee887b6ffc7c90da913f09f1d618e"
+          },
+          {
+            "bytes": 1275,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\016-receive-synthetic\\operator-receipt.json",
+            "sha256": "3f9fcf3bce77e7aed8b788b5d344f741ff39c4db36ae023d0d17da21ece395e2"
+          },
+          {
+            "bytes": 1275,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\017-receive-synthetic\\operator-receipt.json",
+            "sha256": "5b5db237b70588a25f5b2298964606df80b156e1a131503063f11c4150eaa60b"
+          },
+          {
+            "bytes": 2065,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\018-inspect-recovery\\operator-receipt.json",
+            "sha256": "6d3eada77b6aa36e370536dceeb7486d87e44bc087747dfd958d31966a1ec9e1"
+          },
+          {
+            "bytes": 1466,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\019-replay-synthetic\\operator-receipt.json",
+            "sha256": "10320623e2bfa21f6b3466a917e5443a2a113a3915491ef6323b84d370b4efc7"
+          },
+          {
+            "bytes": 2065,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\020-inspect-recovery\\operator-receipt.json",
+            "sha256": "02f964cd9593e1c1fa6c3f8714743a2f00a892941fe446b624f9afa84d46a97f"
+          },
+          {
+            "bytes": 1237,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\021-receipt\\operator-receipt.json",
+            "sha256": "aa8ef6a7ca64e183d18208f45bfcb5e791685b801d9a00c893fac9fdd2374a9f"
+          },
+          {
+            "bytes": 1244,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\022-receipt\\operator-receipt.json",
+            "sha256": "8a3f14aaef148a10ed0091361b6024403eb683ebc6af32cb9a68add0c091cd29"
+          },
+          {
+            "bytes": 1275,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\023-receive-synthetic\\operator-receipt.json",
+            "sha256": "e57d774e6042bafb51dd4054bd3078917989abfa9471e4b400bd52d1b901f22b"
+          },
+          {
+            "bytes": 1275,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\024-receive-synthetic\\operator-receipt.json",
+            "sha256": "9681aaa0a9fd42e017adcac4c2c766f83bd6eb3679fa1eeea004adf3511cbf8a"
+          },
+          {
+            "bytes": 1343,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\operator\\025-recover-synthetic\\operator-receipt.json",
+            "sha256": "334d91d56666824e8126159befcf349d731b4aef0aa8c000e7b780fc9ca2adde"
+          }
+        ],
+        "datasetOwner": {
+          "endpoint": "http://127.0.0.1:61359",
+          "owner": "175a335c-bbbb-4488-8731-44bf4a6c4c0c",
+          "root": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\dynamodb-owned"
+        },
+        "ddlBinding": {
+          "bytes": 16989,
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\ddl-setup\\binding.json",
+          "sha256": "1e649eb64df00a649d55e762f85b0f6ce7f92c941c51869b29b3a7fd01b7e918"
+        },
+        "endedUtc": "2026-12-04T08:09:46.107181+00:00",
+        "errors": [],
+        "freshArtifacts": {
+          "bytes": 2503,
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\fresh-artifacts.json",
+          "sha256": "0d38aff68866085017f4ca90016e27fd964a30296e171753f9901f564e1e4956"
+        },
+        "inputsAfter": {
+          "bytes": 169742,
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\inputs-after.json",
+          "sha256": "dcb0195e8a0c45de4eacb42ad0bddb62b85e08e7973341346096165408e6eb29"
+        },
+        "inputsBefore": {
+          "bytes": 169742,
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\inputs-before.json",
+          "sha256": "dcb0195e8a0c45de4eacb42ad0bddb62b85e08e7973341346096165408e6eb29"
+        },
+        "inputsStable": true,
+        "lifecycle": [
+          {
+            "bytes": 2518,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\dynamodb-owned\\launch-001-stop.json",
+            "sha256": "ed4e18226c278a4d8c3f83343de20c29f23686af479d787479481bd99992cac3"
+          },
+          {
+            "bytes": 2518,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\dynamodb-owned\\launch-002-stop.json",
+            "sha256": "a93292f82dc48ef4ac6e84fbf4532e78281224d8db857619d04441486373806a"
+          }
+        ],
+        "outcome": "PASSED",
+        "package": {
+          "bytes": 35140533,
+          "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-recovery\\services\\core\\build\\distributions\\core-local-lambda.zip",
+          "sha256": "5d0645aa4554386169f3cb3123a8b51abc38a662480b929fe114f0c0ea435fca"
+        },
+        "packageManifest": {
+          "bytes": 36001,
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\package-manifest.json",
+          "sha256": "6af6829e2b3cf75c637fbd8c95fa4ff3d76bc489d485c2ab29fedd7e965a0988"
+        },
+        "qualifications": [
+          "Actual extracted Lambda ZIP runtime dependencies and separate local CLI JVMs, not a deployed Lambda invocation.",
+          "Synthetic owned persistent loopback DynamoDB Local only; no AWS account/authentication/paid calls.",
+          "No new HTTP/Android/provider/chronology/IAM/cloud/delivered-alert or full R1 acceptance claim.",
+          "Per-child watchdogs are test process bounds, not SDK/lease wall-clock or rollback guarantees."
+        ],
+        "readiness": [
+          {
+            "bytes": 682,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\dynamodb-owned\\launch-001-ready.json",
+            "sha256": "a73b1c030bb8dc62fbf02651f608a6acece41743367b35d09015749116221a6e"
+          },
+          {
+            "bytes": 682,
+            "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\dynamodb-owned\\launch-002-ready.json",
+            "sha256": "16b21f3189a358e083eb57808f5ad00d672b02be7246fa5f46b9d23a21a132af"
+          }
+        ],
+        "runtimeBindings": {
+          "bytes": 44991,
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\runtime-bindings.json",
+          "sha256": "3590dcde02192051d21a567a3af25051995dfa74f6002a6f77e77c366fe4282a"
+        },
+        "scenarioResults": {
+          "bytes": 11517,
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\scenario-results.json",
+          "sha256": "3659162960050ab6818236217de633dbcffbd89c4319a73fdb35e075d0c186ab"
+        },
+        "schemaVersion": 1,
+        "scratchDirectoryRetained": "C:\\Users\\Felix\\AppData\\Local\\hermes\\cache\\scratch\\packaged-supporter-recovery-h2h2h2oe",
+        "startedUtc": "2026-12-04T08:08:42.465290+00:00"
+      },
+      "collector": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\helpers\\run-packaged-recovery-v2.py",
+        "bytes": 66228,
+        "sha256": "65b91eae85699df57518ac2621303227a57ba9104862fde859b9ded183c66e6d"
+      },
+      "inputs": {
+        "before": {
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\inputs-before.json",
+          "bytes": 169742,
+          "sha256": "dcb0195e8a0c45de4eacb42ad0bddb62b85e08e7973341346096165408e6eb29"
+        },
+        "after": {
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-02\\inputs-after.json",
+          "bytes": 169742,
+          "sha256": "dcb0195e8a0c45de4eacb42ad0bddb62b85e08e7973341346096165408e6eb29"
+        },
+        "count": 484,
+        "currentRawInputsMatch": true
+      },
+      "qualification": "Actual packaged JVM smoke, separately labelled; not additional JUnit/native/provider/cloud acceptance."
+    }
+  },
+  "reviews": {
+    "spec": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\reviews\\final-source-01-spec.json",
+      "bytes": 52778,
+      "sha256": "c9be0dcdcaa9464fa425af68f86fb0b6156ce4a3b4f463ec906ace5441da1cfd"
+    },
+    "standards": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\reviews\\final-source-01-standards.json",
+      "bytes": 21198,
+      "sha256": "fa102f4faddac6a393a62c58a1f6712aaf96281e952711b837041c018a85e666"
+    },
+    "docStandards": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\reviews\\final-doc-delta-01-standards.json",
+      "bytes": 8242,
+      "sha256": "87b73cb7ac4441a9610587cc6853c64d4ea6d300b0bf865a66db0fcde4017daf"
+    },
+    "callBudget": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\call-budget-02.json",
+      "bytes": 20464,
+      "sha256": "23be2a62d4952a7fed2d4ec714e5b29f17f24b3bdb08c34fc9012aa473e7dd8d"
+    },
+    "guidanceDelta": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\reviews\\guidance-delta-01.json",
+      "bytes": 4287,
+      "sha256": "bd7329d882a23056c2f22985012d397a5a55906f0cbb0dee2000ad7896cda537"
+    }
+  },
+  "changedSources": [
+    {
+      "repoPath": "docs/local-supporter-recovery-scope.md",
+      "rawSha256": "3c3af4a5c27f8396e4fc782bff0c156115ca03ad3c4b68a39e558613501ef2ba",
+      "rawBytes": 7601,
+      "codeHead": "c61114552ddba51e2bd97440a2e997c3df102bda",
+      "gitBlob": "1a3be18b93f22c655a9656fc012077e2ddb8ca33",
+      "gitBlobSha256": "3c3af4a5c27f8396e4fc782bff0c156115ca03ad3c4b68a39e558613501ef2ba",
+      "gitBlobBytes": 7601,
+      "rawEqualsGitBlob": true,
+      "comparison": "RAW_IDENTICAL",
+      "backendSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\source-blobs\\3c3af4a5c27f8396e4fc782bff0c156115ca03ad3c4b68a39e558613501ef2ba.blob",
+        "bytes": 7601,
+        "sha256": "3c3af4a5c27f8396e4fc782bff0c156115ca03ad3c4b68a39e558613501ef2ba"
+      },
+      "testedBy": [
+        "backend"
+      ]
+    },
+    {
+      "repoPath": "docs/local-supporter-recovery.md",
+      "rawSha256": "899ee6192d9004774edb14b25c36d54d9940fbd5e01648380d3d703346c4b2b7",
+      "rawBytes": 5971,
+      "codeHead": "c61114552ddba51e2bd97440a2e997c3df102bda",
+      "gitBlob": "d309bae34a0c34f54cb8ecf9adecdd83fcac1ac5",
+      "gitBlobSha256": "899ee6192d9004774edb14b25c36d54d9940fbd5e01648380d3d703346c4b2b7",
+      "gitBlobBytes": 5971,
+      "rawEqualsGitBlob": true,
+      "comparison": "RAW_IDENTICAL",
+      "backendSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\source-blobs\\899ee6192d9004774edb14b25c36d54d9940fbd5e01648380d3d703346c4b2b7.blob",
+        "bytes": 5971,
+        "sha256": "899ee6192d9004774edb14b25c36d54d9940fbd5e01648380d3d703346c4b2b7"
+      },
+      "testedBy": [
+        "backend"
+      ]
+    },
+    {
+      "repoPath": "services/core/src/main/kotlin/com/floating/lyrics/core/supporters/DynamoSupporterRecoveryJournal.kt",
+      "rawSha256": "267517ff3efad137d8bdaf60c1b0868f80d3a96632ccbc559b9ae2fa70bf0442",
+      "rawBytes": 42581,
+      "codeHead": "c61114552ddba51e2bd97440a2e997c3df102bda",
+      "gitBlob": "3f171350e4e8b4be7b9b678008e5ddb51ebbcf3f",
+      "gitBlobSha256": "267517ff3efad137d8bdaf60c1b0868f80d3a96632ccbc559b9ae2fa70bf0442",
+      "gitBlobBytes": 42581,
+      "rawEqualsGitBlob": true,
+      "comparison": "RAW_IDENTICAL",
+      "backendSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\source-blobs\\267517ff3efad137d8bdaf60c1b0868f80d3a96632ccbc559b9ae2fa70bf0442.blob",
+        "bytes": 42581,
+        "sha256": "267517ff3efad137d8bdaf60c1b0868f80d3a96632ccbc559b9ae2fa70bf0442"
+      },
+      "testedBy": [
+        "backend",
+        "local"
+      ],
+      "localSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\source-blobs\\267517ff3efad137d8bdaf60c1b0868f80d3a96632ccbc559b9ae2fa70bf0442.blob",
+        "bytes": 42581,
+        "sha256": "267517ff3efad137d8bdaf60c1b0868f80d3a96632ccbc559b9ae2fa70bf0442"
+      }
+    },
+    {
+      "repoPath": "services/core/src/main/kotlin/com/floating/lyrics/core/supporters/LocalSupporterStoreCli.kt",
+      "rawSha256": "158704822e8cd08c54365ff6ab04c06f528d5df9f04a210849ef2ac3b115729a",
+      "rawBytes": 16285,
+      "codeHead": "c61114552ddba51e2bd97440a2e997c3df102bda",
+      "gitBlob": "386310a4ed46baece3abe18eadc101d741fdba24",
+      "gitBlobSha256": "1aaebeee8580bb89963843d5d8b0c8d42afab7d4bb3611660606911b4756b531",
+      "gitBlobBytes": 15995,
+      "rawEqualsGitBlob": false,
+      "comparison": "UTF8_TEXT_EQUAL_AFTER_CRLF_TO_LF_ONLY; raw bytes remain distinct",
+      "backendSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\source-blobs\\158704822e8cd08c54365ff6ab04c06f528d5df9f04a210849ef2ac3b115729a.blob",
+        "bytes": 16285,
+        "sha256": "158704822e8cd08c54365ff6ab04c06f528d5df9f04a210849ef2ac3b115729a"
+      },
+      "testedBy": [
+        "backend",
+        "local"
+      ],
+      "localSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\source-blobs\\158704822e8cd08c54365ff6ab04c06f528d5df9f04a210849ef2ac3b115729a.blob",
+        "bytes": 16285,
+        "sha256": "158704822e8cd08c54365ff6ab04c06f528d5df9f04a210849ef2ac3b115729a"
+      }
+    },
+    {
+      "repoPath": "services/core/src/main/kotlin/com/floating/lyrics/core/supporters/SupporterRecovery.kt",
+      "rawSha256": "72e72846bc6c1bc8e41cac6a35535a89ea4779985be99a0d9acc4b31eada9161",
+      "rawBytes": 14313,
+      "codeHead": "c61114552ddba51e2bd97440a2e997c3df102bda",
+      "gitBlob": "2a55a72ce30ea21f2bc64cc127ec454ef7017acb",
+      "gitBlobSha256": "72e72846bc6c1bc8e41cac6a35535a89ea4779985be99a0d9acc4b31eada9161",
+      "gitBlobBytes": 14313,
+      "rawEqualsGitBlob": true,
+      "comparison": "RAW_IDENTICAL",
+      "backendSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\source-blobs\\72e72846bc6c1bc8e41cac6a35535a89ea4779985be99a0d9acc4b31eada9161.blob",
+        "bytes": 14313,
+        "sha256": "72e72846bc6c1bc8e41cac6a35535a89ea4779985be99a0d9acc4b31eada9161"
+      },
+      "testedBy": [
+        "backend",
+        "local"
+      ],
+      "localSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\source-blobs\\72e72846bc6c1bc8e41cac6a35535a89ea4779985be99a0d9acc4b31eada9161.blob",
+        "bytes": 14313,
+        "sha256": "72e72846bc6c1bc8e41cac6a35535a89ea4779985be99a0d9acc4b31eada9161"
+      }
+    },
+    {
+      "repoPath": "services/core/src/test/kotlin/com/floating/lyrics/core/SupporterRecoveryBackoffHttpTest.kt",
+      "rawSha256": "0f4a39f17d628d81aeb8019cf39fb025ff115a71c41a7c821266f300453d5db9",
+      "rawBytes": 16509,
+      "codeHead": "c61114552ddba51e2bd97440a2e997c3df102bda",
+      "gitBlob": "d9e43bc070528eb00bd40f2a9d7769dcd8e6832e",
+      "gitBlobSha256": "0f4a39f17d628d81aeb8019cf39fb025ff115a71c41a7c821266f300453d5db9",
+      "gitBlobBytes": 16509,
+      "rawEqualsGitBlob": true,
+      "comparison": "RAW_IDENTICAL",
+      "backendSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\source-blobs\\0f4a39f17d628d81aeb8019cf39fb025ff115a71c41a7c821266f300453d5db9.blob",
+        "bytes": 16509,
+        "sha256": "0f4a39f17d628d81aeb8019cf39fb025ff115a71c41a7c821266f300453d5db9"
+      },
+      "testedBy": [
+        "backend",
+        "local"
+      ],
+      "localSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\source-blobs\\0f4a39f17d628d81aeb8019cf39fb025ff115a71c41a7c821266f300453d5db9.blob",
+        "bytes": 16509,
+        "sha256": "0f4a39f17d628d81aeb8019cf39fb025ff115a71c41a7c821266f300453d5db9"
+      }
+    },
+    {
+      "repoPath": "services/core/src/test/kotlin/com/floating/lyrics/core/SupporterRecoveryBoundaryHttpTest.kt",
+      "rawSha256": "91d8f0748159bc51b21d0b3f6fc3c55b5c18c9cbb0fb8500a6701d4d924a5857",
+      "rawBytes": 16978,
+      "codeHead": "c61114552ddba51e2bd97440a2e997c3df102bda",
+      "gitBlob": "d46b4a685d70c52c6a1b6c6587552eb906495348",
+      "gitBlobSha256": "91d8f0748159bc51b21d0b3f6fc3c55b5c18c9cbb0fb8500a6701d4d924a5857",
+      "gitBlobBytes": 16978,
+      "rawEqualsGitBlob": true,
+      "comparison": "RAW_IDENTICAL",
+      "backendSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\source-blobs\\91d8f0748159bc51b21d0b3f6fc3c55b5c18c9cbb0fb8500a6701d4d924a5857.blob",
+        "bytes": 16978,
+        "sha256": "91d8f0748159bc51b21d0b3f6fc3c55b5c18c9cbb0fb8500a6701d4d924a5857"
+      },
+      "testedBy": [
+        "backend",
+        "local"
+      ],
+      "localSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\source-blobs\\91d8f0748159bc51b21d0b3f6fc3c55b5c18c9cbb0fb8500a6701d4d924a5857.blob",
+        "bytes": 16978,
+        "sha256": "91d8f0748159bc51b21d0b3f6fc3c55b5c18c9cbb0fb8500a6701d4d924a5857"
+      }
+    },
+    {
+      "repoPath": "services/core/src/test/kotlin/com/floating/lyrics/core/SupporterRecoveryCliHttpTest.kt",
+      "rawSha256": "7b26675f90168395eaf929d3b4b454afb2d7e8a40918d593ddca4af56ac826f9",
+      "rawBytes": 14505,
+      "codeHead": "c61114552ddba51e2bd97440a2e997c3df102bda",
+      "gitBlob": "9706a5d5780b9e57df0abf39d7d4b217ca3d6c81",
+      "gitBlobSha256": "7b26675f90168395eaf929d3b4b454afb2d7e8a40918d593ddca4af56ac826f9",
+      "gitBlobBytes": 14505,
+      "rawEqualsGitBlob": true,
+      "comparison": "RAW_IDENTICAL",
+      "backendSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\source-blobs\\7b26675f90168395eaf929d3b4b454afb2d7e8a40918d593ddca4af56ac826f9.blob",
+        "bytes": 14505,
+        "sha256": "7b26675f90168395eaf929d3b4b454afb2d7e8a40918d593ddca4af56ac826f9"
+      },
+      "testedBy": [
+        "backend",
+        "local"
+      ],
+      "localSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\source-blobs\\7b26675f90168395eaf929d3b4b454afb2d7e8a40918d593ddca4af56ac826f9.blob",
+        "bytes": 14505,
+        "sha256": "7b26675f90168395eaf929d3b4b454afb2d7e8a40918d593ddca4af56ac826f9"
+      }
+    },
+    {
+      "repoPath": "services/core/src/test/kotlin/com/floating/lyrics/core/SupporterRecoveryConflictHttpTest.kt",
+      "rawSha256": "74a595adac42fa97e632810ba1ac915031153be58b1f4a1a3c02176e6b0e4ffe",
+      "rawBytes": 7799,
+      "codeHead": "c61114552ddba51e2bd97440a2e997c3df102bda",
+      "gitBlob": "cd3738ea2fe680c8fc2d659205e85ed1edca32f8",
+      "gitBlobSha256": "74a595adac42fa97e632810ba1ac915031153be58b1f4a1a3c02176e6b0e4ffe",
+      "gitBlobBytes": 7799,
+      "rawEqualsGitBlob": true,
+      "comparison": "RAW_IDENTICAL",
+      "backendSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\source-blobs\\74a595adac42fa97e632810ba1ac915031153be58b1f4a1a3c02176e6b0e4ffe.blob",
+        "bytes": 7799,
+        "sha256": "74a595adac42fa97e632810ba1ac915031153be58b1f4a1a3c02176e6b0e4ffe"
+      },
+      "testedBy": [
+        "backend",
+        "local"
+      ],
+      "localSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\source-blobs\\74a595adac42fa97e632810ba1ac915031153be58b1f4a1a3c02176e6b0e4ffe.blob",
+        "bytes": 7799,
+        "sha256": "74a595adac42fa97e632810ba1ac915031153be58b1f4a1a3c02176e6b0e4ffe"
+      }
+    },
+    {
+      "repoPath": "services/core/src/test/kotlin/com/floating/lyrics/core/SupporterRecoveryConflictReconciliationHttpTest.kt",
+      "rawSha256": "0354cef5fccd84d5ad18a22172feb04729adf7414f02bc2f7e78ac81b50a7af8",
+      "rawBytes": 15644,
+      "codeHead": "c61114552ddba51e2bd97440a2e997c3df102bda",
+      "gitBlob": "c90506eb375e06529808b412d46ac427675d49e9",
+      "gitBlobSha256": "0354cef5fccd84d5ad18a22172feb04729adf7414f02bc2f7e78ac81b50a7af8",
+      "gitBlobBytes": 15644,
+      "rawEqualsGitBlob": true,
+      "comparison": "RAW_IDENTICAL",
+      "backendSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\source-blobs\\0354cef5fccd84d5ad18a22172feb04729adf7414f02bc2f7e78ac81b50a7af8.blob",
+        "bytes": 15644,
+        "sha256": "0354cef5fccd84d5ad18a22172feb04729adf7414f02bc2f7e78ac81b50a7af8"
+      },
+      "testedBy": [
+        "backend",
+        "local"
+      ],
+      "localSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\source-blobs\\0354cef5fccd84d5ad18a22172feb04729adf7414f02bc2f7e78ac81b50a7af8.blob",
+        "bytes": 15644,
+        "sha256": "0354cef5fccd84d5ad18a22172feb04729adf7414f02bc2f7e78ac81b50a7af8"
+      }
+    },
+    {
+      "repoPath": "services/core/src/test/kotlin/com/floating/lyrics/core/SupporterRecoveryExhaustionHttpTest.kt",
+      "rawSha256": "60ed767d368881ed79fc1ad8f977c1de906f547a3078cf43b4c94299fbd20c8a",
+      "rawBytes": 27360,
+      "codeHead": "c61114552ddba51e2bd97440a2e997c3df102bda",
+      "gitBlob": "cdf733f4da1345977508d21e0a962d89aa6f8916",
+      "gitBlobSha256": "60ed767d368881ed79fc1ad8f977c1de906f547a3078cf43b4c94299fbd20c8a",
+      "gitBlobBytes": 27360,
+      "rawEqualsGitBlob": true,
+      "comparison": "RAW_IDENTICAL",
+      "backendSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\source-blobs\\60ed767d368881ed79fc1ad8f977c1de906f547a3078cf43b4c94299fbd20c8a.blob",
+        "bytes": 27360,
+        "sha256": "60ed767d368881ed79fc1ad8f977c1de906f547a3078cf43b4c94299fbd20c8a"
+      },
+      "testedBy": [
+        "backend",
+        "local"
+      ],
+      "localSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\source-blobs\\60ed767d368881ed79fc1ad8f977c1de906f547a3078cf43b4c94299fbd20c8a.blob",
+        "bytes": 27360,
+        "sha256": "60ed767d368881ed79fc1ad8f977c1de906f547a3078cf43b4c94299fbd20c8a"
+      }
+    },
+    {
+      "repoPath": "services/core/src/test/kotlin/com/floating/lyrics/core/SupporterRecoveryExpiryHttpTest.kt",
+      "rawSha256": "777b83e97502046c4c9d30ab723858292c0cd1ecfede202a525361af435852b0",
+      "rawBytes": 25526,
+      "codeHead": "c61114552ddba51e2bd97440a2e997c3df102bda",
+      "gitBlob": "a3b456094df4909cadc2e666bf50cb6473a7ddb2",
+      "gitBlobSha256": "777b83e97502046c4c9d30ab723858292c0cd1ecfede202a525361af435852b0",
+      "gitBlobBytes": 25526,
+      "rawEqualsGitBlob": true,
+      "comparison": "RAW_IDENTICAL",
+      "backendSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\source-blobs\\777b83e97502046c4c9d30ab723858292c0cd1ecfede202a525361af435852b0.blob",
+        "bytes": 25526,
+        "sha256": "777b83e97502046c4c9d30ab723858292c0cd1ecfede202a525361af435852b0"
+      },
+      "testedBy": [
+        "backend",
+        "local"
+      ],
+      "localSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\source-blobs\\777b83e97502046c4c9d30ab723858292c0cd1ecfede202a525361af435852b0.blob",
+        "bytes": 25526,
+        "sha256": "777b83e97502046c4c9d30ab723858292c0cd1ecfede202a525361af435852b0"
+      }
+    },
+    {
+      "repoPath": "services/core/src/test/kotlin/com/floating/lyrics/core/SupporterRecoveryExpiryLastSlotHttpTest.kt",
+      "rawSha256": "d6248696352d5f67cd05f47686373ff90455a537a7ad1a715b0dce669e0c3da6",
+      "rawBytes": 26137,
+      "codeHead": "c61114552ddba51e2bd97440a2e997c3df102bda",
+      "gitBlob": "a485c7dfd20f42a71bb6fa36baa96310e947655f",
+      "gitBlobSha256": "d6248696352d5f67cd05f47686373ff90455a537a7ad1a715b0dce669e0c3da6",
+      "gitBlobBytes": 26137,
+      "rawEqualsGitBlob": true,
+      "comparison": "RAW_IDENTICAL",
+      "backendSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\source-blobs\\d6248696352d5f67cd05f47686373ff90455a537a7ad1a715b0dce669e0c3da6.blob",
+        "bytes": 26137,
+        "sha256": "d6248696352d5f67cd05f47686373ff90455a537a7ad1a715b0dce669e0c3da6"
+      },
+      "testedBy": [
+        "backend",
+        "local"
+      ],
+      "localSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\source-blobs\\d6248696352d5f67cd05f47686373ff90455a537a7ad1a715b0dce669e0c3da6.blob",
+        "bytes": 26137,
+        "sha256": "d6248696352d5f67cd05f47686373ff90455a537a7ad1a715b0dce669e0c3da6"
+      }
+    },
+    {
+      "repoPath": "services/core/src/test/kotlin/com/floating/lyrics/core/SupporterRecoveryReplayFaultHttpTest.kt",
+      "rawSha256": "ef710c7833867bb56c9fec08f981e8a520547fa00432d906de5ee98ee8229deb",
+      "rawBytes": 31962,
+      "codeHead": "c61114552ddba51e2bd97440a2e997c3df102bda",
+      "gitBlob": "cb7e7d84f7e4b113fdc89e4132f6cb1fc9a48e0d",
+      "gitBlobSha256": "ef710c7833867bb56c9fec08f981e8a520547fa00432d906de5ee98ee8229deb",
+      "gitBlobBytes": 31962,
+      "rawEqualsGitBlob": true,
+      "comparison": "RAW_IDENTICAL",
+      "backendSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\source-blobs\\ef710c7833867bb56c9fec08f981e8a520547fa00432d906de5ee98ee8229deb.blob",
+        "bytes": 31962,
+        "sha256": "ef710c7833867bb56c9fec08f981e8a520547fa00432d906de5ee98ee8229deb"
+      },
+      "testedBy": [
+        "backend",
+        "local"
+      ],
+      "localSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\source-blobs\\ef710c7833867bb56c9fec08f981e8a520547fa00432d906de5ee98ee8229deb.blob",
+        "bytes": 31962,
+        "sha256": "ef710c7833867bb56c9fec08f981e8a520547fa00432d906de5ee98ee8229deb"
+      }
+    },
+    {
+      "repoPath": "services/core/src/test/kotlin/com/floating/lyrics/core/SupporterRecoveryReplayHttpTest.kt",
+      "rawSha256": "16b4bf081091020e0ab085913ac48b27cf78ecb8f96a1eefc03344f1f4d74597",
+      "rawBytes": 33259,
+      "codeHead": "c61114552ddba51e2bd97440a2e997c3df102bda",
+      "gitBlob": "b2a2956e687c2911b070d6ab825c88b318386722",
+      "gitBlobSha256": "16b4bf081091020e0ab085913ac48b27cf78ecb8f96a1eefc03344f1f4d74597",
+      "gitBlobBytes": 33259,
+      "rawEqualsGitBlob": true,
+      "comparison": "RAW_IDENTICAL",
+      "backendSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\source-blobs\\16b4bf081091020e0ab085913ac48b27cf78ecb8f96a1eefc03344f1f4d74597.blob",
+        "bytes": 33259,
+        "sha256": "16b4bf081091020e0ab085913ac48b27cf78ecb8f96a1eefc03344f1f4d74597"
+      },
+      "testedBy": [
+        "backend",
+        "local"
+      ],
+      "localSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\source-blobs\\16b4bf081091020e0ab085913ac48b27cf78ecb8f96a1eefc03344f1f4d74597.blob",
+        "bytes": 33259,
+        "sha256": "16b4bf081091020e0ab085913ac48b27cf78ecb8f96a1eefc03344f1f4d74597"
+      }
+    },
+    {
+      "repoPath": "services/core/src/test/kotlin/com/floating/lyrics/core/SupporterRecoveryUnconfirmedHttpTest.kt",
+      "rawSha256": "0bec88adfecd14b8df123e00d3a08719218ef4e2d4c7e408fd18e8c642eddd8f",
+      "rawBytes": 24353,
+      "codeHead": "c61114552ddba51e2bd97440a2e997c3df102bda",
+      "gitBlob": "26d73e367a8a3bf8c8787073a3bd2f914be94e8d",
+      "gitBlobSha256": "0bec88adfecd14b8df123e00d3a08719218ef4e2d4c7e408fd18e8c642eddd8f",
+      "gitBlobBytes": 24353,
+      "rawEqualsGitBlob": true,
+      "comparison": "RAW_IDENTICAL",
+      "backendSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\source-blobs\\0bec88adfecd14b8df123e00d3a08719218ef4e2d4c7e408fd18e8c642eddd8f.blob",
+        "bytes": 24353,
+        "sha256": "0bec88adfecd14b8df123e00d3a08719218ef4e2d4c7e408fd18e8c642eddd8f"
+      },
+      "testedBy": [
+        "backend",
+        "local"
+      ],
+      "localSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\source-blobs\\0bec88adfecd14b8df123e00d3a08719218ef4e2d4c7e408fd18e8c642eddd8f.blob",
+        "bytes": 24353,
+        "sha256": "0bec88adfecd14b8df123e00d3a08719218ef4e2d4c7e408fd18e8c642eddd8f"
+      }
+    },
+    {
+      "repoPath": "services/core/src/test/kotlin/com/floating/lyrics/core/SupporterRecoveryWriterFencingHttpTest.kt",
+      "rawSha256": "e39a493c5eef39262ad76fe5a2992f03986e45d89421cdcd135ee957ad7b16e3",
+      "rawBytes": 8866,
+      "codeHead": "c61114552ddba51e2bd97440a2e997c3df102bda",
+      "gitBlob": "a0dc01026ebf7fa9719b0949ac310bd4b531d5a8",
+      "gitBlobSha256": "e39a493c5eef39262ad76fe5a2992f03986e45d89421cdcd135ee957ad7b16e3",
+      "gitBlobBytes": 8866,
+      "rawEqualsGitBlob": true,
+      "comparison": "RAW_IDENTICAL",
+      "backendSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-02\\source-blobs\\e39a493c5eef39262ad76fe5a2992f03986e45d89421cdcd135ee957ad7b16e3.blob",
+        "bytes": 8866,
+        "sha256": "e39a493c5eef39262ad76fe5a2992f03986e45d89421cdcd135ee957ad7b16e3"
+      },
+      "testedBy": [
+        "backend",
+        "local"
+      ],
+      "localSnapshot": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\local-suite-01\\source-blobs\\e39a493c5eef39262ad76fe5a2992f03986e45d89421cdcd135ee957ad7b16e3.blob",
+        "bytes": 8866,
+        "sha256": "e39a493c5eef39262ad76fe5a2992f03986e45d89421cdcd135ee957ad7b16e3"
+      }
+    }
+  ],
+  "changedSourceCount": 17,
+  "collectorHelpers": [
+    {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\run-local-check.py",
+      "bytes": 5816,
+      "sha256": "86dac0784a07712d875c1c7f6c9b329173b5633db6bd6cecef4ff0dde7c4c771"
+    },
+    {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\run-full-backend-check.py",
+      "bytes": 5410,
+      "sha256": "1f15a480a38db209ef89f5697f35a62b36ea6d89a8eb1b1f8046675a2904c6e6"
+    },
+    {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\audit-local-lifecycle.py",
+      "bytes": 2969,
+      "sha256": "eb1af779862b4fa2354c4181cb945c447a4fed21cdb79b89109def513818bdc5"
+    },
+    {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\helpers\\seal-keyed-recovery-v2.py",
+      "bytes": 61568,
+      "sha256": "863c6eb021d4f5ac31a9a8ee2b0f8f16c89aeee2e10bfbaa39596daf4491fc68"
+    },
+    {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\helpers\\run-packaged-recovery-v2.py",
+      "bytes": 66228,
+      "sha256": "65b91eae85699df57518ac2621303227a57ba9104862fde859b9ded183c66e6d"
+    },
+    {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\helpers\\CreateOwnedTables.java",
+      "bytes": 7785,
+      "sha256": "6f3c0b426e181b1f396d0cd56401ca292794af5a476d64e7c4ec0a5525356370"
+    }
+  ],
+  "retainedDiagnostics": [
+    {
+      "phase": "first-recovery-cli-red-01",
+      "receipt": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\first-recovery-cli-red-01\\receipt.json",
+        "bytes": 1598,
+        "sha256": "c38d87dc36472089e2cdf08404bdb4734baf01b6b61e20419d05cd2090f15468"
+      },
+      "exitCode": 1,
+      "totals": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "qualification": "Retained failed predecessor/diagnostic only; not current success or an invented new behavioral classification."
+    },
+    {
+      "phase": "backoff-red-01",
+      "receipt": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backoff-red-01\\receipt.json",
+        "bytes": 1547,
+        "sha256": "033af73c51d20bf2d0cb22e43bb06ad70bb2ae36ca455fe978a20804acecf0bc"
+      },
+      "exitCode": 1,
+      "totals": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "qualification": "Retained failed predecessor/diagnostic only; not current success or an invented new behavioral classification."
+    },
+    {
+      "phase": "exhaustion-red-01",
+      "receipt": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\exhaustion-red-01\\receipt.json",
+        "bytes": 1560,
+        "sha256": "9780c626ce2b32286ac8e6c190fe3faf48099677d97f7a314025095672ad1a21"
+      },
+      "exitCode": 1,
+      "totals": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "qualification": "Retained failed predecessor/diagnostic only; not current success or an invented new behavioral classification."
+    },
+    {
+      "phase": "writer-fence-red-01",
+      "receipt": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\writer-fence-red-01\\receipt.json",
+        "bytes": 1662,
+        "sha256": "b2c2e8b6e368f7f7f5ef96566b4bf61f9107d12198982f003fe515cacf9d5f40"
+      },
+      "exitCode": 1,
+      "totals": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "qualification": "Retained failed predecessor/diagnostic only; not current success or an invented new behavioral classification."
+    },
+    {
+      "phase": "replay-red-01",
+      "receipt": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\replay-red-01\\receipt.json",
+        "bytes": 1678,
+        "sha256": "8eb6918b92501715ccd507f8d8a2a4d4bba2af75318a4a88391cc592e314f59c"
+      },
+      "exitCode": 1,
+      "totals": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "qualification": "Retained failed predecessor/diagnostic only; not current success or an invented new behavioral classification."
+    },
+    {
+      "phase": "expiry-red-01",
+      "receipt": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\expiry-red-01\\receipt.json",
+        "bytes": 1532,
+        "sha256": "88e9f06f87c43918a704fb6caf217dadf462b6b38ae17b19bda41a23174abfbe"
+      },
+      "exitCode": 1,
+      "totals": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "qualification": "Retained failed predecessor/diagnostic only; not current success or an invented new behavioral classification."
+    },
+    {
+      "phase": "conflict-red-01",
+      "receipt": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\conflict-red-01\\receipt.json",
+        "bytes": 1579,
+        "sha256": "48bbb2e6b3705541e0bbbb810de29430607a7d08a126d72f3ef5872d6861931a"
+      },
+      "exitCode": 1,
+      "totals": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "qualification": "Retained failed predecessor/diagnostic only; not current success or an invented new behavioral classification."
+    },
+    {
+      "phase": "backend-final-01",
+      "receipt": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\backend-final-01\\receipt.json",
+        "bytes": 819,
+        "sha256": "1a7c5773a8b39455d91b4b97e23033113f0d7efd650a02e0c37962024c71d26b"
+      },
+      "exitCode": 1,
+      "totals": {
+        "tests": 0,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "qualification": "Retained failed predecessor/diagnostic only; not current success or an invented new behavioral classification."
+    },
+    {
+      "phase": "packaged-cli-01",
+      "receipt": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-01\\receipt.json",
+        "bytes": 11031,
+        "sha256": "7545ad953c12deacfa72b29693e617b23080f2850a613b0c7eb09f04bbca65f3"
+      },
+      "outcome": "FAILED",
+      "actualCommandCount": 17,
+      "supportingDiagnostics": [
+        {
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-01\\controller-diagnostic.json",
+          "bytes": 696,
+          "sha256": "51f76e31cc2459869d77fa0ed999679e158ae89486854d5eba4a430d96ecb530"
+        },
+        {
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-01\\original-probe-expression-diagnostic.json",
+          "bytes": 314,
+          "sha256": "f873b1092a2b38b96932fa630491489efba4027ce2741b61788543fabfe2623f"
+        },
+        {
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-01\\post-stop-connect-diagnostic.json",
+          "bytes": 992,
+          "sha256": "fab96cce96fb197864b8e83d28f178f32bbb83b4581798431889326c67352d76"
+        },
+        {
+          "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\packaged-cli-01\\invocation.json",
+          "bytes": 963,
+          "sha256": "0efd0ee1598607aef794d99203095cdff65ac4df281cfb1d68fb17d77142e74e"
+        }
+      ],
+      "qualification": "Retained failed packaged/controller run only; strict socket-refusal/cleanup assertions were not weakened and this is not success evidence."
+    },
+    {
+      "phase": "seal-diagnostic-01",
+      "diagnostic": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\seal-diagnostic-01.json",
+        "bytes": 8643,
+        "sha256": "eb78bbfa96d0c632499343fdbba57edaa1284f389b72c7c927aeaeb6d1aa7ee0"
+      },
+      "originalCollector": {
+        "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\helpers\\seal-keyed-recovery.py",
+        "bytes": 53948,
+        "sha256": "61dd0fcc3de7a221370767f5465972bcfa09db0d2f14f488692b88987845cc02"
+      },
+      "classification": "COLLECTOR_ASSUMED_UNCAPTURED_LEGACY_COMMAND_JSON",
+      "qualification": "Original immutable collector failed before sealing because it assumed legacy command JSON that was never captured. This historical failure is not passing evidence; no product/test/receipt/source was rewritten."
+    }
+  ],
+  "carriedForwardPriorSourceOnly": {
+    "packet": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-store-335-20261204T021724Z\\sealed-shared-store-01\\shared-supporter-store-evidence.json",
+      "bytes": 43315,
+      "sha256": "53f9409dcca31045afb12c574bc329c08e4a5cf4e31002a6da1d203ee27e1a1e"
+    },
+    "report": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-store-335-20261204T021724Z\\sealed-shared-store-01\\shared-supporter-store.md",
+      "bytes": 6350,
+      "sha256": "849224e17d3620eb62e83e8a1418834d26d297a4aaf8a773e5dd78b31aa09893"
+    },
+    "index": {
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-store-335-20261204T021724Z\\sealed-shared-store-01\\index.json",
+      "bytes": 853,
+      "sha256": "fe40813dfc71d0c9fb08cb95e357700dda493ac915c9f170270fb667842f3367"
+    },
+    "sourceHeads": {
+      "springCode": "9a2eae3b9e98cfcaaf6c4253564cb66c248a1099",
+      "springBase": "d99ec3c55470732c91ba2dad4446c0536b7926ec",
+      "appRuntimeTree": "4c28e9d1e03436d433c87387585bbf2ba4d8067b",
+      "openapi": "0380e1f45b7a9e7fbc2c35e50c7d77296b2fc1d9",
+      "generatedSdk": "ee625995a898adc616b500c7f41e3df84d8f20d2"
+    },
+    "qualification": "Prior-source app/generated-SDK/Hive/headless/cache/CFN/dependency proofs only; none rerun or promoted to codeHead/native/cloud acceptance."
+  },
+  "preservation": {
+    "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-store-335-20261204T021724Z\\preservation\\recovery-prepublication-01.json",
+    "bytes": 905,
+    "sha256": "ddf1a155c463748a8ceadfe5cf4d85ffa559831ec56a2288f427a6459441e1ab"
+  },
+  "issueReadback": {
+    "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\supporter-recovery-335-20261204T050650Z\\issues-pre-publication-01\\readback.json",
+    "bytes": 711,
+    "sha256": "0c413762e352f21d6da71b20611d0390d07f8661f5d42a3394c65a8adecdc52b"
+  },
+  "boundaries": [
+    "Only reversible exact-key synthetic local R1 is verified; #299/#335 are not complete.",
+    "Pending RECEIVED-row discovery is separate R2; no Query/Scan permission or worker is delivered.",
+    "Provider authenticity, chronology/history, authenticated replay and delivered DLQ/alerts remain open.",
+    "Writer-epoch checks are not reconciled epoch handover or provider/account ownership proof.",
+    "Android/release/device, AWS/IAM/cloud durability, cost, rollout/post-window and final owner gates remain open.",
+    "AWS authentication stays deferred; cost NO_GO; no paid/provider/cloud action or deployment is authorized.",
+    "All PRs remain draft-review checkpoints; no merge, issue closure, release or production acceptance is implied.",
+    "Recovery38/replay9/inspect3 are logical SDK-call bounds, not global wall deadlines or rollback/cancellation guarantees.",
+    "Previous app/generated-SDK/Hive/headless/cache/CFN evidence is prior-source carried-forward context only, not a new app/native/cloud run."
+  ],
+  "artifactPolicy": "Direct packet references and actual phase/XML/lifecycle/proof files are canonical-path deduplicated. Transitive source/input/review manifests are hash-validated, not re-enumerated as duplicate current-file artifacts.",
+  "auditQualification": "This collector writes no independent PASSED audit. Root must obtain a separate source-bound sealed-packet audit before any evidence commit/publication."
+}
