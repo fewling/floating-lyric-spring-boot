@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "pollAfterSeconds": 300,
+  "items": [
+    {
+      "platform": "kofi",
+      "id": "synthetic-kofi-anonymous",
+      "supportedAt": "2026-03-04T05:06:07Z",
+      "displayName": null,
+      "avatarUrl": null,
+      "amount": "private-synthetic-marker",
+      "currency": "private-synthetic-marker",
+      "privateEvent": {"email": "private-synthetic-marker"}
+    },
+    {
+      "platform": "afdian",
+      "userId": "synthetic-afdian-lapsed",
+      "tier": "Synthetic recurring supporter",
+      "rank": 24,
+      "supporterSince": "2026-01-02T03:04:05.123456Z",
+      "lastSupportAt": "2026-02-03T04:05:06Z",
+      "active": false,
+      "displayName": "",
+      "avatarUrl": "https://example.invalid/synthetic-avatar.png",
+      "amount": "private-synthetic-marker",
+      "currency": "private-synthetic-marker",
+      "privateHistory": [{"secret": "private-synthetic-marker"}]
+    }
+  ],
+  "credentials": "private-synthetic-marker"
+}
