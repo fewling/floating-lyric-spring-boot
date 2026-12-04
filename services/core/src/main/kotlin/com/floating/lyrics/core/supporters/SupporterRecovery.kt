@@ -201,9 +201,16 @@ internal class SupporterRecoveryCoordinator(
         return SupporterRecoveryReplayResult(currentReceipt(key, receipt.rawPayloadSha256), acknowledgement)
     }
 
-    fun recover(key: SupporterEventKey, expectedWriterEpoch: Long): SupporterRecoveryResult {
-        if (expectedWriterEpoch < 1L) throw SupporterStoreConflictException()
-        val received = currentReceipt(key)
+    fun recover(
+        key: SupporterEventKey,
+        expectedWriterEpoch: Long,
+        expectedRawPayloadSha256: String? = null,
+    ): SupporterRecoveryResult {
+        if (expectedWriterEpoch < 1L ||
+            expectedRawPayloadSha256?.matches(Regex("[0-9a-f]{64}")) == false) throw SupporterStoreConflictException()
+        // Discovery callers carry their validated original digest across this
+        // first read too; never silently baseline another receipt before admission.
+        val received = currentReceipt(key, expectedRawPayloadSha256)
         val existing = journal.read(received)
         if (received.state == SupporterReceiptState.APPLIED) return applied(received, existing)
         if (existing != null) {

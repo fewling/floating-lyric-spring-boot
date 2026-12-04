@@ -36,6 +36,7 @@ object LocalSupporterStoreCli {
         REPLAY("replay-synthetic", setOf("--platform", "--event-id-base64",
             "--expected-recovery-revision", "--replay-request-id")),
         DISCOVER("discover-pending", setOf("--platform", "--max-evaluated-items")),
+        PROCESS_KOFI("process-kofi-pending", setOf("--writer-epoch", "--max-evaluated-items")),
     }
 
     private data class Command(
@@ -150,6 +151,12 @@ object LocalSupporterStoreCli {
                     budget.acceptEncodedPage(json.encode(body).size)
                     Result(0, body)
                 }
+                Operation.PROCESS_KOFI -> {
+                    val processed = KofiPendingProcessor(DynamoSupporterPendingDiscovery(client, command.settings), store,
+                        SupporterRecoveryCoordinator(store, DynamoSupporterRecoveryJournal(client, command.settings), Clock.systemUTC()))
+                        .process(checkNotNull(command.pendingRequest), checkNotNull(command.writerEpoch))
+                    processingResult(processed)
+                }
             }
         }
     }
@@ -191,7 +198,7 @@ object LocalSupporterStoreCli {
             if (options.putIfAbsent(option, value) != null) invalid()
         }
         val required = commonOptions + operation.extra
-        val optional = if (operation == Operation.DISCOVER) setOf("--cursor") else emptySet()
+        val optional = if (operation in setOf(Operation.DISCOVER, Operation.PROCESS_KOFI)) setOf("--cursor") else emptySet()
         if (!options.keys.containsAll(required) || (options.keys - (required + optional)).isNotEmpty()) invalid()
         val endpoint = URI(options.getValue("--endpoint"))
         if (endpoint.scheme != "http" || endpoint.host != "127.0.0.1" || endpoint.port !in 1..65535 ||
@@ -199,7 +206,7 @@ object LocalSupporterStoreCli {
             endpoint.rawQuery != null || endpoint.rawFragment != null || endpoint.rawUserInfo != null) invalid()
         val settings = SupporterDynamoSettings(options.getValue("--inbox-table"),
             options.getValue("--catalog-table"), options.getValue("--namespace"))
-        val epoch = if (operation in setOf(Operation.INITIALIZE, Operation.PUBLISH, Operation.RECOVER)) {
+        val epoch = if (operation in setOf(Operation.INITIALIZE, Operation.PUBLISH, Operation.RECOVER, Operation.PROCESS_KOFI)) {
             val value = options.getValue("--writer-epoch")
             if (!value.matches(Regex("[1-9][0-9]{0,18}"))) invalid()
             value.toLongOrNull() ?: invalid()
@@ -222,8 +229,9 @@ object LocalSupporterStoreCli {
             if (UUID.fromString(value).toString() != value) invalid()
             value
         } else null
-        val pendingRequest = if (operation == Operation.DISCOVER) {
-            val selectedPlatform = platform(options.getValue("--platform"))
+        val pendingRequest = if (operation in setOf(Operation.DISCOVER, Operation.PROCESS_KOFI)) {
+            val selectedPlatform = if (operation == Operation.PROCESS_KOFI) SupporterPlatform.KOFI
+                else platform(options.getValue("--platform"))
             val limit = options.getValue("--max-evaluated-items")
             if (!limit.matches(Regex("[1-9]|10"))) invalid()
             SupporterPendingRequest(selectedPlatform, limit.toInt(), SupporterPendingCursorCodec.decode(
@@ -312,6 +320,42 @@ object LocalSupporterStoreCli {
         receipt.recognitionVersion?.let { value.put("recognitionVersion", it) } ?: value.putNull("recognitionVersion")
         receipt.catalogVersion?.let { value.put("catalogVersion", it) } ?: value.putNull("catalogVersion")
         return Result(0, scope().put("outcome", outcome).set("receipt", value))
+    }
+
+    private fun processingResult(processed: KofiPendingProcessingPage): Result {
+        val page = processed.discovery
+        val results = json.mapper.createArrayNode()
+        for (result in processed.results) {
+            val candidate = result.candidate
+            val value = json.mapper.createObjectNode().put("platform", candidate.key.platform.wireName)
+                .put("eventId", candidate.key.eventId).put("rawPayloadSha256", candidate.rawPayloadSha256)
+                .put("outcome", result.outcome.name).put("originalReceiptValidated", result.originalReceiptValidated)
+            val observed = result.recovery
+            if (observed == null) {
+                value.putNull("receipt").putNull("recovery")
+            } else {
+                value.set("receipt", success("RECEIPT_LOCAL", observed.receipt).body.get("receipt"))
+                value.set("recovery", json.mapper.createObjectNode()
+                    .put("state", observed.state.name).put("attemptCount", observed.attemptCount))
+            }
+            results.add(value)
+        }
+        val body = scope().put("outcome", "KOFI_PENDING_PROCESSED_LOCAL").put("platform", page.platform.wireName)
+            .put("evaluatedCount", page.evaluatedCount).put("returnedCount", page.returnedCount)
+            .put("queryCount", page.queryCount).put("endOfPass", page.endOfPass).put("absenceProvesRollback", false)
+        page.continuation?.let { body.put("continuation", it) } ?: body.putNull("continuation")
+        body.set("results", results)
+        // A separate byte cap, not the already-finished discovery clock. With
+        // at most10 bounded keys and fixed safe fields this remains bounded.
+        // Unexpected output failure after effects must not imply their rollback.
+        if (json.encode(body).size > SupporterPendingLimits.maxPageEncodedBytes) throw SupporterStoreUnconfirmedException()
+        val code = when {
+            processed.results.any { it.outcome == KofiPendingOutcome.UNCONFIRMED } -> 2
+            processed.results.any { it.outcome == KofiPendingOutcome.UNAVAILABLE } -> 4
+            processed.results.any { it.outcome == KofiPendingOutcome.CONFLICT } -> 3
+            else -> 0
+        }
+        return Result(code, body)
     }
 
     private fun scope(): ObjectNode = json.mapper.createObjectNode()
