@@ -1,0 +1,16 @@
+{
+    "owner":  "floating-lyric/private-kofi-models/v1",
+    "outputDirectory":  "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-ingress\\services\\core\\src\\generated",
+    "status":  "GENERATED",
+    "generatorVersion":  "7.23.0",
+    "generatorJarSha256":  "cb087e40001e31eb08ef6140dd5de10938dbeb89016a1fe0481eaa25cd569026",
+    "specSha256":  "03ea2700cb3d517af8c20903bdbfa5fa8fc5dc8be396836acc154b8d1d08847b",
+    "configSha256":  "5943c197231f8d93ffa5f45bc0597c3f0275a7f932b9cdd3e17c5d703c250ed6",
+    "files":  [
+                  {
+                      "path":  "java/com/floating/lyrics/core/supporters/generated/kofi/KofiWebhookPayload.java",
+                      "bytes":  15902,
+                      "sha256":  "7996e129ff332afd74822e8b90bb00a181ea304374cff5bcfc6ddd77b801e52f"
+                  }
+              ]
+}

@@ -21,6 +21,12 @@ dependencyLocking {
 	lockAllConfigurations()
 }
 
+// Private provider wire models are generated from their independent source
+// contract. This does not add the ingress schema to Android's public client.
+sourceSets.named("main") {
+	java.srcDir("src/generated/java")
+}
+
 // The opt-in synthetic operator command has a separate main. Keep the existing
 // HTTP/Boot entrypoint explicit instead of relying on single-main inference.
 springBoot {
