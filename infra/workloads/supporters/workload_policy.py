@@ -120,6 +120,7 @@ def require_supported(value):
             allow(["dynamodb:PutItem"], arn("SupporterInbox"), namespace_condition(nontransactional=True)),
             allow(["dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:ConditionCheckItem"],
                   [arn(name) for name in TABLES], namespace_condition("TransactWriteItems")),
+            allow(["dynamodb:Query"], arn("SupporterInbox"), namespace_condition()),
         ],
     }
     for name in ROLES:

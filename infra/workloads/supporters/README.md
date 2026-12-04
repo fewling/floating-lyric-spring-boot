@@ -48,7 +48,7 @@ No customer-managed key or KMS grant is invented. This meaning comes from the
 Every grant names only the table ARN(s) produced by this stack, requires TLS,
 matches the exact namespace with `ForAllValues:StringEquals`, and checks
 `Null(dynamodb:LeadingKeys) = false`. The presence check prevents an absent
-multivalued key from passing vacuously. Neither role grants Scan, Query, PartiQL,
+multivalued key from passing vacuously. Neither role grants Scan, PartiQL,
 DeleteItem, table administration or account-wide wildcard access.
 
 The reader has only catalog `dynamodb:GetItem`, restricted by
@@ -63,6 +63,17 @@ catalog mutation is granted. The adapter, not IAM, enforces uniqueness condition
 epochs, digest matching and atomic publication. Tombstones do not require DeleteItem.
 Transactions authorize their underlying item actions; there are no invented
 `dynamodb:TransactGetItems` or `dynamodb:TransactWriteItems` IAM grants.
+
+The writer's separate fourth statement permits `dynamodb:Query` only on the
+private inbox table, with the same exact namespace/presence/TLS fence. It grants
+no catalog Query, index ARN or public-reader enumeration. The R2 local adapter
+uses one ascending, strongly consistent raw-event page and enforces evaluated
+item, projected-byte, continuation and elapsed-admission limits. IAM LeadingKeys
+restricts the partition, not the `event#` sort prefix or Query Limit; those remain
+application constraints. Projection/filtering does not reduce read capacity,
+and this source change establishes neither cost nor effective IAM acceptance.
+See the [local discovery scope](../../../docs/local-supporter-discovery-scope.md)
+and [Query authorization conditions](https://docs.aws.amazon.com/service-authorization/latest/reference/list_dynamodb.html#amazondynamodb-Query).
 
 These are reviewed **identity-policy source constraints**, not an IAM simulator or
 proof that a deployed session is allowed/denied. Local DynamoDB does not enforce

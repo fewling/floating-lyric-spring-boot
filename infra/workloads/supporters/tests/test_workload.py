@@ -123,6 +123,48 @@ class WorkloadSourceTests(unittest.TestCase):
         value["Resources"]["SupporterCatalog"]["Properties"].pop("OnDemandThroughput")
         self.rejected_then_recovers(value)
 
+    def test_writer_has_one_namespace_tls_inbox_query_and_reader_remains_catalog_only(self):
+        process, result = self.invoke()
+        self.assertEqual(process.returncode, 0, result)
+        self.assertEqual(result["source_policy"], "accepted")
+        self.assertEqual(result["network_attempts"], 0)
+        self.assertEqual(result["template_sha256"], hashlib.sha256(TEMPLATE.read_bytes()).hexdigest())
+
+        # Inspect the actual checked-in template; never synthesize a Query grant.
+        writer = self.original["Resources"]["SupporterWriterRole"]["Properties"]["Policies"][0]["PolicyDocument"]["Statement"]
+        queries = [statement for statement in writer if "dynamodb:Query" in statement["Action"]]
+        self.assertEqual(len(queries), 1, "The approved draft needs exactly one inbox-only discovery Query statement")
+        self.assertEqual([statement["Action"] for statement in writer], [
+            ["dynamodb:GetItem"],
+            ["dynamodb:PutItem"],
+            ["dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:ConditionCheckItem"],
+            ["dynamodb:Query"],
+        ], "Append the Query as the fourth statement without widening or shifting existing item grants")
+        namespace_tls = {
+            "ForAllValues:StringEquals": {
+                "dynamodb:LeadingKeys": [{"Fn::Sub": "${Environment}#supporters#${SchemaVersion}"}],
+            },
+            "Null": {"dynamodb:LeadingKeys": "false"},
+            "Bool": {"aws:SecureTransport": "true"},
+        }
+        self.assertEqual({key: value for key, value in queries[0].items() if key != "Sid"}, {
+            "Effect": "Allow",
+            "Action": ["dynamodb:Query"],
+            "Resource": {"Fn::GetAtt": ["SupporterInbox", "Arn"]},
+            "Condition": namespace_tls,
+        })
+
+        reader = self.original["Resources"]["SupporterReaderRole"]["Properties"]["Policies"][0]["PolicyDocument"]["Statement"]
+        self.assertEqual([{key: value for key, value in statement.items() if key != "Sid"} for statement in reader], [{
+            "Effect": "Allow",
+            "Action": ["dynamodb:GetItem"],
+            "Resource": {"Fn::GetAtt": ["SupporterCatalog", "Arn"]},
+            "Condition": {**namespace_tls, "StringEquals": {"dynamodb:EnclosingOperation": "TransactGetItems"}},
+        }])
+        # This is an offline identity-policy source contract, not an IAM simulator:
+        # LeadingKeys fences the partition, not the sort-key prefix or Query Limit.
+
+
     def test_reader_has_no_private_inbox_query_scan_or_nontransactional_read(self):
         for action in ("dynamodb:Query", "dynamodb:Scan", "dynamodb:PutItem", "dynamodb:TransactGetItems"):
             with self.subTest(action=action):
@@ -136,6 +178,51 @@ class WorkloadSourceTests(unittest.TestCase):
         value = copy.deepcopy(self.original)
         self.role_statement(value)["Condition"].pop("StringEquals")
         self.rejected_then_recovers(value)
+
+    def test_discovery_query_widenings_are_rejected_and_valid_source_recovers(self):
+        self.assertEqual(self.role_statement(self.original, "SupporterWriterRole", 3)["Action"], ["dynamodb:Query"])
+        for label, resource in (
+            ("catalog", {"Fn::GetAtt": ["SupporterCatalog", "Arn"]}),
+            ("index", {"Fn::Sub": "${SupporterInbox.Arn}/index/synthetic-discovery-index"}),
+            ("wildcard", "*"),
+        ):
+            with self.subTest(query_resource=label):
+                value = copy.deepcopy(self.original)
+                self.role_statement(value, "SupporterWriterRole", 3)["Resource"] = resource
+                self.rejected_then_recovers(value)
+
+        with self.subTest(query_action="scan-added"):
+            value = copy.deepcopy(self.original)
+            self.role_statement(value, "SupporterWriterRole", 3)["Action"].append("dynamodb:Scan")
+            self.rejected_then_recovers(value)
+        with self.subTest(query_action="extra-query-on-inbox-and-catalog-read-grant"):
+            value = copy.deepcopy(self.original)
+            self.role_statement(value, "SupporterWriterRole", 0)["Action"].append("dynamodb:Query")
+            self.rejected_then_recovers(value)
+
+        for field in ("ForAllValues:StringEquals", "Null", "Bool"):
+            with self.subTest(missing_query_condition=field):
+                value = copy.deepcopy(self.original)
+                self.role_statement(value, "SupporterWriterRole", 3)["Condition"].pop(field)
+                self.rejected_then_recovers(value)
+        with self.subTest(query_namespace="foreign"):
+            value = copy.deepcopy(self.original)
+            self.role_statement(value, "SupporterWriterRole", 3)["Condition"]["ForAllValues:StringEquals"]["dynamodb:LeadingKeys"] = [
+                {"Fn::Sub": "${Environment}#foreign-supporters#${SchemaVersion}"},
+            ]
+            self.rejected_then_recovers(value)
+        with self.subTest(query_namespace="requires-absent-leading-key"):
+            value = copy.deepcopy(self.original)
+            self.role_statement(value, "SupporterWriterRole", 3)["Condition"]["Null"]["dynamodb:LeadingKeys"] = "true"
+            self.rejected_then_recovers(value)
+        with self.subTest(query_transport="tls-false"):
+            value = copy.deepcopy(self.original)
+            self.role_statement(value, "SupporterWriterRole", 3)["Condition"]["Bool"]["aws:SecureTransport"] = "false"
+            self.rejected_then_recovers(value)
+        # Each helper call invokes the actual offline verifier for the mutation
+        # and then the unchanged approved source. These are source-profile
+        # rejections, not cloud IAM denial or sort-prefix/Limit enforcement.
+
 
     def test_namespace_fence_requires_exact_present_partition_and_tls(self):
         for field in ("Null", "Bool"):

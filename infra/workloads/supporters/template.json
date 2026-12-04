@@ -199,6 +199,17 @@
                   "StringEquals": {"dynamodb:EnclosingOperation": "TransactWriteItems"},
                   "Bool": {"aws:SecureTransport": "true"}
                 }
+              },
+              {
+                "Sid": "DiscoverPendingInboxCandidates",
+                "Effect": "Allow",
+                "Action": ["dynamodb:Query"],
+                "Resource": {"Fn::GetAtt": ["SupporterInbox", "Arn"]},
+                "Condition": {
+                  "ForAllValues:StringEquals": {"dynamodb:LeadingKeys": [{"Fn::Sub": "${Environment}#supporters#${SchemaVersion}"}]},
+                  "Null": {"dynamodb:LeadingKeys": "false"},
+                  "Bool": {"aws:SecureTransport": "true"}
+                }
               }
             ]
           }

@@ -35,6 +35,7 @@ object LocalSupporterStoreCli {
         INSPECT("inspect-recovery", setOf("--platform", "--event-id-base64")),
         REPLAY("replay-synthetic", setOf("--platform", "--event-id-base64",
             "--expected-recovery-revision", "--replay-request-id")),
+        DISCOVER("discover-pending", setOf("--platform", "--max-evaluated-items")),
     }
 
     private data class Command(
@@ -46,6 +47,7 @@ object LocalSupporterStoreCli {
         val event: SyntheticMappedSupporterEvent?,
         val expectedRecoveryRevision: Long?,
         val replayRequestId: String?,
+        val pendingRequest: SupporterPendingRequest?,
     )
 
     private data class Result(val code: Int, val body: ObjectNode)
@@ -123,6 +125,31 @@ object LocalSupporterStoreCli {
                         .put("newRunId", acknowledgement.newRunId))
                     result
                 }
+                Operation.DISCOVER -> {
+                    val budget = SupporterPendingDiscoveryBudget()
+                    val page = DynamoSupporterPendingDiscovery(client, command.settings)
+                        .discover(checkNotNull(command.pendingRequest), budget)
+                    val candidates = json.mapper.createArrayNode()
+                    for (candidate in page.candidates) {
+                        candidates.add(json.mapper.createObjectNode()
+                            .put("platform", candidate.key.platform.wireName)
+                            .put("eventId", candidate.key.eventId)
+                            .put("rawPayloadSha256", candidate.rawPayloadSha256))
+                    }
+                    val body = scope().put("outcome", "PENDING_CANDIDATES_LOCAL")
+                        .put("platform", page.platform.wireName)
+                        .put("evaluatedCount", page.evaluatedCount)
+                        .put("returnedCount", page.returnedCount)
+                        .put("queryCount", page.queryCount)
+                        .put("endOfPass", page.endOfPass)
+                        .put("receiptsValidated", false)
+                        .put("publicationPerformed", false)
+                        .put("absenceProvesRollback", false)
+                    body.set("candidates", candidates)
+                    page.continuation?.let { body.put("continuation", it) } ?: body.putNull("continuation")
+                    budget.acceptEncodedPage(json.encode(body).size)
+                    Result(0, body)
+                }
             }
         }
     }
@@ -163,7 +190,9 @@ object LocalSupporterStoreCli {
             }
             if (options.putIfAbsent(option, value) != null) invalid()
         }
-        if (options.keys != commonOptions + operation.extra) invalid()
+        val required = commonOptions + operation.extra
+        val optional = if (operation == Operation.DISCOVER) setOf("--cursor") else emptySet()
+        if (!options.keys.containsAll(required) || (options.keys - (required + optional)).isNotEmpty()) invalid()
         val endpoint = URI(options.getValue("--endpoint"))
         if (endpoint.scheme != "http" || endpoint.host != "127.0.0.1" || endpoint.port !in 1..65535 ||
             endpoint.rawAuthority != "127.0.0.1:${endpoint.port}" || endpoint.rawPath !in setOf("", "/") ||
@@ -193,7 +222,14 @@ object LocalSupporterStoreCli {
             if (UUID.fromString(value).toString() != value) invalid()
             value
         } else null
-        Command(operation, endpoint, settings, epoch, key, event, expectedRecoveryRevision, replayRequestId)
+        val pendingRequest = if (operation == Operation.DISCOVER) {
+            val selectedPlatform = platform(options.getValue("--platform"))
+            val limit = options.getValue("--max-evaluated-items")
+            if (!limit.matches(Regex("[1-9]|10"))) invalid()
+            SupporterPendingRequest(selectedPlatform, limit.toInt(), SupporterPendingCursorCodec.decode(
+                options["--cursor"], settings.inboxTable, settings.namespace, selectedPlatform))
+        } else null
+        Command(operation, endpoint, settings, epoch, key, event, expectedRecoveryRevision, replayRequestId, pendingRequest)
     }
 
     private fun readEvent(value: String): SyntheticMappedSupporterEvent {
