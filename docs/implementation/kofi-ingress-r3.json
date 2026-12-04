@@ -1,0 +1,383 @@
+{
+  "artifactIndexRelativePath": "sealed-kofi-r3-01/artifact-index.json",
+  "awsAuthentication": "DEFERRED",
+  "costGate": "NO_GO",
+  "evidenceCommit": null,
+  "evidenceCommitQualification": "Created later by root; intended delta is exactly these two documents.",
+  "goalComplete": false,
+  "ownerAcceptance": false,
+  "preservedHistory": {
+    "diagnostics/local-suite-01-first-ddl-timeout.json": {
+      "bytes": 46715,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\diagnostics\\local-suite-01-first-ddl-timeout.json",
+      "sha256": "1c7a6735a600d2d6c9b75d9d834bdc22e7357daca71c262ff7ff850b8367432e"
+    },
+    "local-suite-01-cleanup-readback.json": {
+      "bytes": 25668,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\local-suite-01-cleanup-readback.json",
+      "sha256": "28ecbb88d3eb25328272070e69097e1f85085c1a7096ed9d6e89375384a4bf12"
+    },
+    "local-suite-01/receipt.json": {
+      "bytes": 24771,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\local-suite-01\\receipt.json",
+      "sha256": "3fb4bf58767103ff2e3031669c0837198ea781114d1760d6df40e2535e4b231f"
+    },
+    "private-supporters-android-01/receipt.json": {
+      "bytes": 13106,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\private-supporters-android-01\\receipt.json",
+      "sha256": "6ddffd06dd93d4023b2d8b62857b2dd53c1d8c6300c28cc14b3b4010e37c7884"
+    },
+    "private-supporters-android-reaudit-01/receipt.json": {
+      "bytes": 3862,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\private-supporters-android-reaudit-01\\receipt.json",
+      "sha256": "3b5340748d81163a1f15be1f6e81a5b3a1a2b3f507d58a3d774324d99ca36f0b"
+    },
+    "recovery-replay-retry-01-cleanup.json": {
+      "bytes": 349,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\recovery-replay-retry-01-cleanup.json",
+      "sha256": "1b81958d14e4cbfc71bab0101dd4127e051464d9bacb748f353d9a41d40afb0a"
+    },
+    "recovery-replay-retry-01/receipt.json": {
+      "bytes": 1805,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\recovery-replay-retry-01\\receipt.json",
+      "sha256": "23eab615ffdc4d2042807061e20f19a8afe89b22d5ea99cea0cf0fc9a5b7a977"
+    },
+    "recovery-replay-retry-02-cleanup-readback.json": {
+      "bytes": 1026,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\recovery-replay-retry-02-cleanup-readback.json",
+      "sha256": "c57a3ebc1754a95fbee2c6770b8725aa43f986bd8144a4ce3d40e37b3ccec5bf"
+    },
+    "reviewed-source-checkpoint-01/receipt.json": {
+      "bytes": 3061,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\reviewed-source-checkpoint-01\\receipt.json",
+      "sha256": "b614f38fd6f6d541e004d0c1911c72352e03329c1cbef179fbcdc3b99f3e8ba3"
+    },
+    "reviews/kofi-standards-review-01.json": {
+      "bytes": 27102,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\reviews\\kofi-standards-review-01.json",
+      "sha256": "fab2ebee33d1ddd6b1f8fd0a611f4a36aacdccda6e27bd998c96855412a66aef"
+    }
+  },
+  "privateBuildHashes": {
+    "apk": "f4f667c718c03ef19c61b31c1450b8b81fe059614f9321348d17199a2ecbf654",
+    "generatedCarrier": "7996e129ff332afd74822e8b90bb00a181ea304374cff5bcfc6ddd77b801e52f",
+    "kernel": "e6b0d6349ee9c9bae3391eba27714384af9c5dd61207612368ec42fb9f048ee4"
+  },
+  "productionAcceptance": false,
+  "qualifications": [
+    "Partial #337/#335/#299 synthetic-local checkpoint; goalComplete=false, productionAcceptance=false, ownerAcceptance=false; no merge, issue closure or hosted-CI-green claim.",
+    "AWS authentication remains deferred and cost gate NO_GO. No real provider/account/cloud ingress, effective IAM, deployment, billing, durability or delivery-SLO acceptance.",
+    "Original full local-suite-01 remains FAILED35/1 at the first inbox CreateTable HTTP-header read timeout. Persisted inbox metadata is not an acknowledgement/commit-timing proof; underlying cause unproven. Forty-two ordinary owned stops are separately bound. Isolated same-source replay retry passes one case, not a clean full-batch rerun.",
+    "Latest unchanged full local repeat local-suite-02 is PASSED: 35 tests/0 failures, 354 stable inputs, with separately confirmed ordinary cleanup. This never reclassifies failed01 or its unproven root cause.",
+    "Focused retry-01 later failed because TMPDIR was absent; versioned v3 supplied explicit owned temp paths before retry-02. This driver correction is not a causal fix for the first-DDL timeout. Original affected21/1 and APK/controller failures remain failed; isolated passes/re-audits do not reclassify them.",
+    "Two exact existing AuthControllerTest asText deprecation warnings remain; zero new Kotlin compiler warnings, not a zero-warning repository claim.",
+    "Private APK/kernel uses an explicitly nonpublic local origin override, not a published app or changed public contract. Old pending checkpoint flags remain historical; later visual/cleanup records close only these local scenes. Compatibility JPEGs are derived previews, not primary captures.",
+    "HTTP receipt admission does not publish automatically. Explicit existing R1 recovery is separate. Native v1/config remained truthfully503. API stops were deliberate non-graceful Windows termination; DB stop was ordinary acknowledged exit0; owned AVD exited0.",
+    "No first uncaught framework error or package ANR was captured in this bounded session; this does not diagnose/fix older startup ANRs or certify all native paths.",
+    "Raw worktree SHA256 and Git blob hashes are distinct. This seal binds tested code/contract heads; the later evidence-only commit is not known and is not fabricated. No private form/token/email or APK bytes are embedded in these documents."
+  ],
+  "results": {
+    "affectedOriginal": {
+      "errors": 0,
+      "failures": 1,
+      "skipped": 0,
+      "tests": 21
+    },
+    "backend": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 140
+    },
+    "backendStableInputs": 354,
+    "coldAndReconnectedPid": 6810,
+    "fullLocalBatch": {
+      "errors": 0,
+      "failures": 1,
+      "skipped": 0,
+      "tests": 35
+    },
+    "fullLocalStableInputs": 354,
+    "guardRetry": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 1
+    },
+    "isolatedReplay": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 1
+    },
+    "isolatedReplayStableInputs": 221,
+    "latestFullLocalRepeat": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 35
+    },
+    "latestFullLocalRepeatOutcome": "PASSED",
+    "nativeBackendCommands": 13,
+    "nativeVisualScenes": 5,
+    "newKotlinCompilerWarnings": 0,
+    "unchangedAuthWarnings": 2,
+    "whitespaceGreen": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 4
+    },
+    "whitespaceRed": {
+      "errors": 0,
+      "failures": 3,
+      "skipped": 0,
+      "tests": 4
+    }
+  },
+  "schemaVersion": 1,
+  "scope": "Private synthetic Ko-fi immutable receipt admission and actual native Supporters journey",
+  "sourceBindings": {
+    "privateContract": {
+      "contracts/private/kofi-ingress.openapi.yaml": {
+        "gitBlob": "c8e4aa5c0a783c14e9eeb5ddb0f4ca49fd46b894",
+        "gitBlobBytes": 10609,
+        "gitBlobSha256": "03ea2700cb3d517af8c20903bdbfa5fa8fc5dc8be396836acc154b8d1d08847b",
+        "raw": {
+          "bytes": 10609,
+          "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-contract\\contracts\\private\\kofi-ingress.openapi.yaml",
+          "sha256": "03ea2700cb3d517af8c20903bdbfa5fa8fc5dc8be396836acc154b8d1d08847b"
+        }
+      },
+      "docs/private-kofi-ingress-generation.md": {
+        "gitBlob": "4eb5e326db8231cb5a0fc99c737d2ef269922abb",
+        "gitBlobBytes": 3973,
+        "gitBlobSha256": "af30c674babe979187f03daba6bd9bd790e64ae6fcb193e651135c35ffb18d5e",
+        "raw": {
+          "bytes": 3973,
+          "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-contract\\docs\\private-kofi-ingress-generation.md",
+          "sha256": "af30c674babe979187f03daba6bd9bd790e64ae6fcb193e651135c35ffb18d5e"
+        }
+      },
+      "private-kofi-generator-config.json": {
+        "gitBlob": "07649c09a45f4edbc6c7a5abc1b570bf9ed7f3dd",
+        "gitBlobBytes": 688,
+        "gitBlobSha256": "5943c197231f8d93ffa5f45bc0597c3f0275a7f932b9cdd3e17c5d703c250ed6",
+        "raw": {
+          "bytes": 688,
+          "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-contract\\private-kofi-generator-config.json",
+          "sha256": "5943c197231f8d93ffa5f45bc0597c3f0275a7f932b9cdd3e17c5d703c250ed6"
+        }
+      },
+      "scripts/generate-private-kofi-models.ps1": {
+        "gitBlob": "9846eaaadfbabc9ba8339f4fa8fe14c169962805",
+        "gitBlobBytes": 10707,
+        "gitBlobSha256": "beb7323527a960c1e7b7175f5f79bc827cd139b357a5e20db4cfb85c737f378c",
+        "raw": {
+          "bytes": 10707,
+          "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-contract\\scripts\\generate-private-kofi-models.ps1",
+          "sha256": "beb7323527a960c1e7b7175f5f79bc827cd139b357a5e20db4cfb85c737f378c"
+        }
+      }
+    },
+    "spring": {
+      "docs/local-kofi-ingress-scope.md": {
+        "gitBlob": "f86d2aaf3c457092f3b4a1ab3b48f3ef05ba5f9d",
+        "gitBlobBytes": 5814,
+        "gitBlobSha256": "cf2e1473f2268e9d9a5ed058a516d6bbe564c4a829bd111a9d97a6ecef1cf00f",
+        "raw": {
+          "bytes": 5814,
+          "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-ingress\\docs\\local-kofi-ingress-scope.md",
+          "sha256": "cf2e1473f2268e9d9a5ed058a516d6bbe564c4a829bd111a9d97a6ecef1cf00f"
+        }
+      },
+      "docs/local-kofi-ingress.md": {
+        "gitBlob": "e459f66a5d45f7fdc248920d4c496ebc410370f1",
+        "gitBlobBytes": 5063,
+        "gitBlobSha256": "c11696b13981586fcdcbb8debc6ce372a177cdd097aa976f49b6b20c5bd0aa43",
+        "raw": {
+          "bytes": 5063,
+          "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-ingress\\docs\\local-kofi-ingress.md",
+          "sha256": "c11696b13981586fcdcbb8debc6ce372a177cdd097aa976f49b6b20c5bd0aa43"
+        }
+      },
+      "services/core/build.gradle.kts": {
+        "gitBlob": "3f98e6af0906a9fe3d8ea328d43f92012febd666",
+        "gitBlobBytes": 4826,
+        "gitBlobSha256": "b7f4c155cf93bf00882d80cbdc2d3d1d13cab442f434c7b70c42a066209b9487",
+        "raw": {
+          "bytes": 4928,
+          "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-ingress\\services\\core\\build.gradle.kts",
+          "sha256": "2072f6969517f030dafbda01ffda0e30d2f174531298b6dd3951467abd25513a"
+        }
+      },
+      "services/core/src/generated/.private-kofi-models.owner.json": {
+        "gitBlob": "776b37a5bba786991afd16b2ec10b336f33d1b42",
+        "gitBlobBytes": 853,
+        "gitBlobSha256": "992b4d285fdfbdb7c734c3afca15c0f161a1521a0a6545c44f62b147e76e823d",
+        "raw": {
+          "bytes": 869,
+          "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-ingress\\services\\core\\src\\generated\\.private-kofi-models.owner.json",
+          "sha256": "de284d299b9551bec88e99e4c34be12224ac8c86d84a5e5f5eeb288788514c84"
+        }
+      },
+      "services/core/src/generated/java/com/floating/lyrics/core/supporters/generated/kofi/KofiWebhookPayload.java": {
+        "gitBlob": "36d79f5b007033f7b404f101f9d5d6752a4a3f74",
+        "gitBlobBytes": 15902,
+        "gitBlobSha256": "7996e129ff332afd74822e8b90bb00a181ea304374cff5bcfc6ddd77b801e52f",
+        "raw": {
+          "bytes": 15902,
+          "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-ingress\\services\\core\\src\\generated\\java\\com\\floating\\lyrics\\core\\supporters\\generated\\kofi\\KofiWebhookPayload.java",
+          "sha256": "7996e129ff332afd74822e8b90bb00a181ea304374cff5bcfc6ddd77b801e52f"
+        }
+      },
+      "services/core/src/main/kotlin/com/floating/lyrics/core/supporters/KofiWebhookAdmission.kt": {
+        "gitBlob": "894b4d5303f6fc9873b4004b5e0767e8a54e06cb",
+        "gitBlobBytes": 11464,
+        "gitBlobSha256": "9a3d5db72168cbfd6324ce954b960db4c2afbf1f999378faca9e8560d5b29691",
+        "raw": {
+          "bytes": 11464,
+          "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-ingress\\services\\core\\src\\main\\kotlin\\com\\floating\\lyrics\\core\\supporters\\KofiWebhookAdmission.kt",
+          "sha256": "9a3d5db72168cbfd6324ce954b960db4c2afbf1f999378faca9e8560d5b29691"
+        }
+      },
+      "services/core/src/main/kotlin/com/floating/lyrics/core/supporters/LocalKofiIngressController.kt": {
+        "gitBlob": "ee772d22ea9542116fcdbc5f13bfffd982cd95a7",
+        "gitBlobBytes": 3570,
+        "gitBlobSha256": "c3e63cfcd5457068328a89754c4a78f62ef35903272fb6fc8ec36dfddafb7a0b",
+        "raw": {
+          "bytes": 3570,
+          "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-ingress\\services\\core\\src\\main\\kotlin\\com\\floating\\lyrics\\core\\supporters\\LocalKofiIngressController.kt",
+          "sha256": "c3e63cfcd5457068328a89754c4a78f62ef35903272fb6fc8ec36dfddafb7a0b"
+        }
+      },
+      "services/core/src/test/kotlin/com/floating/lyrics/core/KofiWebhookAdmissionTest.kt": {
+        "gitBlob": "87b1616b468dd1743a2a6358b225c45b7a0ec6f3",
+        "gitBlobBytes": 19756,
+        "gitBlobSha256": "30ae3026fe340beacc79c1780644b109509c502c3c3242ffb9e2642e204b71a1",
+        "raw": {
+          "bytes": 19756,
+          "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-ingress\\services\\core\\src\\test\\kotlin\\com\\floating\\lyrics\\core\\KofiWebhookAdmissionTest.kt",
+          "sha256": "30ae3026fe340beacc79c1780644b109509c502c3c3242ffb9e2642e204b71a1"
+        }
+      },
+      "services/core/src/test/kotlin/com/floating/lyrics/core/KofiWebhookWhitespaceCompatibilityTest.kt": {
+        "gitBlob": "6d2c3d230deb7c558b059f006a630a222e3fdba8",
+        "gitBlobBytes": 4815,
+        "gitBlobSha256": "991d7875a344c37f3d5cbfa8e366c9b25fb447ca04e01266c57eb07b603ee890",
+        "raw": {
+          "bytes": 4815,
+          "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-ingress\\services\\core\\src\\test\\kotlin\\com\\floating\\lyrics\\core\\KofiWebhookWhitespaceCompatibilityTest.kt",
+          "sha256": "991d7875a344c37f3d5cbfa8e366c9b25fb447ca04e01266c57eb07b603ee890"
+        }
+      },
+      "services/core/src/test/kotlin/com/floating/lyrics/core/SupporterKofiIngressGuardsHttpTest.kt": {
+        "gitBlob": "f0d5918c847bdce41a64feaeef23c193896f7446",
+        "gitBlobBytes": 17106,
+        "gitBlobSha256": "9796da5f733dfea90d32cb30cb3fc6cd2499043145ffb09c6eab951c456d135a",
+        "raw": {
+          "bytes": 17106,
+          "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-ingress\\services\\core\\src\\test\\kotlin\\com\\floating\\lyrics\\core\\SupporterKofiIngressGuardsHttpTest.kt",
+          "sha256": "9796da5f733dfea90d32cb30cb3fc6cd2499043145ffb09c6eab951c456d135a"
+        }
+      },
+      "services/core/src/test/kotlin/com/floating/lyrics/core/SupporterKofiIngressHttpTest.kt": {
+        "gitBlob": "adca7b37210ba153b86b7ac225f9e68eb10bc509",
+        "gitBlobBytes": 9203,
+        "gitBlobSha256": "380a29208cd2e7d77e459b95d2765f388ad94f1f865d8606503b461cb1326958",
+        "raw": {
+          "bytes": 9203,
+          "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-ingress\\services\\core\\src\\test\\kotlin\\com\\floating\\lyrics\\core\\SupporterKofiIngressHttpTest.kt",
+          "sha256": "380a29208cd2e7d77e459b95d2765f388ad94f1f865d8606503b461cb1326958"
+        }
+      },
+      "services/core/src/test/kotlin/com/floating/lyrics/core/SupporterKofiIngressReplayHttpTest.kt": {
+        "gitBlob": "ba526f869fa92ec0e94a1006890eec6154666d88",
+        "gitBlobBytes": 17818,
+        "gitBlobSha256": "8a780bc77cbf315d81438b2252c052c0d3ce3ea1e3f185cc355a53f9515958f4",
+        "raw": {
+          "bytes": 17818,
+          "path": "D:\\personal_projects\\aws-migration-299\\worktrees\\supporter-kofi-ingress\\services\\core\\src\\test\\kotlin\\com\\floating\\lyrics\\core\\SupporterKofiIngressReplayHttpTest.kt",
+          "sha256": "8a780bc77cbf315d81438b2252c052c0d3ce3ea1e3f185cc355a53f9515958f4"
+        }
+      }
+    }
+  },
+  "testedCodeHeads": {
+    "app": "36bd2d58121025701295dec6e3704c3b711873e3",
+    "contract": "6aa7ea6c0a1db53fbd7714712fb33191ff8e9bd4",
+    "spring": "b02a699cc0f5fdd45cca4071856a5a1a0f80daa8"
+  },
+  "verification": {
+    "affectedFailed": {
+      "bytes": 3999,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\kofi-affected-tests-01\\receipt.json",
+      "sha256": "b80526d504808acde1ace59ce64ae8f46856c356f97532d17301873cb9309bf9"
+    },
+    "apkReaudit": {
+      "bytes": 6092,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\private-supporters-android-reaudit-02\\receipt.json",
+      "sha256": "35e74fafb87d014422ca056e948f7c14e4fabe67909b910c1cb2b3c41a24bed3"
+    },
+    "backend": {
+      "bytes": 21679,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\backend-final-01\\receipt.json",
+      "sha256": "ead92938ca6c15e60d2507b9bfce44cf70ab883ac1b1221d5db63ec7420eb0f1"
+    },
+    "guardRetry": {
+      "bytes": 1797,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\kofi-guards-retry-01\\receipt.json",
+      "sha256": "ff13f9467ebe4bdee56b7138068ebef35d2694a4a8a92faaafef48c46b3c9594"
+    },
+    "isolatedReplay": {
+      "bytes": 1803,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\recovery-replay-retry-02\\receipt.json",
+      "sha256": "55c28c37e1fbc4b3c5a424adf54547dde152c4daef30ce1ae2e79062d6451117"
+    },
+    "localFailed": {
+      "bytes": 24771,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\local-suite-01\\receipt.json",
+      "sha256": "3fb4bf58767103ff2e3031669c0837198ea781114d1760d6df40e2535e4b231f"
+    },
+    "localRepeat": {
+      "bytes": 24364,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\local-suite-02\\receipt.json",
+      "sha256": "6d3462b20d2452f741d07fa562718d37c003dd084034af66d1fee63e64b7302d"
+    },
+    "localRepeatCleanup": {
+      "bytes": 129873,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\local-suite-02-cleanup-readback.json",
+      "sha256": "31133d6e7dc7d1e65a336675f6f755caf43e4ef26d4b641041fd6ae475cfdf96"
+    },
+    "nativeAudit": {
+      "bytes": 121115,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\reviews\\native-closed-protocol-audit-01.json",
+      "sha256": "c174fa601b6af70a2b81d0bb6a4f5c6cc49002d26657e6d995bb80341fdba28d"
+    },
+    "nativeBackend": {
+      "bytes": 7444,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\native-supporters-backend-01\\receipt.json",
+      "sha256": "760fabd65e52cd9108cc694ce36a6725c33ee33a7fe0cee7366c539f2454692c"
+    },
+    "nativeCleanup": {
+      "bytes": 4463,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\native-cleanup-readback-01.json",
+      "sha256": "8bf3f021b23582c3172179a935b31b431486ce57ca2f169df634dc2d327e5870"
+    },
+    "nativeVisual": {
+      "bytes": 26510,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\native-visual-final-01.json",
+      "sha256": "3d21e4a6f063f4dbd2e2696ecb4bee98dd3912a20da034a08052a0c44ddaf1c8"
+    },
+    "whitespaceGreen": {
+      "bytes": 1757,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\kofi-whitespace-green-01\\receipt.json",
+      "sha256": "69a40940cc766247fd9a3c7c288c2426d9b5d13154c62c60170931eb6858761a"
+    },
+    "whitespaceRed": {
+      "bytes": 1753,
+      "path": "D:\\personal_projects\\aws-migration-299\\artifacts\\kofi-ingress-337-20261204T111707Z\\kofi-whitespace-red-01\\receipt.json",
+      "sha256": "02a2a8725bc4812dc4ee066d6ae658e8fe6dd8227bf9c530a5af143dbdbfecaa"
+    }
+  }
+}
