@@ -15,6 +15,7 @@ import re
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 
 TOOL_FILES = tuple('tools/config_artifact/' + name for name in
@@ -174,6 +175,7 @@ class OwnedJob:
             (name, wintypes.DWORD) for name in ('faults', 'total', 'active', 'terminated')]
 
     def __init__(self):
+        self.resume_deadline = None
         require(os.name == 'nt', 'RELEASE_UNAVAILABLE', 4)
         class Extended(ctypes.Structure):
             _fields_ = [('limits', OwnedJob.Limits), ('io', OwnedJob.Io),
@@ -204,6 +206,8 @@ class OwnedJob:
         require(bool(self.kernel.AssignProcessToJobObject(self.handle, handle)), 'RELEASE_UNAVAILABLE', 4)
         resume = ctypes.WinDLL('ntdll').NtResumeProcess
         resume.argtypes, resume.restype = [wintypes.HANDLE], ctypes.c_long
+        require(self.resume_deadline is None or time.monotonic() < self.resume_deadline,
+                'RELEASE_UNAVAILABLE', 4)
         if activation:
             _activation_may_have_run = True
         require(resume(handle) == 0, 'RELEASE_UNAVAILABLE', 4)
@@ -262,13 +266,23 @@ class Release:
         declaration_bytes = read_bytes(declaration_file, MAX_JSON)
         self.expected_hashes[declaration_file] = hashlib.sha256(declaration_bytes).hexdigest()
         self.declaration = declaration(declaration_bytes)
-        self.artifact = canonical(str(Path(self.declaration['artifactDirectory']) / (self.declaration['artifactSha256'] + '.json')))
-        require(file_ref(self.artifact)['sha256'] == self.declaration['artifactSha256'])
-        artifact_bytes = read_bytes(self.artifact, MAX_ARTIFACT)
-        require(hashlib.sha256(artifact_bytes).hexdigest() == self.declaration['artifactSha256'])
-        self.expected_hashes[self.artifact] = self.declaration['artifactSha256']
-        self.envelope = parse_json(artifact_bytes)
-        require(type(self.envelope) is dict)
+        self.artifact = Path(self.declaration['artifactDirectory']) / (self.declaration['artifactSha256'] + '.json')
+        self.publication_required, self.envelope = False, None
+        try:
+            os.lstat(native(self.artifact))
+        except FileNotFoundError:
+            # Only the exact missing leaf is admitted; a missing/unsafe ancestor is not absence.
+            canonical(str(self.artifact.parent), directory=True)
+            self.publication_required = True
+        else:
+            # Preserve the existing-file validation order and rejection classifications.
+            self.artifact = canonical(str(self.artifact))
+            require(file_ref(self.artifact)['sha256'] == self.declaration['artifactSha256'])
+            artifact_bytes = read_bytes(self.artifact, MAX_ARTIFACT)
+            require(hashlib.sha256(artifact_bytes).hexdigest() == self.declaration['artifactSha256'])
+            self.expected_hashes[self.artifact] = self.declaration['artifactSha256']
+            self.envelope = parse_json(artifact_bytes)
+            require(type(self.envelope) is dict)
         inherited = dict(os.environ)
         self.environment = {}
         for label in ('SystemRoot', 'WINDIR', 'USERPROFILE', 'LOCALAPPDATA', 'APPDATA'):
@@ -289,9 +303,11 @@ class Release:
         self.failure_stage = stage
         directory = self.evidence / stage
         os.mkdir(native(directory))
-        remaining = self.deadline - time.monotonic()
+        admitted = time.monotonic()
+        remaining = self.deadline - admitted
         require(remaining > 0, 'RELEASE_UNAVAILABLE', 4)
         timeout = min(configured_timeout, remaining)
+        stage_deadline = admitted + timeout
         argument_file = None
         if java_arguments is not None:
             require(stage == 'activation' and argv == [str(self.executables['java'])])
@@ -310,19 +326,41 @@ class Release:
         cleanup_failed = False
         try:
             job = OwnedJob()
+            job.resume_deadline = stage_deadline
             with open(native(stdout), 'xb') as output, open(native(stderr), 'xb') as error:
+                timed_out = time.monotonic() >= stage_deadline
+                require(not timed_out, 'RELEASE_UNAVAILABLE', 4)
                 process = subprocess.Popen(argv, cwd=native(self.evidence), env=self.environment,
                     stdin=subprocess.DEVNULL, stdout=output, stderr=error, creationflags=0x00000004)
-                job.attach_and_resume(process, activation=stage == 'activation')
+                # A suspended child cannot run activation after setup consumed its admitted budget.
+                timed_out = time.monotonic() >= stage_deadline
+                require(not timed_out, 'RELEASE_UNAVAILABLE', 4)
                 try:
-                    process.wait(timeout=timeout)
+                    job.attach_and_resume(process, activation=stage == 'activation')
+                except Rejected:
+                    timed_out = time.monotonic() >= stage_deadline
+                    raise
+                try:
+                    process.wait(timeout=max(0.0, stage_deadline - time.monotonic()))
                 except subprocess.TimeoutExpired:
-                    timed_out, forced = True, True
-                    job.terminate()
-                    process.wait(timeout=5)
-                if job.active() != 0:
+                    timed_out = True
+                while not timed_out:
+                    remaining = stage_deadline - time.monotonic()
+                    if remaining <= 0:
+                        timed_out = True
+                        break
+                    children = job.active()
+                    remaining = stage_deadline - time.monotonic()
+                    if remaining <= 0:
+                        timed_out = True
+                        break
+                    if children == 0:
+                        break
+                    time.sleep(min(0.05, remaining))
+                if timed_out:
                     forced = True
                     job.terminate()
+                    process.wait(timeout=5)
                     end = time.monotonic() + 5
                     while job.active() != 0 and time.monotonic() < end:
                         time.sleep(0.05)
@@ -405,20 +443,139 @@ class Release:
             require(file_ref(path)['sha256'] == expected, 'RELEASE_UNAVAILABLE', 4)
         return {'schemaVersion': 1, 'toolCommit': self.inputs['toolCommit'], 'toolBlobs': self.tool_blobs, 'files': files}
 
-    def formal_result(self, output):
+    def formal_result(self, output, artifact=None, envelope=None):
+        artifact = self.artifact if artifact is None else artifact
+        envelope = self.envelope if envelope is None else envelope
         value = exact(parse_json(read_bytes(output, MAX_JSON)), {'artifact', 'sha256', 'schemaSha256', 'source', 'schema'})
         d = self.declaration
-        require(canonical(value['artifact']) == self.artifact and value['sha256'] == d['artifactSha256'] and
+        require(canonical(value['artifact']) == artifact and value['sha256'] == d['artifactSha256'] and
                 value['schemaSha256'] == d['schemaSha256'], 'ARTIFACT_REJECTED', 4)
         source, schema = exact(value['source'], {'commit', 'path', 'sha256'}), exact(value['schema'], {'commit', 'path', 'definition', 'sha256'})
-        require(source == self.envelope.get('source') and schema == self.envelope.get('schema') and
+        require(source == envelope.get('source') and schema == envelope.get('schema') and
                 source['commit'] == d['sourceCommit'] and source['path'] == d['sourcePath'] and
                 type(source['sha256']) is str and DIGEST.fullmatch(source['sha256']) and
                 schema == {'commit': d['schemaCommit'], 'path': 'dtos/runtime_config.yaml',
                            'definition': 'RuntimeConfigResponseDTO', 'sha256': d['schemaSha256']}, 'ARTIFACT_REJECTED', 4)
 
+    def publication_snapshot(self):
+        # Publication chronology is separate from the unchanged thirteen-file normal snapshot.
+        paths = {'inputs': self.inputs_file, 'declaration': self.declaration_file,
+                 'classpath': self.classpath_file, 'wrapper': canonical(str(Path(__file__)))}
+        paths.update(self.executables)
+        paths.update(self.tool_copies)
+        files = {key: file_ref(path) for key, path in paths.items()}
+        require(len(files) == 12, 'RELEASE_UNAVAILABLE', 4)
+        for path, expected in self.expected_hashes.items():
+            require(file_ref(path)['sha256'] == expected, 'RELEASE_UNAVAILABLE', 4)
+        return {'schemaVersion': 1, 'toolCommit': self.inputs['toolCommit'], 'toolBlobs': self.tool_blobs, 'files': files}
+
+    def publish(self, project):
+        self.failure_stage = 'publication'
+        before, after, candidate, candidate_ref, target_ref = None, None, None, None, None
+        candidate_bytes, envelope, link_result, fsynced, link_completed = None, None, None, None, None
+        build_validated, verify_validated, published, stable = False, False, False, False
+        publication_may_have_occurred = False
+        started = utc()
+        try:
+            before = self.publication_snapshot()
+            save(self.evidence / 'publication-inputs-before.json', before)
+            parent = canonical(str(self.artifact.parent), directory=True)
+            private = canonical(str(ordinary(tempfile.mkdtemp(prefix='.p-', dir=native(parent)))), directory=True)
+            candidate = private / self.artifact.name
+            d = self.declaration
+            common = [str(self.executables['uv']), 'run', '--frozen', '--offline', '--no-env-file', '--no-config',
+                      '--no-python-downloads', '--no-managed-python', '--no-build', '--project', native(project),
+                      '--python', str(self.executables['python']), 'python', native(project / 'config_artifact.py')]
+            code, output = self.run('publication-build', common + ['build', '--config-repo', str(self.repositories['configRepo']),
+                '--config-commit', d['sourceCommit'], '--config-path', d['sourcePath'], '--schema-repo', str(self.repositories['schemaRepo']),
+                '--schema-commit', d['schemaCommit'], '--output-dir', native(private)], 30)
+            require(code == 0, 'ARTIFACT_REJECTED', 4)
+            candidate = canonical(str(candidate))
+            candidate_bytes = read_bytes(candidate, MAX_ARTIFACT)
+            require(hashlib.sha256(candidate_bytes).hexdigest() == d['artifactSha256'], 'ARTIFACT_REJECTED', 4)
+            envelope = exact(parse_json(candidate_bytes), {'formatVersion', 'source', 'schema', 'configurationBase64'})
+            require(type(envelope['formatVersion']) is int and envelope['formatVersion'] == 1 and
+                    type(envelope['configurationBase64']) is str, 'ARTIFACT_REJECTED', 4)
+            self.formal_result(output, candidate, envelope)
+            candidate_ref = file_ref(candidate)
+            build_validated = True
+            require(self.publication_snapshot() == before, 'RELEASE_UNAVAILABLE', 4)
+            code, output = self.run('publication-verify', common + ['verify', '--artifact', native(candidate),
+                '--expected-sha256', d['artifactSha256'], '--expected-schema-sha256', d['schemaSha256'],
+                '--config-repo', str(self.repositories['configRepo']), '--schema-repo', str(self.repositories['schemaRepo'])], 30)
+            require(code == 0, 'ARTIFACT_REJECTED', 4)
+            self.formal_result(output, candidate, envelope)
+            require(file_ref(candidate) == candidate_ref and read_bytes(candidate, MAX_ARTIFACT) == candidate_bytes,
+                    'ARTIFACT_REJECTED', 4)
+            verify_validated = True
+            require(self.publication_snapshot() == before, 'RELEASE_UNAVAILABLE', 4)
+            self.failure_stage = 'publication'
+            canonical(str(parent), directory=True)
+            canonical(str(private), directory=True)
+            canonical(str(candidate))
+            # Open without truncation and flush the same complete file before exposing any final name.
+            with open(native(candidate), 'r+b', buffering=0) as stream:
+                observed = os.fstat(stream.fileno())
+                require(stat.S_ISREG(observed.st_mode) and observed.st_size == len(candidate_bytes) and
+                        stream.read(MAX_ARTIFACT + 1) == candidate_bytes, 'ARTIFACT_REJECTED', 4)
+                stream.flush()
+                os.fsync(stream.fileno())
+                require(os.path.samestat(observed, os.stat(native(candidate), follow_symlinks=False)),
+                        'RELEASE_UNAVAILABLE', 4)
+            fsynced = utc()
+            canonical(str(parent), directory=True)
+            canonical(str(candidate))
+            require(file_ref(candidate) == candidate_ref, 'ARTIFACT_REJECTED', 4)
+            # Once link creation is attempted, failure cannot prove that no final name appeared.
+            publication_may_have_occurred = True
+            try:
+                # The only publication mutation: same-volume, exclusive, complete-file hard link.
+                os.link(native(candidate), native(self.artifact), follow_symlinks=False)
+                link_result = 'HARD_LINK_CREATED'
+            except FileExistsError:
+                # A concurrent complete publisher may win; never replace or repair its target.
+                link_result = 'EXISTING_TARGET_COLLISION'
+            link_completed = utc()
+            self.artifact = canonical(str(self.artifact))
+            target_bytes = read_bytes(self.artifact, MAX_ARTIFACT)
+            require(target_bytes == candidate_bytes and hashlib.sha256(target_bytes).hexdigest() == d['artifactSha256'],
+                    'ARTIFACT_REJECTED', 4)
+            target_ref = file_ref(self.artifact)
+            require(target_ref['sha256'] == d['artifactSha256'], 'ARTIFACT_REJECTED', 4)
+            if link_result == 'HARD_LINK_CREATED':
+                require(os.path.samestat(os.stat(native(candidate), follow_symlinks=False),
+                                         os.stat(native(self.artifact), follow_symlinks=False)), 'RELEASE_UNAVAILABLE', 4)
+            published = True
+        finally:
+            try:
+                after = self.publication_snapshot()
+                save(self.evidence / 'publication-inputs-after.json', after)
+                stable = before is not None and after == before
+            finally:
+                stages = {name: file_ref(self.evidence / stage / 'receipt.json')
+                          for name, stage in (('build', 'publication-build'), ('verify', 'publication-verify'))
+                          if os.path.isfile(native(self.evidence / stage / 'receipt.json'))}
+                save(self.evidence / 'publication-receipt.json', {
+                    'schemaVersion': 1, 'outcome': ('PUBLISHED' if published and stable else
+                        'PUBLICATION_UNCONFIRMED' if publication_may_have_occurred else 'NOT_PUBLISHED'),
+                    'publicationMayHaveOccurred': publication_may_have_occurred,
+                    'startedUtc': started, 'endedUtc': utc(), 'missingAtAdmission': True,
+                    'candidate': candidate_ref, 'target': target_ref, 'candidateFsyncedUtc': fsynced,
+                    'publicationLinkCompletedUtc': link_completed,
+                    'linkResult': link_result, 'buildValidated': build_validated, 'verifyValidated': verify_validated,
+                    'inputsStable': stable, 'stages': stages,
+                    'inputsBefore': file_ref(self.evidence / 'publication-inputs-before.json') if before is not None else None,
+                    'inputsAfter': file_ref(self.evidence / 'publication-inputs-after.json') if after is not None else None,
+                    'qualification': 'IMMUTABLE_LOCAL_FILE_PUBLICATION_NOT_AN_ACTIVATION_ACKNOWLEDGEMENT',
+                })
+            require(stable, 'RELEASE_UNAVAILABLE', 4)
+        self.expected_hashes[self.artifact] = self.declaration['artifactSha256']
+        self.envelope = envelope
+
     def execute(self):
         project = self.materialize()
+        if self.publication_required:
+            self.publish(project)
         self.before = self.snapshot()
         save(self.evidence / 'inputs-before.json', self.before)
         d = self.declaration
