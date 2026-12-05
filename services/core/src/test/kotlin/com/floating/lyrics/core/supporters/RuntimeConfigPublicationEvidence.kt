@@ -18,6 +18,7 @@ import tools.jackson.databind.json.JsonMapper
 internal object RuntimeConfigPublicationEvidence {
     fun assertPublished(result: RuntimeConfigFormalReleaseTestProcess.Result, artifactSha256: String,
                         schemaSha256: String, sourceCommit: String, schemaCommit: String) {
+        val wrapperCommand = RuntimeConfigFormalReleaseTestProcess.assertNormalTransport(result)
         RuntimeConfigFormalReleaseTestProcess.assertFormalPrerequisites(
             result, artifactSha256, schemaSha256, sourceCommit, schemaCommit)
         require(result.exit == 0 && string(result.body, "outcome") == "CONFIRMED")
@@ -33,7 +34,10 @@ internal object RuntimeConfigPublicationEvidence {
         val tool = reference(normalFiles.getValue("tools/config_artifact/config_artifact.py"))
         val selectedUv = reference(normalFiles.getValue("uv"))
         val selectedPython = reference(normalFiles.getValue("python"))
-        val transport = read(result.artifacts.resolve("process-receipt.json"))
+        val controllerTransport = read(result.artifacts.resolve("process-receipt.json"))
+        val ownedJob = read(reference(controllerTransport.get("jobReceipt"), result.jobReceipt))
+        require(long(ownedJob, "wrapperPid") == result.wrapperPid && long(ownedJob, "wrapperExitCode") == result.exit.toLong() &&
+            read(reference(ownedJob.get("command"), result.artifacts.resolve("wrapper-command.json"))) == wrapperCommand)
         val publication = obj(read(evidence.resolve("publication-receipt.json")), publicationFields)
         require(long(publication, "schemaVersion") == 1L && string(publication, "outcome") == "PUBLISHED" &&
             string(publication, "qualification") == "IMMUTABLE_LOCAL_FILE_PUBLICATION_NOT_AN_ACTIVATION_ACKNOWLEDGEMENT")
@@ -68,20 +72,20 @@ internal object RuntimeConfigPublicationEvidence {
         val common = listOf(selectedUv.toString(), "run", "--frozen", "--offline", "--no-env-file", "--no-config",
             "--no-python-downloads", "--no-managed-python", "--no-build", "--project", tool.parent.toString(),
             "--python", selectedPython.toString(), "python", tool.toString())
-        val build = stage(stages.get("build"), "publication-build", evidence, long(transport, "pid"), candidate,
+        val build = stage(stages.get("build"), "publication-build", evidence, result.wrapperPid, long(controllerTransport, "pid"), candidate,
             artifactSha256, schemaSha256, envelope, common + listOf("build", "--config-repo", string(inputs, "configRepo"),
                 "--config-commit", sourceCommit, "--config-path", string(declaration, "sourcePath"),
                 "--schema-repo", string(inputs, "schemaRepo"), "--schema-commit", schemaCommit,
                 "--output-dir", candidate.parent.toString()))
-        val verify = stage(stages.get("verify"), "publication-verify", evidence, long(transport, "pid"), candidate,
+        val verify = stage(stages.get("verify"), "publication-verify", evidence, result.wrapperPid, long(controllerTransport, "pid"), candidate,
             artifactSha256, schemaSha256, envelope, common + listOf("verify", "--artifact", candidate.toString(),
                 "--expected-sha256", artifactSha256, "--expected-schema-sha256", schemaSha256,
                 "--config-repo", string(inputs, "configRepo"), "--schema-repo", string(inputs, "schemaRepo")))
         val normalBuild = read(reference(normal.get("stages").get("formalBuild"), evidence.resolve("formal-build/receipt.json")))
-        val order = listOf(instant(transport, "startedUtc"), instant(publication, "startedUtc"), build.started,
+        val order = listOf(instant(ownedJob, "startedUtc"), instant(publication, "startedUtc"), build.started,
             build.ended, verify.started, verify.ended, instant(publication, "candidateFsyncedUtc"),
             instant(publication, "publicationLinkCompletedUtc"), instant(publication, "endedUtc"),
-            instant(normalBuild, "startedUtc"))
+            instant(normalBuild, "startedUtc"), instant(normalBuild, "endedUtc"), instant(ownedJob, "endedUtc"))
         require(order.zipWithNext().all { (earlier, later) -> !later.isBefore(earlier) }) {
             "Actual publication build/verify, fsync, hard link and completion must precede the normal formal build."
         }
@@ -89,12 +93,13 @@ internal object RuntimeConfigPublicationEvidence {
 
     private data class Stage(val started: Instant, val ended: Instant)
 
-    private fun stage(ref: JsonNode, name: String, evidence: Path, wrapperPid: Long, candidate: Path,
+    private fun stage(ref: JsonNode, name: String, evidence: Path, wrapperPid: Long, controllerPid: Long, candidate: Path,
                       artifactSha256: String, schemaSha256: String, envelope: JsonNode, argv: List<String>): Stage {
         val directory = canonical(evidence.resolve(name), directory = true)
         val receipt = obj(read(reference(ref, directory.resolve("receipt.json"))), stageFields)
         require(long(receipt, "schemaVersion") == 1L && string(receipt, "stage") == name &&
-            long(receipt, "pid") > 0 && long(receipt, "pid") != wrapperPid && long(receipt, "exitCode") == 0L &&
+            long(receipt, "pid") > 0 && long(receipt, "pid") != wrapperPid && long(receipt, "pid") != controllerPid &&
+            long(receipt, "exitCode") == 0L &&
             long(receipt, "jobActiveProcesses") == 0L)
         for (flag in listOf("timedOut", "forcedStop", "processAlive", "cleanupFailed")) require(!bool(receipt, flag)) {
             "Actual $name did not finish normally: $flag."

@@ -27,18 +27,26 @@ internal object RuntimeConfigUnconfirmedEvidence {
     ) {
         require(result.exit == 2 && result.stdout == "{\"outcome\":\"UNCONFIRMED\"}\n")
         require(result.body == oneObject(result.stdout))
+        val command = RuntimeConfigFormalReleaseTestProcess.assertNormalTransport(result)
         val transport = obj(read(result.artifacts.resolve("process-receipt.json")))
-        require(long(transport, "schemaVersion") == 1L && bool(transport, "setupComplete") && long(transport, "pid") > 0 &&
-            long(transport, "exitCode") == 2L && !bool(transport, "timedOut") && !bool(transport, "forcedStop") &&
+        require(long(transport, "schemaVersion") == 2L && string(transport, "role") == "JAVA_PRIVATE_TEST_CONTROLLER_PROCESS" &&
+            bool(transport, "setupComplete") && long(transport, "pid") > 0 && result.controllerExit == 0 &&
+            long(transport, "exitCode") == result.controllerExit.toLong() && !bool(transport, "timedOut") && !bool(transport, "forcedStop") &&
             !bool(transport, "processAlive") && transport.get("cleanupFailureType").isNull)
-        require(transport.get("ownedProcesses").values().all { !bool(it, "processAlive") && long(it, "pid") > 0 })
-        require(text(ref(transport.get("stdout"), result.artifacts.resolve("stdout.log"))) == result.stdout)
-        require(text(ref(transport.get("stderr"), result.artifacts.resolve("stderr.log"))) == result.stderr)
-        val command = read(ref(transport.get("command"), result.artifacts.resolve("process-command.json")))
-        require(long(command, "schemaVersion") == 1L && long(command, "configuredTimeoutSeconds") == 240L &&
+        val ownedJob = obj(read(ref(transport.get("jobReceipt"), result.jobReceipt)))
+        require(long(ownedJob, "schemaVersion") == 1L && string(ownedJob, "role") == "PRIVATE_TEST_OUTER_JOB" &&
+            string(ownedJob, "outcome") == "NORMAL" && long(ownedJob, "controllerPid") == long(transport, "pid") &&
+            long(ownedJob, "wrapperPid") == result.wrapperPid && result.wrapperPid > 0 &&
+            result.wrapperPid != long(transport, "pid") && long(ownedJob, "wrapperExitCode") == 2L)
+        require(text(ref(transport.get("wrapperStdout"), result.artifacts.resolve("stdout.log"))) == result.stdout)
+        require(text(ref(transport.get("wrapperStderr"), result.artifacts.resolve("stderr.log"))) == result.stderr)
+        val controllerCommand = read(ref(transport.get("command"), result.artifacts.resolve("process-command.json")))
+        require(long(controllerCommand, "schemaVersion") == 2L && string(controllerCommand, "role") == "JAVA_TO_PRIVATE_TEST_CONTROLLER")
+        require(long(command, "schemaVersion") == 1L && string(command, "role") == "WRAPPER_COMMAND_FOR_PRIVATE_TEST_JOB" &&
+            long(command, "configuredTimeoutSeconds") == 240L &&
             path(string(command, "cwd"), directory = true) == result.artifacts)
         val manifestFile = path(checkNotNull(System.getProperty("local.config.release.inputs")))
-        require(ref(command.get("testManifest")) == manifestFile)
+        require(ref(controllerCommand.get("testManifest")) == manifestFile)
         val manifest = obj(read(manifestFile), setOf("formatVersion", "wrapper", "operatorInputs"))
         require(long(manifest, "formatVersion") == 1L)
         val inputsFile = ref(command.get("inputsFile"))
@@ -97,17 +105,18 @@ internal object RuntimeConfigUnconfirmedEvidence {
             require(HexFormat.of().formatHex(digest.digest(raw)) == id)
         }
         val stages = obj(top.get("stages"), setOf("formalBuild", "formalVerify", "activation"))
-        var previousEnd = Instant.parse(string(transport, "startedUtc"))
+        var previousEnd = Instant.parse(string(ownedJob, "startedUtc"))
         for ((key, stage, cap) in listOf(Triple("formalBuild", "formal-build", 30), Triple("formalVerify", "formal-verify", 30),
             Triple("activation", "activation", 25))) {
             val directory = result.operatorEvidence.resolve(stage)
             val receipt = obj(read(ref(stages.get(key), directory.resolve("receipt.json"))), stageFields)
             require(long(receipt, "schemaVersion") == 1L && string(receipt, "stage") == stage && long(receipt, "pid") > 0 &&
-                long(receipt, "pid") != long(transport, "pid") && !bool(receipt, "timedOut") && !bool(receipt, "forcedStop") &&
+                long(receipt, "pid") != result.wrapperPid && long(receipt, "pid") != long(transport, "pid") &&
+                !bool(receipt, "timedOut") && !bool(receipt, "forcedStop") &&
                 !bool(receipt, "processAlive") && long(receipt, "jobActiveProcesses") == 0L && !bool(receipt, "cleanupFailed"))
             val began = Instant.parse(string(receipt, "startedUtc"))
             val ended = Instant.parse(string(receipt, "endedUtc"))
-            require(!began.isBefore(previousEnd) && !ended.isBefore(began) && !ended.isAfter(Instant.parse(string(transport, "endedUtc"))))
+            require(!began.isBefore(previousEnd) && !ended.isBefore(began) && !ended.isAfter(Instant.parse(string(ownedJob, "endedUtc"))))
             previousEnd = ended
             val executed = obj(read(ref(receipt.get("command"), directory.resolve("command.json"))),
                 setOf("schemaVersion", "stage", "argv", "cwd", "configuredTimeoutSeconds", "timeoutSeconds") +

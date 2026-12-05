@@ -25,9 +25,16 @@ internal object RuntimeConfigFormalReleaseTestProcess {
         val stderr: String,
         val artifacts: Path,
         val operatorEvidence: Path,
+        val controllerExit: Int,
+        val wrapperPid: Long,
+        val jobReceipt: Path,
     )
 
     fun release(directory: Path, declarationFile: Path): Result {
+        val admitted = Instant.now()
+        val admissionNanos = System.nanoTime()
+        val deadlineNanos = admissionNanos + SECONDS.toNanos(outerTimeoutSeconds)
+        fun remainingNanos(): Long = deadlineNanos - System.nanoTime()
         val scratch = canonicalDirectory(inputPath(checkNotNull(System.getenv("TMPDIR")) {
             "Root must select explicit owned scratch; there is no default temporary directory."
         }))
@@ -35,13 +42,17 @@ internal object RuntimeConfigFormalReleaseTestProcess {
         require(!samePath(parent, scratch) && within(parent, scratch)) { "Release evidence must use the explicit owned scratch." }
         val run = Files.createDirectory(parent.resolve("p")).toRealPath()
         val operatorEvidence = run.resolve("e")
+        val jobEvidence = Files.createDirectory(run.resolve("j")).toRealPath()
         val temporary = Files.createDirectory(run.resolve("t")).toRealPath()
         val stdoutFile = Files.createFile(run.resolve("stdout.log"))
         val stderrFile = Files.createFile(run.resolve("stderr.log"))
+        val controllerStdout = Files.createFile(run.resolve("controller.stdout.log"))
+        val controllerStderr = Files.createFile(run.resolve("controller.stderr.log"))
         val commandFile = run.resolve("process-command.json")
+        val wrapperCommandFile = run.resolve("wrapper-command.json")
         val receiptFile = run.resolve("process-receipt.json")
-        val owned = linkedSetOf<ProcessHandle>()
-        val attempted = Instant.now()
+        val observed = linkedSetOf<ProcessHandle>()
+        val observations = linkedMapOf<ProcessHandle, HandleObservation>()
         var started: Instant? = null
         var process: Process? = null
         var timedOut = false
@@ -49,6 +60,7 @@ internal object RuntimeConfigFormalReleaseTestProcess {
         var setupComplete = false
         var failureType: String? = null
         var cleanupFailure: Throwable? = null
+        val rootActions = mutableListOf<Map<String, Any?>>()
         try {
             val manifest = canonicalFile(inputPath(checkNotNull(System.getProperty("local.config.release.inputs")) {
                 "Root must supply local.config.release.inputs; the formal workflow must not skip missing inputs."
@@ -56,6 +68,8 @@ internal object RuntimeConfigFormalReleaseTestProcess {
             val outer = objectWith(readJson(manifest), setOf("formatVersion", "wrapper", "operatorInputs"))
             versionOne(outer, "formatVersion")
             val wrapper = pinnedFile(outer.get("wrapper"))
+            val controller = canonicalFile(wrapper.parent.resolve("local-runtime-config-test-transport.py"))
+            require(sha256(controller) == privateControllerSha256) { "Private TEST controller bytes differ from the source pin." }
             val operator = objectWith(outer.get("operatorInputs"), operatorKeys)
             versionOne(operator, "formatVersion")
             executableNames.forEach { pinnedFile(operator.get(it)) }
@@ -73,11 +87,13 @@ internal object RuntimeConfigFormalReleaseTestProcess {
             val inputs = (operator as ObjectNode).deepCopy()
                 .put("classpathFile", classpathFile.toString()).put("classpathSha256", sha256(classpathFile))
             writeJson(inputsFile, inputs)
-            val argv = listOf(text(operator.get("python"), "path"), "-I", "-X", "utf8", text(outer.get("wrapper"), "path"), "release-synthetic",
+            val wrapperArgv = listOf(python.toString(), "-I", "-X", "utf8", wrapper.toString(), "release-synthetic",
                 "--synthetic-local-only", "--inputs-file", inputsFile.toString(),
                 "--declaration-file", declaration.toString(), "--evidence-directory", operatorEvidence.toString())
-            val builder = ProcessBuilder(argv).directory(run.toFile())
-                .redirectOutput(stdoutFile.toFile()).redirectError(stderrFile.toFile())
+            val controllerArgv = listOf(python.toString(), "-I", "-X", "utf8", controller.toString(),
+                "--command-file", wrapperCommandFile.toString(), "--evidence-directory", jobEvidence.toString())
+            val builder = ProcessBuilder(controllerArgv).directory(run.toFile())
+                .redirectOutput(controllerStdout.toFile()).redirectError(controllerStderr.toFile())
             val environment = builder.environment()
             val preserved = linkedMapOf<String, String>()
             for (key in listOf("SystemRoot", "WINDIR", "USERPROFILE", "LOCALAPPDATA", "APPDATA")) {
@@ -90,73 +106,121 @@ internal object RuntimeConfigFormalReleaseTestProcess {
             environment["TEMP"] = temporary.toString()
             environment["TMP"] = temporary.toString()
             environment["TMPDIR"] = temporary.toString()
-            writeJson(commandFile, linkedMapOf(
-                "schemaVersion" to 1, "argv" to argv, "cwd" to run.toString(),
-                "configuredTimeoutSeconds" to outerTimeoutSeconds,
-                "environmentKeys" to environment.keys.sorted(),
-                "testManifest" to fileRef(manifest), "wrapper" to fileRef(wrapper), "python" to fileRef(python),
-                "inputsFile" to fileRef(inputsFile), "classpathFile" to fileRef(classpathFile),
-                "declarationFile" to fileRef(declaration), "temporaryDirectory" to temporary.toString(),
-                "operatorEvidence" to operatorEvidence.toString(),
+            val remainingAtCommand = remainingNanos()
+            if (remainingAtCommand <= 0) timedOut = true
+            check(!timedOut) { "The original transport admission budget expired during setup." }
+            writeJson(wrapperCommandFile, linkedMapOf(
+                "schemaVersion" to 1, "role" to "WRAPPER_COMMAND_FOR_PRIVATE_TEST_JOB", "argv" to wrapperArgv,
+                "cwd" to run.toString(), "configuredTimeoutSeconds" to outerTimeoutSeconds,
+                "admittedUtc" to admitted.toString(), "deadlineUtc" to admitted.plusSeconds(outerTimeoutSeconds).toString(),
+                "remainingBudgetNanos" to remainingAtCommand, "environmentKeys" to environment.keys.sorted(),
+                "wrapper" to fileRef(wrapper), "python" to fileRef(python), "controller" to fileRef(controller),
+                "inputsFile" to fileRef(inputsFile), "classpathFile" to fileRef(classpathFile), "declarationFile" to fileRef(declaration),
+                "temporaryDirectory" to temporary.toString(), "operatorEvidence" to operatorEvidence.toString(),
+                "stdout" to stdoutFile.toString(), "stderr" to stderrFile.toString(),
             ))
+            writeJson(commandFile, linkedMapOf(
+                "schemaVersion" to 2, "role" to "JAVA_TO_PRIVATE_TEST_CONTROLLER", "argv" to controllerArgv,
+                "cwd" to run.toString(), "configuredTimeoutSeconds" to outerTimeoutSeconds,
+                "admittedUtc" to admitted.toString(), "deadlineUtc" to admitted.plusSeconds(outerTimeoutSeconds).toString(),
+                "admissionMonotonicNanos" to admissionNanos, "deadlineMonotonicNanos" to deadlineNanos,
+                "environmentKeys" to environment.keys.sorted(), "testManifest" to fileRef(manifest),
+                "controller" to fileRef(controller), "python" to fileRef(python), "wrapperCommand" to fileRef(wrapperCommandFile),
+            ))
+            if (remainingNanos() <= 0) timedOut = true
+            check(!timedOut) { "Original transport budget expired before controller creation." }
             started = Instant.now()
             val child = builder.start()
             process = child
-            owned.add(child.toHandle())
+            observed.add(child.toHandle())
             setupComplete = true
             child.outputStream.close()
-            val deadline = System.nanoTime() + SECONDS.toNanos(outerTimeoutSeconds)
             while (true) {
-                retainDescendants(owned)
-                val remaining = deadline - System.nanoTime()
-                if (remaining <= 0) {
-                    timedOut = child.isAlive
+                retainDescendants(observed, observations, "CONTROLLER_RUNNING")
+                val remaining = remainingNanos()
+                if (remaining <= 0) { timedOut = true; break }
+                if (child.waitFor(minOf(100L, maxOf(1L, remaining / 1_000_000L)), MILLISECONDS)) {
+                    timedOut = remainingNanos() <= 0
+                    rootActions.add(linkedMapOf("kind" to "EXACT_CONTROLLER_EXIT_OBSERVED", "pid" to child.pid(),
+                        "utc" to Instant.now().toString(), "monotonicNanos" to System.nanoTime(), "exitCode" to child.exitValue()))
                     break
                 }
-                if (child.waitFor(minOf(100L, maxOf(1L, remaining / 1_000_000L)), MILLISECONDS)) break
             }
         } catch (failure: Throwable) {
             failureType = failure.javaClass.name
             throw failure
         } finally {
             try {
-                retainDescendants(owned)
-                val alive = owned.filter { it.isAlive }
-                if (alive.isNotEmpty()) {
+                val child = process
+                // Never use a sampled ProcessHandle/PID as control authority. ProcessImpl retains this exact native handle.
+                if (child?.isAlive == true) {
                     forced = true
-                    // Only retained handles descended from the process created above are eligible.
-                    alive.asReversed().forEach { if (it.isAlive) it.destroyForcibly() }
-                    val cleanupDeadline = System.nanoTime() + SECONDS.toNanos(5)
-                    alive.forEach { handle ->
-                        val remaining = cleanupDeadline - System.nanoTime()
-                        if (handle.isAlive && remaining > 0) handle.onExit().get(remaining, java.util.concurrent.TimeUnit.NANOSECONDS)
-                    }
+                    rootActions.add(linkedMapOf("kind" to "EXACT_CONTROLLER_FORCE_ATTEMPT", "pid" to child.pid(),
+                        "utc" to Instant.now().toString(), "monotonicNanos" to System.nanoTime(), "authority" to "ORIGINAL_PROCESS_OBJECT"))
+                    child.destroyForcibly()
+                    check(child.waitFor(5, SECONDS)) { "Exact controller Process cleanup remains unconfirmed." }
+                    rootActions.add(linkedMapOf("kind" to "EXACT_CONTROLLER_EXIT_AFTER_FORCE", "pid" to child.pid(),
+                        "utc" to Instant.now().toString(), "monotonicNanos" to System.nanoTime(), "exitCode" to child.exitValue()))
                 }
             } catch (failure: Throwable) {
                 cleanupFailure = failure
             } finally {
+                try { retainDescendants(observed, observations, "CONTROLLER_FINAL_OBSERVATION") }
+                catch (failure: Throwable) { if (cleanupFailure == null) cleanupFailure = failure }
                 val child = process
+                timedOut = timedOut || remainingNanos() <= 0
                 val receipt = linkedMapOf<String, Any?>(
-                    "schemaVersion" to 1, "attemptedUtc" to attempted.toString(),
+                    "schemaVersion" to 2, "role" to "JAVA_PRIVATE_TEST_CONTROLLER_PROCESS",
+                    "attemptedUtc" to admitted.toString(), "admittedUtc" to admitted.toString(),
                     "startedUtc" to started?.toString(), "endedUtc" to Instant.now().toString(),
-                    "deadlineUtc" to started?.plusSeconds(outerTimeoutSeconds)?.toString(),
-                    "configuredTimeoutSeconds" to outerTimeoutSeconds, "setupComplete" to setupComplete,
-                    "pid" to child?.pid(), "exitCode" to child?.takeUnless { it.isAlive }?.exitValue(),
+                    "deadlineUtc" to admitted.plusSeconds(outerTimeoutSeconds).toString(),
+                    "admissionMonotonicNanos" to admissionNanos, "deadlineMonotonicNanos" to deadlineNanos,
+                    "endedMonotonicNanos" to System.nanoTime(), "configuredTimeoutSeconds" to outerTimeoutSeconds,
+                    "endedMonotonicNanosScope" to "CONTROLLER_CLEANUP_RECEIPT_ASSEMBLY_ONLY_NOT_RELEASE_ACCEPTANCE",
+                    "setupComplete" to setupComplete, "pid" to child?.pid(),
+                    "exitCode" to child?.takeUnless { it.isAlive }?.exitValue(),
                     "timedOut" to timedOut, "forcedStop" to forced, "processAlive" to (child?.isAlive ?: false),
-                    "ownedProcesses" to owned.map { linkedMapOf("pid" to it.pid(), "processAlive" to it.isAlive) },
-                    "stdout" to fileRef(stdoutFile), "stderr" to fileRef(stderrFile),
+                    "sampledProcessHandleControl" to false, "processControlAuthority" to "ORIGINAL_CONTROLLER_PROCESS_OBJECT_ONLY",
+                    "observedProcesses" to observations.values.map { it.last },
+                    "observationalInventory" to observations.values.map { it.evidence() }, "rootActions" to rootActions,
+                    "observationalInventoryIsNotJobMembershipOrTerminationAuthority" to true,
+                    "stdout" to fileRef(controllerStdout), "stderr" to fileRef(controllerStderr),
+                    "wrapperStdout" to fileRef(stdoutFile), "wrapperStderr" to fileRef(stderrFile),
                     "failureType" to failureType, "cleanupFailureType" to cleanupFailure?.javaClass?.name,
                 )
                 if (Files.exists(commandFile, NOFOLLOW_LINKS)) receipt["command"] = fileRef(commandFile)
+                if (Files.exists(jobEvidence.resolve("job-receipt.json"), NOFOLLOW_LINKS)) receipt["jobReceipt"] = fileRef(jobEvidence.resolve("job-receipt.json"))
                 writeJson(receiptFile, receipt)
             }
         }
-        check(setupComplete && !timedOut && !forced && process?.isAlive == false && owned.none { it.isAlive } && cleanupFailure == null) {
-            "Formal-release setup, deadline or cleanup failure is not behavioral RED; retained evidence: $run"
+        check(setupComplete && !timedOut && !forced && process?.isAlive == false && cleanupFailure == null) {
+            "Private-controller setup, deadline or cleanup failure is not behavioral RED; retained evidence: $run"
         }
+        val jobReceipt = canonicalFile(jobEvidence.resolve("job-receipt.json"))
+        val job = readJson(jobReceipt)
+        require(text(job, "outcome") == "NORMAL" && integer(job, "wrapperExitCode") in Int.MIN_VALUE.toLong()..Int.MAX_VALUE.toLong())
         val output = Files.readString(stdoutFile, UTF_8)
         val error = Files.readString(stderrFile, UTF_8)
-        return Result(checkNotNull(process).exitValue(), oneObjectLine(output), output, error, run, operatorEvidence)
+        val result = Result(integer(job, "wrapperExitCode").toInt(), oneObjectLine(output), output, error, run, operatorEvidence,
+            checkNotNull(process).exitValue(), integer(job, "wrapperPid"), jobReceipt)
+        assertNormalTransport(result)
+        // Receipt hashing/writing and all Result/evidence validation consume the original admission budget too.
+        // The earlier cleanup receipt deliberately does not claim to timestamp this later return boundary.
+        val returnGuardNanos = System.nanoTime()
+        if (deadlineNanos - returnGuardNanos <= 0) {
+            writeJson(run.resolve("post-validation-expiry.json"), linkedMapOf(
+                "schemaVersion" to 1, "role" to "JAVA_PRIVATE_TEST_POST_VALIDATION_EXPIRY", "outcome" to "FAILED",
+                "reason" to "ORIGINAL_ADMITTED_BUDGET_EXPIRED_AFTER_FINAL_VALIDATION",
+                "admittedUtc" to admitted.toString(), "deadlineUtc" to admitted.plusSeconds(outerTimeoutSeconds).toString(),
+                "configuredTimeoutSeconds" to outerTimeoutSeconds, "admissionMonotonicNanos" to admissionNanos,
+                "deadlineMonotonicNanos" to deadlineNanos, "observedMonotonicNanos" to returnGuardNanos,
+                "observedUtc" to Instant.now().toString(), "processReceipt" to fileRef(receiptFile), "jobReceipt" to fileRef(jobReceipt),
+                "validatedControllerJobCompletedNormally" to true, "earlierCleanupReceiptRewritten" to false,
+                "extraExecutionAllowanceGranted" to false,
+            ))
+            error("Original transport budget expired after final validation; retained expiry evidence: $run")
+        }
+        return result
     }
 
     /** Must precede the workflow's expected exit-0 assertion, including at the honest unavailable RED. */
@@ -170,14 +234,8 @@ internal object RuntimeConfigFormalReleaseTestProcess {
         require(digest.matches(artifactSha256) && digest.matches(schemaSha256))
         require(commit.matches(sourceCommit) && commit.matches(schemaCommit))
         val transport = readJson(canonicalFile(result.artifacts.resolve("process-receipt.json")))
-        versionOne(transport, "schemaVersion")
-        require(truth(transport, "setupComplete") && !truth(transport, "timedOut") &&
-            !truth(transport, "forcedStop") && !truth(transport, "processAlive")) { "Transport did not finish normally." }
-        require(integer(transport, "pid") > 0 && integer(transport, "exitCode") == result.exit.toLong())
-        require(Files.readString(referencedFile(transport.get("stdout"), result.artifacts.resolve("stdout.log")), UTF_8) == result.stdout &&
-            Files.readString(referencedFile(transport.get("stderr"), result.artifacts.resolve("stderr.log")), UTF_8) == result.stderr &&
-            oneObjectLine(result.stdout) == result.body)
-        val command = readJson(referencedFile(transport.get("command"), result.artifacts.resolve("process-command.json")))
+        val command = assertNormalTransport(result)
+        val ownedJob = readJson(referencedFile(transport.get("jobReceipt"), result.jobReceipt))
         versionOne(command, "schemaVersion")
         require(integer(command, "configuredTimeoutSeconds") == outerTimeoutSeconds && samePath(inputPath(text(command, "cwd")), result.artifacts))
         val inputsFile = referencedFile(command.get("inputsFile"))
@@ -188,7 +246,7 @@ internal object RuntimeConfigFormalReleaseTestProcess {
         versionOne(declaration, "formatVersion")
         require(text(declaration, "artifactSha256") == artifactSha256 && text(declaration, "schemaSha256") == schemaSha256 &&
             text(declaration, "sourceCommit") == sourceCommit && text(declaration, "schemaCommit") == schemaCommit)
-        referencedFile(command.get("testManifest"))
+        // The separately typed Java controller command binds the unchanged formal TEST manifest.
         val wrapper = referencedFile(command.get("wrapper"))
         val python = referencedFile(command.get("python"))
         require(samePath(python, pinnedFile(inputs.get("python"))))
@@ -244,12 +302,12 @@ internal object RuntimeConfigFormalReleaseTestProcess {
             val receipt = readJson(referencedFile(stages.get(key), stageDirectory.resolve("receipt.json")))
             objectWith(receipt, stageReceiptKeys)
             versionOne(receipt, "schemaVersion")
-            require(text(receipt, "stage") == stage && integer(receipt, "pid") > 0 && integer(receipt, "pid") != integer(transport, "pid"))
+            require(text(receipt, "stage") == stage && integer(receipt, "pid") > 0 && integer(receipt, "pid") != integer(transport, "pid") && integer(receipt, "pid") != result.wrapperPid)
             require(!truth(receipt, "timedOut") && !truth(receipt, "forcedStop") && !truth(receipt, "processAlive")) { "$stage did not finish normally." }
             require(integer(receipt, "jobActiveProcesses") == 0L && !truth(receipt, "cleanupFailed"))
             val began = Instant.parse(text(receipt, "startedUtc"))
             val ended = Instant.parse(text(receipt, "endedUtc"))
-            require(!ended.isBefore(began) && !began.isBefore(Instant.parse(text(transport, "startedUtc"))) && !ended.isAfter(Instant.parse(text(transport, "endedUtc"))))
+            require(!ended.isBefore(began) && !began.isBefore(Instant.parse(text(ownedJob, "startedUtc"))) && !ended.isAfter(Instant.parse(text(ownedJob, "endedUtc"))))
             val actualCommand = readJson(referencedFile(receipt.get("command"), stageDirectory.resolve("command.json")))
             require(actualCommand.isObject && text(actualCommand, "stage") == stage && integer(actualCommand, "configuredTimeoutSeconds") == cap.toLong())
             val timeout = actualCommand.get("timeoutSeconds")
@@ -334,10 +392,178 @@ internal object RuntimeConfigFormalReleaseTestProcess {
         require(samePath(temporary, evidence.resolve("tmp")))
     }
 
-    private fun retainDescendants(owned: MutableSet<ProcessHandle>) {
-        owned.toList().forEach { handle ->
-            if (handle.isAlive) handle.descendants().use { descendants -> descendants.forEach { owned.add(it) } }
+    private class HandleObservation(val first: Map<String, Any?>, val capturedFromPid: Long?) {
+        var last = first
+        private val transitions = mutableListOf(first)
+        fun update(sample: Map<String, Any?>) {
+            if (listOf("phase", "processAlive", "startInstant", "failureType").any { last[it] != sample[it] }) transitions.add(sample)
+            last = sample
         }
+        fun evidence(): Map<String, Any?> = linkedMapOf("first" to first, "last" to last, "transitions" to transitions,
+            "capturedFromPid" to capturedFromPid, "captureIsObservationalNotOwnershipAuthority" to true)
+    }
+
+    private fun observeHandle(handle: ProcessHandle, phase: String): Map<String, Any?> {
+        var alive: Boolean? = null
+        var start: String? = null
+        var failureType: String? = null
+        try {
+            alive = handle.isAlive
+            start = handle.info().startInstant().orElse(null)?.toString()
+        } catch (failure: Throwable) { failureType = failure.javaClass.name }
+        return linkedMapOf("pid" to handle.pid(), "observedUtc" to Instant.now().toString(), "monotonicNanos" to System.nanoTime(),
+            "phase" to phase, "processAlive" to alive, "startInstant" to start, "failureType" to failureType,
+            "observationalOnly" to true, "terminationAuthority" to "NONE",
+            "identityQualification" to "JDK_OPTIONAL_SNAPSHOT_NOT_AN_OWNED_NATIVE_HANDLE")
+    }
+
+    private fun retainDescendants(observed: MutableSet<ProcessHandle>, evidence: MutableMap<ProcessHandle, HandleObservation>, phase: String) {
+        fun capture(handle: ProcessHandle, parent: Long?): Map<String, Any?> {
+            val sample = observeHandle(handle, phase)
+            val previous = evidence[handle]
+            if (previous == null) evidence[handle] = HandleObservation(sample, parent) else previous.update(sample)
+            check(sample["failureType"] == null) { "Observational process query failed; it never grants termination authority." }
+            return sample
+        }
+        observed.toList().forEach { handle ->
+            val sample = capture(handle, null)
+            if (sample["processAlive"] == true) handle.descendants().use { descendants ->
+                descendants.forEach { child -> observed.add(child); capture(child, handle.pid()) }
+            }
+        }
+    }
+
+    /** Validates separately typed Java-controller and actual-wrapper evidence, including the authoritative outer Job. */
+    fun assertNormalTransport(result: Result): JsonNode {
+        require(!Files.exists(result.artifacts.resolve("post-validation-expiry.json"), NOFOLLOW_LINKS)) {
+            "A retained post-validation expiry cannot be treated as normal release acceptance."
+        }
+        val transport = readJson(canonicalFile(result.artifacts.resolve("process-receipt.json")))
+        require(integer(transport, "schemaVersion") == 2L && text(transport, "role") == "JAVA_PRIVATE_TEST_CONTROLLER_PROCESS")
+        require(truth(transport, "setupComplete") && !truth(transport, "timedOut") && !truth(transport, "forcedStop") && !truth(transport, "processAlive"))
+        require(integer(transport, "pid") > 0 && integer(transport, "exitCode") == result.controllerExit.toLong() && result.controllerExit == 0)
+        require(transport.get("failureType")?.isNull == true && transport.get("cleanupFailureType")?.isNull == true)
+        require(!truth(transport, "sampledProcessHandleControl") && text(transport, "processControlAuthority") == "ORIGINAL_CONTROLLER_PROCESS_OBJECT_ONLY")
+        require(truth(transport, "observationalInventoryIsNotJobMembershipOrTerminationAuthority"))
+        val observations = checkNotNull(transport.get("observedProcesses"))
+        require(observations.isArray && observations.size() > 0)
+        observations.values().forEach { require(integer(it, "pid") > 0 && truth(it, "observationalOnly") && text(it, "terminationAuthority") == "NONE") }
+        val command = readJson(referencedFile(transport.get("command"), result.artifacts.resolve("process-command.json")))
+        require(integer(command, "schemaVersion") == 2L && text(command, "role") == "JAVA_TO_PRIVATE_TEST_CONTROLLER")
+        require(integer(command, "configuredTimeoutSeconds") == outerTimeoutSeconds && samePath(inputPath(text(command, "cwd")), result.artifacts))
+        val admitted = Instant.parse(text(command, "admittedUtc"))
+        val deadline = Instant.parse(text(command, "deadlineUtc"))
+        require(deadline == admitted.plusSeconds(outerTimeoutSeconds) && text(transport, "admittedUtc") == text(command, "admittedUtc") &&
+            text(transport, "deadlineUtc") == text(command, "deadlineUtc"))
+        require(integer(command, "deadlineMonotonicNanos") - integer(command, "admissionMonotonicNanos") == SECONDS.toNanos(outerTimeoutSeconds))
+        require(text(transport, "endedMonotonicNanosScope") == "CONTROLLER_CLEANUP_RECEIPT_ASSEMBLY_ONLY_NOT_RELEASE_ACCEPTANCE")
+        val cleanupAssemblyElapsedNanos = integer(transport, "endedMonotonicNanos") - integer(command, "admissionMonotonicNanos")
+        require(cleanupAssemblyElapsedNanos >= 0 && cleanupAssemblyElapsedNanos < SECONDS.toNanos(outerTimeoutSeconds))
+        val manifest = canonicalFile(inputPath(checkNotNull(System.getProperty("local.config.release.inputs"))))
+        require(samePath(referencedFile(command.get("testManifest")), manifest))
+        val wrapperCommandFile = referencedFile(command.get("wrapperCommand"), result.artifacts.resolve("wrapper-command.json"))
+        val wrapperCommand = readJson(wrapperCommandFile)
+        require(text(wrapperCommand, "role") == "WRAPPER_COMMAND_FOR_PRIVATE_TEST_JOB" && integer(wrapperCommand, "schemaVersion") == 1L)
+        require(integer(wrapperCommand, "configuredTimeoutSeconds") == outerTimeoutSeconds &&
+            text(wrapperCommand, "admittedUtc") == text(command, "admittedUtc") && text(wrapperCommand, "deadlineUtc") == text(command, "deadlineUtc") &&
+            strings(wrapperCommand.get("environmentKeys")) == strings(command.get("environmentKeys")))
+        val controller = referencedFile(command.get("controller"))
+        require(controller.fileName.toString() == "local-runtime-config-test-transport.py" && sha256(controller) == privateControllerSha256)
+        require(samePath(controller, referencedFile(wrapperCommand.get("controller"))))
+        val python = referencedFile(command.get("python"))
+        require(samePath(python, referencedFile(wrapperCommand.get("python"))))
+        val jobDirectory = canonicalDirectory(result.artifacts.resolve("j"))
+        require(argumentsMatch(strings(command.get("argv")), listOf(python.toString(), "-I", "-X", "utf8", controller.toString(),
+            "--command-file", wrapperCommandFile.toString(), "--evidence-directory", jobDirectory.toString()), setOf(0, 4, 6, 8)))
+        val jobReceiptFile = referencedFile(transport.get("jobReceipt"), jobDirectory.resolve("job-receipt.json"))
+        require(samePath(jobReceiptFile, result.jobReceipt))
+        val job = readJson(jobReceiptFile)
+        versionOne(job, "schemaVersion")
+        require(text(job, "role") == "PRIVATE_TEST_OUTER_JOB" && text(job, "controller") == "R5_PRIVATE_CONFIG_TEST_JOB_TRANSPORT_V1" && text(job, "outcome") == "NORMAL")
+        require(integer(job, "controllerPid") == integer(transport, "pid") && integer(job, "wrapperPid") == result.wrapperPid && result.wrapperPid != integer(transport, "pid"))
+        require(integer(job, "wrapperExitCode") == result.exit.toLong() && integer(job, "wrapperProcessCreationFiletime100ns") > 0)
+        require(truth(job, "creationTimeJobListRequested") && truth(job, "jobMembershipVerified") && truth(job, "resumeAttempted") && integer(job, "resumeApiReturn") == 1L)
+        require(!truth(job, "timedOut") && !truth(job, "forcedStop") && !truth(job, "cleanupFailed") && !truth(job, "processAlive") && integer(job, "jobActiveProcesses") == 0L)
+        require(truth(job, "jobHandleClosed") && truth(job, "processHandleClosed") && truth(job, "threadHandleClosed") &&
+            !truth(job, "targetPidAdoptionOrSignal") && !truth(job, "sampledPidDestruction") && job.get("failureType")?.isNull == true)
+        require(samePath(referencedFile(job.get("command")), wrapperCommandFile) && strings(job.get("wrapperArgv")) == strings(wrapperCommand.get("argv")))
+        require(text(job, "admittedUtc") == text(command, "admittedUtc") && text(job, "deadlineUtc") == text(command, "deadlineUtc"))
+        require(integer(job, "receivedRemainingBudgetNanos") == integer(wrapperCommand, "remainingBudgetNanos") &&
+            integer(job, "receivedRemainingBudgetNanos") in 1L..SECONDS.toNanos(outerTimeoutSeconds))
+        val began = Instant.parse(text(job, "startedUtc")); val ended = Instant.parse(text(job, "endedUtc"))
+        require(!began.isBefore(Instant.parse(text(transport, "startedUtc"))) && !ended.isBefore(began) && !ended.isAfter(deadline) &&
+            !ended.isAfter(Instant.parse(text(transport, "endedUtc"))))
+        val nativeCommand = readJson(referencedFile(job.get("actualCreateCommand"), jobDirectory.resolve("command.json")))
+        objectWith(nativeCommand, setOf("schemaVersion", "role", "sourceCommand", "argv", "cwd", "environmentKeys", "controller",
+            "creationFlags", "jobAttribute", "handleAttribute", "inheritedHandles", "jobHandleInherited"))
+        versionOne(nativeCommand, "schemaVersion")
+        require(text(nativeCommand, "role") == "ACTUAL_CREATE_PROCESS_COMMAND" && strings(nativeCommand.get("argv")) == strings(wrapperCommand.get("argv")) &&
+            samePath(referencedFile(nativeCommand.get("sourceCommand")), wrapperCommandFile) && !truth(nativeCommand, "jobHandleInherited") &&
+            integer(nativeCommand, "jobAttribute") == 0x0002000DL && integer(nativeCommand, "handleAttribute") == 0x00020002L &&
+            integer(nativeCommand, "creationFlags") == 0x08080404L)
+        require(samePath(inputPath(text(nativeCommand, "cwd")), result.artifacts) &&
+            strings(nativeCommand.get("environmentKeys")) == strings(wrapperCommand.get("environmentKeys")) &&
+            samePath(referencedFile(nativeCommand.get("controller")), controller) &&
+            strings(nativeCommand.get("inheritedHandles")) == listOf("NUL_STDIN", "WRAPPER_STDOUT", "WRAPPER_STDERR"))
+        val eventFile = referencedFile(job.get("events"), jobDirectory.resolve("events.jsonl"))
+        val eventBytes = Files.readString(eventFile, UTF_8)
+        require(eventBytes.endsWith("\n") && '\r' !in eventBytes) { "Complete native event JSONL must retain exact LF framing." }
+        val eventLines = eventBytes.dropLast(1).split('\n')
+        require(eventLines.none { it.isBlank() }) { "Blank/partial native events cannot be discarded." }
+        val events = eventLines.map { json.readTree(it) }
+        val kinds = events.map { text(it, "kind") }
+        val normalPayloads = linkedMapOf(
+            "OUTER_JOB_CREATED" to setOf("killOnClose", "inheritable"),
+            "CREATE_PROCESS_INTENT" to setOf("suspended", "jobAssignedAtCreation", "inheritedHandleCount"),
+            "SUSPENDED_WRAPPER_CONTAINED" to setOf("pid", "creationFiletime100ns"),
+            "WRAPPER_RESUME_COMPLETED" to setOf("pid", "previousSuspendCount"),
+            "WRAPPER_EXIT_OBSERVED" to setOf("pid", "exitCode"),
+            "OUTER_JOB_NORMALLY_DRAINED" to setOf("activeProcesses"),
+            "HANDLES_CLOSED" to setOf("jobHandleClosed", "processHandleClosed", "threadHandleClosed", "cleanupFailed"),
+        )
+        require(kinds == normalPayloads.keys.toList()) { "Every typed normal native event is required exactly once, in order; extras are not normal." }
+        events.zip(normalPayloads.values).forEach { (event, payload) ->
+            objectWith(event, setOf("kind", "utc", "monotonicNanos") + payload)
+        }
+        val eventUtc = events.map { event ->
+            val value = text(event, "utc")
+            require(value.endsWith("Z") || value.endsWith("+00:00")) { "Native events require explicit UTC." }
+            Instant.parse(value)
+        }
+        val eventNanos = events.map { integer(it, "monotonicNanos") }
+        require(eventUtc.all { !it.isBefore(began) && !it.isAfter(ended) } &&
+            eventUtc.zipWithNext().all { (before, after) -> !after.isBefore(before) })
+        require(eventNanos.all { it > 0 } && eventNanos.zipWithNext().all { (before, after) -> after > before } &&
+            eventNanos.last() - eventNanos.first() <= integer(job, "receivedRemainingBudgetNanos")) {
+            "All controller event clocks must be present, typed, ordered and within the recorded controller budget."
+        }
+        val createdEvent = events[0]
+        require(truth(createdEvent, "killOnClose") && !truth(createdEvent, "inheritable") &&
+            truth(job, "creationTimeJobListRequested") && !truth(nativeCommand, "jobHandleInherited"))
+        val intentEvent = events[1]
+        require(truth(intentEvent, "suspended") && truth(intentEvent, "jobAssignedAtCreation") &&
+            integer(intentEvent, "inheritedHandleCount") == strings(nativeCommand.get("inheritedHandles")).size.toLong())
+        val contained = events[2]
+        require(integer(contained, "pid") == result.wrapperPid && integer(contained, "creationFiletime100ns") == integer(job, "wrapperProcessCreationFiletime100ns"))
+        val resumedEvent = events[3]
+        require(integer(resumedEvent, "pid") == result.wrapperPid && integer(resumedEvent, "previousSuspendCount") == 1L &&
+            integer(resumedEvent, "previousSuspendCount") == integer(job, "resumeApiReturn"))
+        val exitEvent = events[4]
+        require(integer(exitEvent, "pid") == result.wrapperPid && integer(exitEvent, "exitCode") == result.exit.toLong() &&
+            integer(exitEvent, "exitCode") == integer(job, "wrapperExitCode"))
+        require(integer(events[5], "activeProcesses") == 0L && integer(events[5], "activeProcesses") == integer(job, "jobActiveProcesses"))
+        val closedEvent = events[6]
+        for (field in listOf("jobHandleClosed", "processHandleClosed", "threadHandleClosed")) require(truth(closedEvent, field) && truth(closedEvent, field) == truth(job, field))
+        require(!truth(closedEvent, "cleanupFailed") && truth(closedEvent, "cleanupFailed") == truth(job, "cleanupFailed"))
+        require(Files.readString(referencedFile(job.get("stdout"), result.artifacts.resolve("stdout.log")), UTF_8) == result.stdout &&
+            Files.readString(referencedFile(job.get("stderr"), result.artifacts.resolve("stderr.log")), UTF_8) == result.stderr && oneObjectLine(result.stdout) == result.body)
+        require(samePath(referencedFile(transport.get("wrapperStdout")), result.artifacts.resolve("stdout.log")) &&
+            samePath(referencedFile(transport.get("wrapperStderr")), result.artifacts.resolve("stderr.log")))
+        val controllerOutput = oneFormalObjectLine(Files.readString(referencedFile(transport.get("stdout"), result.artifacts.resolve("controller.stdout.log")), UTF_8))
+        require(text(controllerOutput, "role") == "PRIVATE_TEST_JOB_CONTROLLER_RESULT" && text(controllerOutput, "outcome") == "NORMAL" &&
+            integer(controllerOutput, "wrapperExitCode") == result.exit.toLong() && samePath(referencedFile(controllerOutput.get("jobReceipt")), jobReceiptFile))
+        require(Files.readString(referencedFile(transport.get("stderr"), result.artifacts.resolve("controller.stderr.log")), UTF_8).isEmpty())
+        return wrapperCommand
     }
 
     private fun argumentsMatch(actual: List<String>, expected: List<String>, pathIndices: Set<Int>): Boolean =
@@ -430,6 +656,7 @@ internal object RuntimeConfigFormalReleaseTestProcess {
     private fun sha256(path: Path): String = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(path)))
     private fun writeJson(path: Path, value: Any) { Files.writeString(path, json.writeValueAsString(value) + "\n", UTF_8, CREATE_NEW) }
 
+    private const val privateControllerSha256 = "608bbe549ccc6520b51ac856f19345b5523f0fafc23d223a956fea05ff252046"
     private const val outerTimeoutSeconds = 240L
     private val digest = Regex("[0-9a-f]{64}")
     private val commit = Regex("(?:[0-9a-f]{40}|[0-9a-f]{64})")
