@@ -70,7 +70,24 @@ Repeated pending HTTP callbacks cannot bypass these reservations or backoffs.
 Exhaustion retains the raw hint and a privacy-safe LOCAL_JOURNAL_ONLY
 quarantine notice. This is not external alert delivery. The typed journal's exact
 revision/request-ID replay retains prior run history and declares a new pending
-run without admitting work. An operator replay CLI is not supplied by this slice.
+run without admitting work.
+
+    replay-afdian-verification-synthetic --platform afdian --event-id-base64 <exact-id> --expected-verification-revision <inspected-revision> --replay-request-id <canonical-UUID>
+
+This operator command requires the existing common synthetic-local options, but
+accepts no writer epoch, provider configuration, cursor or time argument. Its
+revision flag is verification-specific; publication replay-synthetic retains
+--expected-recovery-revision. Argument validation finishes before client creation.
+Replay itself performs no provider I/O, clock sampling or publication. The response
+contains the actual current inspection and immutable four-field acknowledgement:
+requestId, fromRevision, toRevision, newRunId. Exact duplicates do not reset a run;
+a stale revision with a different request conflicts. The original acknowledgement
+remains readable after later APPLIED publication, with the current observed state.
+Legacy mapped keys that cannot fit the verification role have no possible
+verification declaration and reject replay with conflict, while still supporting
+inspection and normal existing-R1 publication.
+Only the separately invoked bounded worker admits verification and existing R1.
+The replay command does not claim external alert delivery or deployed repair.
 
 Unknown writes are reconciled through exact consistent readback. An absent or
 failed read is not proof of rollback, and ambiguous admission does not refund an

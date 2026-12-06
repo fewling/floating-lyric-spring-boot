@@ -38,6 +38,8 @@ object LocalSupporterStoreCli {
         DISCOVER("discover-pending", setOf("--platform", "--max-evaluated-items")),
         PROCESS_KOFI("process-kofi-pending", setOf("--writer-epoch", "--max-evaluated-items")),
         INSPECT_AFDIAN("inspect-afdian-verification", setOf("--platform", "--event-id-base64")),
+        REPLAY_AFDIAN("replay-afdian-verification-synthetic", setOf("--platform", "--event-id-base64",
+            "--expected-verification-revision", "--replay-request-id")),
         PROCESS_AFDIAN("process-afdian-pending-synthetic", setOf("--writer-epoch", "--max-evaluated-items")),
     }
 
@@ -48,7 +50,7 @@ object LocalSupporterStoreCli {
         val writerEpoch: Long?,
         val key: SupporterEventKey?,
         val event: SyntheticMappedSupporterEvent?,
-        val expectedRecoveryRevision: Long?,
+        val expectedReplayRevision: Long?,
         val replayRequestId: String?,
         val pendingRequest: SupporterPendingRequest?,
         val afdianProvider: LocalAfdianProvider?,
@@ -118,7 +120,7 @@ object LocalSupporterStoreCli {
                 Operation.REPLAY -> {
                     val replay = SupporterRecoveryCoordinator(store,
                         DynamoSupporterRecoveryJournal(client, command.settings), Clock.systemUTC())
-                        .replay(checkNotNull(command.key), checkNotNull(command.expectedRecoveryRevision),
+                        .replay(checkNotNull(command.key), checkNotNull(command.expectedReplayRevision),
                             checkNotNull(command.replayRequestId))
                     val result = success("REPLAY_ACCEPTED_LOCAL", replay.receipt)
                     val acknowledgement = replay.acknowledgement
@@ -164,6 +166,20 @@ object LocalSupporterStoreCli {
                     val inspection = LocalAfdianVerificationInspection.inspect(store, store.verificationJournal(),
                         checkNotNull(command.key))
                     verificationInspectionResult(inspection)
+                }
+                Operation.REPLAY_AFDIAN -> {
+                    val replay = LocalAfdianVerificationReplay.replay(store, store.verificationJournal(),
+                        checkNotNull(command.key), checkNotNull(command.expectedReplayRevision),
+                        checkNotNull(command.replayRequestId))
+                    val result = verificationInspectionResult(replay.inspection)
+                    result.body.put("outcome", "AFDIAN_VERIFICATION_REPLAY_ACCEPTED_LOCAL")
+                    val acknowledgement = replay.acknowledgement
+                    result.body.set("replay", json.mapper.createObjectNode()
+                        .put("requestId", acknowledgement.requestId)
+                        .put("fromRevision", acknowledgement.fromRevision)
+                        .put("toRevision", acknowledgement.toRevision)
+                        .put("newRunId", acknowledgement.newRunId))
+                    result
                 }
                 Operation.PROCESS_AFDIAN -> {
                     val verification = LocalAfdianVerificationCoordinator(store, store.verificationJournal(),
@@ -279,21 +295,22 @@ object LocalSupporterStoreCli {
             value.toLongOrNull() ?: invalid()
         } else null
         val key = if (operation in setOf(Operation.RECEIPT, Operation.PUBLISH, Operation.RECOVER, Operation.INSPECT,
-            Operation.REPLAY, Operation.INSPECT_AFDIAN)) {
+            Operation.REPLAY, Operation.INSPECT_AFDIAN, Operation.REPLAY_AFDIAN)) {
             val platform = platform(options.getValue("--platform"))
-            if (operation == Operation.INSPECT_AFDIAN && platform != SupporterPlatform.AFDIAN) invalid()
+            if (operation in setOf(Operation.INSPECT_AFDIAN, Operation.REPLAY_AFDIAN) && platform != SupporterPlatform.AFDIAN) invalid()
             val bytes = base64(options.getValue("--event-id-base64"), maxEventIdBytes)
             val id = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
                 .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString()
             eventKey(platform, id)
         } else null
         val event = if (operation == Operation.RECEIVE) readEvent(options.getValue("--event-file")) else null
-        val expectedRecoveryRevision = if (operation == Operation.REPLAY) {
-            val value = options.getValue("--expected-recovery-revision")
+        val expectedReplayRevision = if (operation in setOf(Operation.REPLAY, Operation.REPLAY_AFDIAN)) {
+            val option = if (operation == Operation.REPLAY) "--expected-recovery-revision" else "--expected-verification-revision"
+            val value = options.getValue(option)
             if (!value.matches(Regex("[1-9][0-9]{0,18}"))) invalid()
             value.toLongOrNull() ?: invalid()
         } else null
-        val replayRequestId = if (operation == Operation.REPLAY) {
+        val replayRequestId = if (operation in setOf(Operation.REPLAY, Operation.REPLAY_AFDIAN)) {
             val value = options.getValue("--replay-request-id")
             if (UUID.fromString(value).toString() != value) invalid()
             value
@@ -317,7 +334,7 @@ object LocalSupporterStoreCli {
             System.getenv("LOCAL_AFDIAN_CREATOR_USER_ID") ?: invalid(),
             System.getenv("LOCAL_AFDIAN_API_TOKEN") ?: invalid(),
         ) else null
-        Command(operation, endpoint, settings, epoch, key, event, expectedRecoveryRevision, replayRequestId,
+        Command(operation, endpoint, settings, epoch, key, event, expectedReplayRevision, replayRequestId,
             pendingRequest, afdianProvider)
     }
 

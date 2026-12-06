@@ -33,6 +33,12 @@ internal object AfdianDurableHintCliProcess {
         invoke(directory, label, endpoint, namespace, "inspect-afdian-verification", listOf(
             "--platform", "afdian", "--event-id-base64", encoded(eventId)))
 
+    fun replay(directory: Path, label: String, endpoint: URI, namespace: String, eventId: String,
+        expectedVerificationRevision: Long, requestId: String): Result =
+        invoke(directory, label, endpoint, namespace, "replay-afdian-verification-synthetic", listOf(
+            "--platform", "afdian", "--event-id-base64", encoded(eventId),
+            "--expected-verification-revision", expectedVerificationRevision.toString(), "--replay-request-id", requestId))
+
     fun process(directory: Path, label: String, endpoint: URI, namespace: String, cursor: String?, credentials: Credentials): Result =
         invoke(directory, label, endpoint, namespace, "process-afdian-pending-synthetic", listOf(
             "--writer-epoch", "1", "--max-evaluated-items", "1") + cursorArguments(cursor), credentials)

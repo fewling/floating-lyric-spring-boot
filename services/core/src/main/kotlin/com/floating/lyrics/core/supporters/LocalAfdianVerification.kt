@@ -77,23 +77,9 @@ internal class LocalAfdianVerificationCoordinator(
     }
 
     /** Exact durable replay declaration only; never provider work, publication or a Clock sample. */
-    fun replay(key: SupporterEventKey, revision: Long, requestId: String): LocalAfdianVerificationReplayResult {
-        SupporterRecoveryPolicy.validateReplayRequest(revision, requestId)
-        val current = inspect(key)
-        val identity = identity(current.ingress)
-        val previous = journal.readReplay(identity, revision, requestId)
-        if (previous != null) return LocalAfdianVerificationReplayResult(current, previous)
-        if (current.ingress !is SupporterIngressRecord.Unverified) throw SupporterStoreConflictException()
-        val snapshot = current.verification ?: throw SupporterStoreConflictException()
-        val acknowledgement = journal.replay(snapshot, identity, revision, requestId)
-        return LocalAfdianVerificationReplayResult(inspect(key, identity.rawPayloadSha256), acknowledgement)
-    }
+    fun replay(key: SupporterEventKey, revision: Long, requestId: String): LocalAfdianVerificationReplayResult =
+        LocalAfdianVerificationReplay.replay(inbox, journal, key, revision, requestId)
 
-
-    private fun identity(record: SupporterIngressRecord): SupporterHintIdentity = when (record) {
-        is SupporterIngressRecord.Unverified -> record.hint.identity
-        is SupporterIngressRecord.Mapped -> SupporterHintIdentity(record.receipt.key, record.receipt.rawPayloadSha256)
-    }
 }
 
 /** Read-only reconciliation, shared by operator inspection and verification ownership decisions. */
@@ -126,6 +112,30 @@ internal object LocalAfdianVerificationInspection {
             throw SupporterStoreConflictException()
         }
         return record
+    }
+
+    private fun identity(record: SupporterIngressRecord): SupporterHintIdentity = when (record) {
+        is SupporterIngressRecord.Unverified -> record.hint.identity
+        is SupporterIngressRecord.Mapped -> SupporterHintIdentity(record.receipt.key, record.receipt.rawPayloadSha256)
+    }
+}
+
+/** Shared declaration seam for the coordinator and provider/Clock-free operator. */
+internal object LocalAfdianVerificationReplay {
+    fun replay(inbox: AuthenticatedSupporterInbox, journal: SupporterVerificationJournal, key: SupporterEventKey, revision: Long, requestId: String): LocalAfdianVerificationReplayResult {
+        SupporterRecoveryPolicy.validateReplayRequest(revision, requestId)
+        val current = LocalAfdianVerificationInspection.inspect(inbox, journal, key)
+        val identity = identity(current.ingress)
+        // No declaration can originate from a verification role whose key cannot
+        // exist. This is a known non-replayable legacy record, not failed storage.
+        if (current.ingress is SupporterIngressRecord.Mapped &&
+            SupporterVerificationKeys.headKeyIfFits(identity.key) == null) throw SupporterStoreConflictException()
+        val previous = journal.readReplay(identity, revision, requestId)
+        if (previous != null) return LocalAfdianVerificationReplayResult(current, previous)
+        if (current.ingress !is SupporterIngressRecord.Unverified) throw SupporterStoreConflictException()
+        val snapshot = current.verification ?: throw SupporterStoreConflictException()
+        val acknowledgement = journal.replay(snapshot, identity, revision, requestId)
+        return LocalAfdianVerificationReplayResult(LocalAfdianVerificationInspection.inspect(inbox, journal, key, identity.rawPayloadSha256), acknowledgement)
     }
 
     private fun identity(record: SupporterIngressRecord): SupporterHintIdentity = when (record) {

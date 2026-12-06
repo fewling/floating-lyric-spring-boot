@@ -86,6 +86,26 @@ class SupporterAfdianLegacyMappedHintHttpTest {
                         assertTrue(original.get("catalogVersion").isNull)
                         assertEquals(received, store.receipt(key))
 
+                        val nonReplayable = provider.invocation("legacy-mapped-replay-conflict", 0) {
+                            AfdianDurableHintCliProcess.replay(evidence, "replay-legacy-mapped", database.endpoint,
+                                namespace, key.eventId, 1L, "33800000-0014-4000-8000-000000000003")
+                        }
+                        assertEquals(3, nonReplayable.exit,
+                            "NON_REPLAYABLE_LEGACY_VERIFICATION_CONFLICT: an unrepresentable verification key cannot have a replay declaration. " +
+                                nonReplayable.stdout + nonReplayable.stderr)
+                        assertScope(nonReplayable.body)
+                        assertEquals("OPERATION_CONFLICT", nonReplayable.body.get("outcome").stringValue())
+                        assertFalse(nonReplayable.body.has("replay"), "A structurally absent verification journal cannot acknowledge replay.")
+                        val unchangedReceipt = checkNotNull(store.receipt(key))
+                        assertEquals(received, unchangedReceipt)
+                        assertEquals(SupporterReceiptState.RECEIVED, unchangedReceipt.state)
+                        assertNull(unchangedReceipt.recognitionVersion)
+                        assertNull(unchangedReceipt.catalogVersion)
+                        val afterRejection = publicPage(context)
+                        assertEquals(before.body(), afterRejection.body())
+                        assertEquals(before.headers().firstValue("ETag").orElseThrow(), afterRejection.headers().firstValue("ETag").orElseThrow())
+                        Files.writeString(evidence.resolve("public-after-replay-rejection.json"), afterRejection.body(), UTF_8, CREATE_NEW)
+
                         val credentials = AfdianDurableHintCliProcess.Credentials(provider.endpoint,
                             AfdianDurableHintOracle.creator, AfdianDurableHintOracle.apiToken)
                         val processed = provider.invocation("legacy-mapped-processing", 0) {
