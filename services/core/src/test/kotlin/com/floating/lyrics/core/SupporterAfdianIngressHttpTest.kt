@@ -60,7 +60,7 @@ import org.springframework.context.ConfigurableApplicationContext
 import tools.jackson.databind.DeserializationFeature
 import tools.jackson.databind.json.JsonMapper
 
-/** One synthetic local HTTP/receipt/R1/publication behavior; not actual Afdian or cloud evidence. */
+/** Synthetic local HTTP/receipt/R1/publication behaviors; not actual Afdian or cloud evidence. */
 @Tag("local-dynamodb")
 class SupporterAfdianIngressHttpTest {
     @Test
@@ -238,6 +238,249 @@ class SupporterAfdianIngressHttpTest {
         }
     }
 
+    @Test
+    fun `mismatched Afdian sponsor preserves the published receipt recovery and nonempty last-good catalog`() {
+        val key = SupporterEventKey(SupporterPlatform.AFDIAN, eventId)
+        val rejectedKey = SupporterEventKey(SupporterPlatform.AFDIAN, MismatchedSponsorOracle.eventId)
+        data class PublishedBaseline(val receipt: SupporterEventReceipt, val recovery: SupporterRecoverySnapshot, val body: ByteArray)
+
+        fun client(): HttpClient = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1)
+            .connectTimeout(Duration.ofSeconds(1)).followRedirects(HttpClient.Redirect.NEVER).proxy(noProxy).build()
+
+        fun assertPublished(response: HttpResponse<ByteArray>) {
+            assertEquals(200, response.statusCode())
+            assertArrayEquals(expectedPublicBody.toByteArray(UTF_8), response.body())
+            assertEquals(expectedRevision, json.readTree(response.body()).get("revision").stringValue())
+            assertEquals(expectedPublicBodySha256, sha256(response.body()))
+            assertEquals(expectedEtag, response.headers().firstValue("ETag").orElseThrow())
+            assertEquals("no-cache", response.headers().firstValue("Cache-Control").orElseThrow())
+            assertEquals("300", response.headers().firstValue("Supporters-Refresh-After").orElseThrow())
+            assertPublicPrivacy(String(response.body(), UTF_8))
+            assertFalse(String(response.body(), UTF_8).contains(MismatchedSponsorOracle.eventId))
+        }
+
+        fun assertNotModified(response: HttpResponse<ByteArray>) {
+            assertEquals(304, response.statusCode())
+            assertEquals(0, response.body().size)
+            assertEquals(expectedEtag, response.headers().firstValue("ETag").orElseThrow())
+            assertEquals("no-cache", response.headers().firstValue("Cache-Control").orElseThrow())
+            assertEquals("300", response.headers().firstValue("Supporters-Refresh-After").orElseThrow())
+        }
+
+        fun retainRejectedReceipt(path: Path, receipt: SupporterEventReceipt?) =
+            writeJson(path, mapOf("platform" to rejectedKey.platform.wireName, "eventId" to rejectedKey.eventId,
+                "receiptPresent" to (receipt != null), "receipt" to receipt?.let {
+                    mapOf("platform" to it.key.platform.wireName, "eventId" to it.key.eventId,
+                        "rawPayloadSha256" to it.rawPayloadSha256, "state" to it.state.name,
+                        "recognitionVersion" to it.recognitionVersion, "catalogVersion" to it.catalogVersion)
+                }))
+
+        assertEquals(MismatchedSponsorOracle.callbackSha256, sha256(MismatchedSponsorOracle.callback.toByteArray(UTF_8)))
+        assertEquals(MismatchedSponsorOracle.orderRequestSha256, sha256(MismatchedSponsorOracle.orderRequest.toByteArray(UTF_8)))
+        assertEquals(MismatchedSponsorOracle.orderResponseSha256, sha256(MismatchedSponsorOracle.orderResponse.toByteArray(UTF_8)))
+        assertEquals(MismatchedSponsorOracle.sponsorResponseSha256, sha256(MismatchedSponsorOracle.sponsorResponse.toByteArray(UTF_8)))
+        LocalDynamoFixture.start(LocalDynamoFixture.availablePort()).use { database ->
+            createTables(database.endpoint)
+            val evidence = Files.createDirectory(database.artifacts.resolve("afdian-mismatched-sponsor-tracer"))
+            val baselineEvidence = Files.createDirectory(evidence.resolve("baseline"))
+            val rejectionEvidence = Files.createDirectory(evidence.resolve("rejection"))
+
+            fun openContext(provider: ProviderFixture, fixed: AfdianIngressTestClock): ConfigurableApplicationContext =
+                SpringApplicationBuilder(CoreApplication::class.java)
+                    .initializers(ApplicationContextInitializer<ConfigurableApplicationContext> { application ->
+                        application.beanFactory.registerSingleton("afdianTracerClock", fixed)
+                    }).run(
+                        "--server.port=0", "--server.address=127.0.0.1",
+                        "--spring.profiles.active=local-supporter-store",
+                        "--local.supporters-store.endpoint=${database.endpoint}",
+                        "--local.supporters-store.inbox-table=$inboxTable",
+                        "--local.supporters-store.catalog-table=$catalogTable",
+                        "--local.supporters-store.namespace=$namespace",
+                        "--local.supporters-kofi.enabled=false",
+                        "--local.supporters-afdian.enabled=true",
+                        "--local.supporters-afdian.verification-token=$verificationToken",
+                        "--local.supporters-afdian.creator-user-id=$creatorUserId",
+                        "--local.supporters-afdian.api-token=$apiToken",
+                        "--local.supporters-afdian.provider-endpoint=${provider.endpoint}",
+                    )
+
+            // Establish the row through the real ingress and separate R1; never seed a projection.
+            Files.write(baselineEvidence.resolve("callback.json"), callback.toByteArray(UTF_8), CREATE_NEW)
+            val baseline = ProviderFixture(Files.createDirectory(baselineEvidence.resolve("provider"))).use { provider ->
+                val fixed = AfdianIngressTestClock(Instant.parse("2026-06-18T00:00:00Z"))
+                val context = openContext(provider, fixed)
+                val publishedBaseline = try {
+                    assertEquals(fixed, context.getBean(Clock::class.java))
+                    assertEquals(listOf("local-supporter-store"), context.environment.activeProfiles.toList())
+                    val store = context.getBean(SharedSupporterStore::class.java)
+                    store.initializeSynthetic(writerEpoch = 1)
+                    assertNull(store.receipt(key))
+                    assertNull(store.receipt(rejectedKey))
+                    val port = checkNotNull((context as ServletWebServerApplicationContext).webServer).port
+                    val base = URI("http://127.0.0.1:$port")
+                    client().use { http ->
+                        val empty = get(http, base, baselineEvidence, "before-ingress")
+                        assertEquals(200, empty.statusCode())
+                        assertEquals(0, json.readTree(empty.body()).get("items").size())
+                        writeJson(baselineEvidence.resolve("clock-before-ingress.json"), fixed.observation())
+                        assertEquals(0, fixed.observation()["sampleAttempts"])
+                        val request = HttpRequest.newBuilder(base.resolve("/internal/local/supporters/afdian?token=$verificationToken"))
+                            .timeout(Duration.ofSeconds(25)).header("Content-Type", "application/json; charset=UTF-8")
+                            .POST(HttpRequest.BodyPublishers.ofByteArray(callback.toByteArray(UTF_8))).build()
+                        val acknowledged = exchange(http, request, baselineEvidence, "ingress")
+                        val observed = provider.snapshot("after-ingress")
+                        writeJson(baselineEvidence.resolve("clock-after-ingress.json"), fixed.observation())
+                        val received = checkNotNull(store.receipt(key))
+                        retainReceipt(baselineEvidence.resolve("receipt-received.json"), received)
+                        provider.assertHealthy()
+                        assertEquals(200, acknowledged.statusCode())
+                        assertEquals(0, acknowledged.body().size)
+                        assertProviderRequests(observed, provider.endpoint)
+                        assertEquals(key, received.key)
+                        assertEquals(callbackSha256, received.rawPayloadSha256)
+                        assertEquals(SupporterReceiptState.RECEIVED, received.state)
+                        assertNull(received.recognitionVersion)
+                        assertNull(received.catalogVersion)
+                        fixed.forbidSamples()
+                        provider.forbidFurtherRequests()
+                        writeJson(baselineEvidence.resolve("clock-guard-armed.json"), fixed.observation())
+
+                        val recovered = recover(database.endpoint, Files.createDirectory(baselineEvidence.resolve("r1")))
+                        assertEquals(0, recovered.exit, recovered.stdout + recovered.stderr)
+                        val outcome = json.readTree(recovered.stdout)
+                        assertEquals("RECOVERY_LOCAL", outcome.get("outcome").stringValue())
+                        assertTrue(outcome.get("synthetic").booleanValue())
+                        assertEquals("NONE_LOCAL_REHEARSAL", outcome.get("authorization").stringValue())
+                        assertFalse(outcome.get("cloudDurabilityProven").booleanValue())
+                        assertFalse(outcome.get("paidWorkAuthorized").booleanValue())
+                        assertEquals("APPLIED", outcome.get("recovery").get("state").stringValue())
+                        assertEquals(1L, outcome.get("recovery").get("attemptCount").longValue())
+                        val applied = checkNotNull(store.receipt(key))
+                        retainReceipt(baselineEvidence.resolve("receipt-applied.json"), applied)
+                        val recovery = retainRecoveryJournal(baselineEvidence.resolve("recovery-applied.json"), database.endpoint, applied)
+                        val published = get(http, base, baselineEvidence, "published")
+                        val conditional = get(http, base, baselineEvidence, "not-modified", expectedEtag)
+                        assertEquals(received.copy(state = SupporterReceiptState.APPLIED,
+                            recognitionVersion = 1, catalogVersion = 1), applied)
+                        assertEquals(SupporterRecoveryState.APPLIED, recovery.state)
+                        assertEquals(key, recovery.key)
+                        assertEquals(callbackSha256, recovery.rawPayloadSha256)
+                        assertEquals(1L, recovery.attemptCount)
+                        assertEquals(1L, recovery.recognitionVersion)
+                        assertEquals(1L, recovery.catalogVersion)
+                        assertPublished(published)
+                        assertNotModified(conditional)
+                        PublishedBaseline(applied, recovery, published.body())
+                    }
+                } finally {
+                    try { context.close() } finally {
+                        writeJson(baselineEvidence.resolve("application-stop.json"), mapOf("contextActive" to context.isActive,
+                            "ownerJvmPid" to ProcessHandle.current().pid()))
+                        writeJson(baselineEvidence.resolve("clock-final.json"), fixed.observation())
+                        check(!context.isActive) { "Owned baseline Spring context did not close." }
+                    }
+                }
+                provider.close()
+                provider.snapshot("after-close")
+                provider.assertHealthy()
+                provider.assertNoFurtherRequests()
+                fixed.assertNoResample()
+                publishedBaseline
+            }
+
+            // Reopen only the application over the same dataset; no second initialization or R1.
+            Files.write(rejectionEvidence.resolve("callback.json"), MismatchedSponsorOracle.callback.toByteArray(UTF_8), CREATE_NEW)
+            ProviderFixture(Files.createDirectory(rejectionEvidence.resolve("provider")), ProviderScenario.MISMATCHED_SPONSOR).use { provider ->
+                val fixed = AfdianIngressTestClock(Instant.parse("2026-06-18T00:00:00Z"))
+                val context = openContext(provider, fixed)
+                try {
+                    assertEquals(fixed, context.getBean(Clock::class.java))
+                    assertEquals(listOf("local-supporter-store"), context.environment.activeProfiles.toList())
+                    val store = context.getBean(SharedSupporterStore::class.java)
+                    val port = checkNotNull((context as ServletWebServerApplicationContext).webServer).port
+                    val base = URI("http://127.0.0.1:$port")
+                    client().use { http ->
+                        val before = store.receipt(rejectedKey)
+                        retainRejectedReceipt(rejectionEvidence.resolve("receipt-rejected-before.json"), before)
+                        val baselineBefore = checkNotNull(store.receipt(key))
+                        retainReceipt(rejectionEvidence.resolve("receipt-baseline-before.json"), baselineBefore)
+                        val recoveryBefore = retainRecoveryJournal(rejectionEvidence.resolve("recovery-baseline-before.json"),
+                            database.endpoint, baselineBefore)
+                        val publicBefore = get(http, base, rejectionEvidence, "before-rejection")
+                        val conditionalBefore = get(http, base, rejectionEvidence, "not-modified-before-rejection", expectedEtag)
+                        assertNull(before)
+                        assertEquals(baseline.receipt, baselineBefore, "Closing the first context must preserve its real APPLIED receipt.")
+                        assertEquals(baseline.recovery, recoveryBefore)
+                        assertArrayEquals(baseline.body, publicBefore.body())
+                        assertPublished(publicBefore)
+                        assertNotModified(conditionalBefore)
+                        writeJson(rejectionEvidence.resolve("clock-before-ingress.json"), fixed.observation())
+                        assertEquals(0, fixed.observation()["sampleAttempts"])
+                        val request = HttpRequest.newBuilder(base.resolve("/internal/local/supporters/afdian?token=$verificationToken"))
+                            .timeout(Duration.ofSeconds(25)).header("Content-Type", "application/json; charset=UTF-8")
+                            .POST(HttpRequest.BodyPublishers.ofByteArray(MismatchedSponsorOracle.callback.toByteArray(UTF_8))).build()
+                        val rejected = exchange(http, request, rejectionEvidence, "ingress")
+                        val observed = provider.snapshot("after-ingress")
+                        writeJson(rejectionEvidence.resolve("clock-after-ingress.json"), fixed.observation())
+                        val after = store.receipt(rejectedKey)
+                        retainRejectedReceipt(rejectionEvidence.resolve("receipt-rejected-after.json"), after)
+                        val baselineAfter = checkNotNull(store.receipt(key))
+                        retainReceipt(rejectionEvidence.resolve("receipt-baseline-after.json"), baselineAfter)
+                        val recoveryAfter = retainRecoveryJournal(rejectionEvidence.resolve("recovery-baseline-after.json"),
+                            database.endpoint, baselineAfter)
+                        val publicAfter = get(http, base, rejectionEvidence, "published-after-rejection")
+                        val conditionalAfter = get(http, base, rejectionEvidence, "not-modified-after-rejection", expectedEtag)
+
+                        provider.assertHealthy()
+                        assertMismatchedProviderRequests(observed, provider.endpoint)
+                        assertEquals(503, rejected.statusCode(), "A paid order without its verified sponsor must remain unavailable.")
+                        assertEquals(0, rejected.body().size)
+                        assertNull(after, "Mismatched sponsor evidence must not acquire a recognition receipt.")
+                        assertEquals(baselineBefore, baselineAfter)
+                        assertEquals(recoveryBefore, recoveryAfter, "A rejected new hint must not rewrite any of the real recovery metadata.")
+                        assertArrayEquals(baseline.body, publicAfter.body(), "Mismatched evidence must retain the populated last-good catalog.")
+                        assertPublished(publicAfter)
+                        assertNotModified(conditionalAfter)
+                        fixed.forbidSamples()
+                        provider.forbidFurtherRequests()
+                        writeJson(rejectionEvidence.resolve("clock-guard-armed.json"), fixed.observation())
+                    }
+                } finally {
+                    try { context.close() } finally {
+                        writeJson(rejectionEvidence.resolve("application-stop.json"), mapOf("contextActive" to context.isActive,
+                            "ownerJvmPid" to ProcessHandle.current().pid()))
+                        writeJson(rejectionEvidence.resolve("clock-final.json"), fixed.observation())
+                        check(!context.isActive) { "Owned rejection Spring context did not close." }
+                    }
+                }
+                provider.close()
+                provider.snapshot("after-close")
+                provider.assertHealthy()
+                provider.assertNoFurtherRequests()
+                fixed.assertNoResample()
+            }
+        }
+    }
+
+    private fun assertMismatchedProviderRequests(observed: List<ProviderRequest>, endpoint: URI) {
+        assertEquals(2, observed.size, "A complete signed order and sponsor lookup must precede mismatch rejection.")
+        for ((index, expected) in listOf("/api/open/query-order" to MismatchedSponsorOracle.orderRequest,
+            "/api/open/query-sponsor" to sponsorRequest).withIndex()) {
+            val actual = observed[index]
+            assertEquals("POST", actual.method)
+            assertEquals(expected.first, actual.target)
+            assertArrayEquals(expected.second.toByteArray(UTF_8), actual.body)
+            assertEquals(listOf("application/json"), actual.headers["content-type"])
+            assertEquals(listOf(userAgent), actual.headers["user-agent"])
+            assertEquals(listOf(endpoint.rawAuthority), actual.headers["host"])
+            assertNull(actual.headers["authorization"])
+            assertNull(actual.headers["proxy-authorization"])
+            for (private in listOf(apiToken, verificationToken, "PRIVATE_CALLBACK_NOT_PUBLIC", "CALLBACK_USER_MUST_NOT_WIN")) {
+                assertFalse(String(actual.wire, UTF_8).contains(private))
+            }
+        }
+    }
+
     private fun get(client: HttpClient, base: URI, evidence: Path, label: String, etag: String? = null): HttpResponse<ByteArray> {
         val request = HttpRequest.newBuilder(base.resolve("/v1/supporters?limit=100"))
             .timeout(Duration.ofSeconds(5)).header("Cache-Control", "no-cache")
@@ -369,7 +612,7 @@ class SupporterAfdianIngressHttpTest {
         val body: ByteArray, val wire: ByteArray)
 
     /** Real owned numeric-loopback HTTP fixture. Its responses simulate only the external provider. */
-    internal enum class ProviderScenario { VERIFIED_ORDER, UNPAID_ORDER }
+    internal enum class ProviderScenario { VERIFIED_ORDER, UNPAID_ORDER, MISMATCHED_SPONSOR }
 
     internal class ProviderFixture(
         private val evidence: Path,
@@ -448,7 +691,7 @@ class SupporterAfdianIngressHttpTest {
                     val capture = ByteArrayOutputStream()
                     try {
                         socket.use {
-                            if (furtherRequestsForbidden.get() || scenario == ProviderScenario.UNPAID_ORDER && number > expectedRequestCount) {
+                            if (furtherRequestsForbidden.get() || scenario != ProviderScenario.VERIFIED_ORDER && number > expectedRequestCount) {
                                 forbiddenConnections.incrementAndGet()
                                 writeJson(evidence.resolve("$number-forbidden-connection.json"), mapOf("acceptedConnectionNumber" to number,
                                     "observedUtc" to Instant.now().toString(), "qualification" to "ACTUAL_FORBIDDEN_PROVIDER_CONTACT_NO_RESPONSE_SUPPLIED"))
@@ -492,9 +735,14 @@ class SupporterAfdianIngressHttpTest {
                                 "receivedUtc" to Instant.now().toString(), "monotonicNanos" to System.nanoTime()))
                             requests.add(request)
                             val expected = when (number) {
-                                1 -> Triple("/api/open/query-order", orderRequest,
-                                    if (scenario == ProviderScenario.UNPAID_ORDER) unpaidOrderResponse else orderResponse)
-                                2 -> Triple("/api/open/query-sponsor", sponsorRequest, sponsorResponse)
+                                1 -> if (scenario == ProviderScenario.MISMATCHED_SPONSOR) {
+                                    Triple("/api/open/query-order", MismatchedSponsorOracle.orderRequest, MismatchedSponsorOracle.orderResponse)
+                                } else {
+                                    Triple("/api/open/query-order", orderRequest,
+                                        if (scenario == ProviderScenario.UNPAID_ORDER) unpaidOrderResponse else orderResponse)
+                                }
+                                2 -> Triple("/api/open/query-sponsor", sponsorRequest,
+                                    if (scenario == ProviderScenario.MISMATCHED_SPONSOR) MismatchedSponsorOracle.sponsorResponse else sponsorResponse)
                                 else -> null
                             }
                             val matched = expected != null && request.method == "POST" && request.target == expected.first &&
@@ -538,6 +786,19 @@ class SupporterAfdianIngressHttpTest {
                 }
             }
         }
+    }
+
+    /** Independent literals from mismatched-sponsor-fixtures-08.json, never the product signer/mapper. */
+    private object MismatchedSponsorOracle {
+        const val eventId = "synthetic-order-338-02"
+        const val callback = """{"data":{"type":"order","order":{"out_trade_no":"synthetic-order-338-02","user_id":"CALLBACK_USER_MUST_NOT_WIN","user_name":"CALLBACK_NAME_MUST_NOT_WIN","month":999,"status":0,"amount":"PRIVATE_CALLBACK_AMOUNT"}},"private_canary":"PRIVATE_CALLBACK_NOT_PUBLIC"}"""
+        const val callbackSha256 = "6b0952b6624de9a6dfdacd78bb66dac2a360d835e20ddf6958b362a44b71d46f"
+        const val orderRequest = """{"user_id":"synthetic-creator-338","params":"{\"out_trade_no\":\"synthetic-order-338-02\"}","ts":1781740800,"sign":"3c3cf75e0bd0154f4c4a5851f15a6868"}"""
+        const val orderRequestSha256 = "d5c38867766c49c861e3d59c712438b787f5362484c5e2425e8a6706d265f782"
+        const val orderResponse = """{"ec":200,"data":{"list":[{"out_trade_no":"synthetic-order-338-02","user_id":"u1","user_name":"  nin  ","month":6,"status":2,"total_amount":"PRIVATE_ORDER_AMOUNT","currency":"PRIVATE_ORDER_CURRENCY"}],"total_page":1,"total_count":1},"em":"PRIVATE_PROVIDER_MESSAGE"}"""
+        const val orderResponseSha256 = "1c07b5c54cfb4c37974bec5e556affc05d1f4bcddb92e0b0a52e50a837069d59"
+        const val sponsorResponse = """{"ec":200,"data":{"list":[{"user":{"user_id":"u2","name":"PROFILE_NAME_MUST_NOT_WIN","avatar":null},"current_plan":{"name":"首席应援","rank":30,"pay_month":1},"first_pay_time":1767225600,"last_pay_time":1780272000,"all_sum_amount":"PRIVATE_SPONSOR_AMOUNT"}],"total_page":1,"total_count":1}}"""
+        const val sponsorResponseSha256 = "c4f75b07e29a281f28ea09687a52c2380d63947afd3f9c746ce75c516696f027"
     }
 
     private fun assertPublicPrivacy(text: String) {
