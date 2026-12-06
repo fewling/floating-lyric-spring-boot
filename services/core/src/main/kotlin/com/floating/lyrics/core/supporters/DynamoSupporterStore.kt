@@ -69,7 +69,7 @@ internal class LocalSharedSupporterSource {
 internal class DynamoSupporterStore(
     private val client: DynamoDbClient,
     private val settings: SupporterDynamoSettings,
-) : SharedSupporterStore, SupporterCatalogReadPort, AutoCloseable {
+) : SharedSupporterStore, AuthenticatedSupporterInbox, SupporterCatalogReadPort, AutoCloseable {
     private val json = SupporterCatalogFormat
 
     override fun initializeSynthetic(writerEpoch: Long): Unit = available {
@@ -100,6 +100,26 @@ internal class DynamoSupporterStore(
     }
 
     override fun receive(event: SyntheticMappedSupporterEvent): SupporterEventReceipt = available {
+        val item = prepareMappedInboxItem(event)
+        val payload = event.rawPayloadBytes()
+        val mapping = utf8(event.recognitionJson)
+        try {
+            client.putItem(PutItemRequest.builder().tableName(settings.inboxTable).item(item)
+                .conditionExpression("attribute_not_exists(pk) AND attribute_not_exists(sk)").build())
+        } catch (_: Exception) {
+            // A conditional conflict or unknown write is resolved only by exact
+            // strongly consistent receipt readback below, never blind overwrite.
+        }
+        val stored = try { inbox(event.key) } catch (_: Exception) { unconfirmed() } ?: unconfirmed()
+        if (!stored.payload.contentEquals(payload) || !stored.mapping.contentEquals(mapping) ||
+            stored.expectedRecognitionVersion != event.expectedRecognitionVersion) conflict()
+        // Receive always returns the original durable acknowledgement. Current
+        // publication state is separately available through receipt(key).
+        stored.receipt.copy(state = SupporterReceiptState.RECEIVED, recognitionVersion = null, catalogVersion = null)
+    }
+
+    /** Pure validated declaration factory; the verification journal owns its atomic handoff. */
+    internal fun prepareMappedInboxItem(event: SyntheticMappedSupporterEvent): Map<String, AttributeValue> {
         val key = eventKey(event.key)
         val payload = event.rawPayloadBytes()
         val mapping = utf8(event.recognitionJson)
@@ -116,19 +136,58 @@ internal class DynamoSupporterStore(
             "expectedRecognitionVersion" to n(event.expectedRecognitionVersion), "receiptState" to s("RECEIVED"),
         )
         boundedItem(item)
+        return item
+    }
+
+    internal fun verificationJournal(): SupporterVerificationJournal =
+        DynamoSupporterVerificationJournal(client, settings, ::prepareMappedInboxItem)
+
+    override fun receiveAuthenticated(hint: AuthenticatedSupporterHint): SupporterIngressRecord = available {
+        val item = linkedMapOf("pk" to s(settings.namespace), "sk" to s(eventKey(hint.key)),
+            "kind" to s(AuthenticatedSupporterHint.kind), "platform" to s(hint.key.platform.wireName),
+            "eventId" to s(hint.key.eventId), "rawPayload" to b(hint.rawPayloadBytes()),
+            "rawPayloadSha256" to s(hint.identity.rawPayloadSha256), "receiptState" to s(AuthenticatedSupporterHint.state))
+        boundedItem(item)
         try {
             client.putItem(PutItemRequest.builder().tableName(settings.inboxTable).item(item)
                 .conditionExpression("attribute_not_exists(pk) AND attribute_not_exists(sk)").build())
         } catch (_: Exception) {
-            // A conditional conflict or unknown write is resolved only by exact
-            // strongly consistent receipt readback below, never blind overwrite.
+            // A conditional conflict or lost acknowledgement is resolved only by exact durable readback.
         }
-        val stored = try { inbox(event.key) } catch (_: Exception) { unconfirmed() } ?: unconfirmed()
-        if (!stored.payload.contentEquals(payload) || !stored.mapping.contentEquals(mapping) ||
-            stored.expectedRecognitionVersion != event.expectedRecognitionVersion) conflict()
-        // Receive always returns the original durable acknowledgement. Current
-        // publication state is separately available through receipt(key).
-        stored.receipt.copy(state = SupporterReceiptState.RECEIVED, recognitionVersion = null, catalogVersion = null)
+        val stored = try { ingress(hint.key) } catch (_: Exception) { unconfirmed() } ?: unconfirmed()
+        when (stored) {
+            is SupporterIngressRecord.Unverified -> if (stored.hint.identity != hint.identity ||
+                !stored.hint.rawPayloadBytes().contentEquals(hint.rawPayloadBytes())) conflict()
+            is SupporterIngressRecord.Mapped -> if (stored.receipt.key != hint.key ||
+                stored.receipt.rawPayloadSha256 != hint.identity.rawPayloadSha256) conflict()
+        }
+        stored
+    }
+
+    override fun ingress(key: SupporterEventKey): SupporterIngressRecord? = available {
+        if (key.platform != SupporterPlatform.AFDIAN) conflict()
+        val item = client.getItem(GetItemRequest.builder().tableName(settings.inboxTable).key(inboxKey(key))
+            .consistentRead(true).build()).item()
+        if (item.isEmpty()) return@available null
+        if (text(item, "kind") == "supporter-event-v1") {
+            val original = inbox(key, item) ?: unconfirmed()
+            return@available SupporterIngressRecord.Mapped(original.receipt,
+                SupporterVerificationDeclaration.sha256(sha(original.mapping), original.expectedRecognitionVersion))
+        }
+        return@available SupporterIngressRecord.Unverified(authenticatedHint(key, item))
+    }
+
+    private fun authenticatedHint(key: SupporterEventKey, item: Map<String, AttributeValue>): AuthenticatedSupporterHint {
+        val fields = setOf("pk", "sk", "kind", "platform", "eventId", "rawPayload", "rawPayloadSha256", "receiptState")
+        if (item.keys != fields || text(item, "pk") != settings.namespace || text(item, "sk") != eventKey(key) ||
+            text(item, "kind") != AuthenticatedSupporterHint.kind || text(item, "platform") != key.platform.wireName ||
+            text(item, "eventId") != key.eventId || text(item, "receiptState") != AuthenticatedSupporterHint.state) {
+            throw SupportersUnavailableException()
+        }
+        boundedItem(item)
+        val hint = AuthenticatedSupporterHint(key, binary(item, "rawPayload"))
+        if (hint.identity.rawPayloadSha256 != text(item, "rawPayloadSha256")) throw SupportersUnavailableException()
+        return hint
     }
 
     override fun receipt(key: SupporterEventKey): SupporterEventReceipt? = available { inbox(key)?.receipt }
@@ -371,6 +430,14 @@ internal class DynamoSupporterStore(
         val item = client.getItem(GetItemRequest.builder().tableName(settings.inboxTable).key(inboxKey(key))
             .consistentRead(true).build()).item()
         if (item.isEmpty()) return null
+        if (text(item, "kind") == AuthenticatedSupporterHint.kind) {
+            authenticatedHint(key, item) // A valid raw hint is deliberately not a mapped receipt.
+            return null
+        }
+        return inbox(key, item)
+    }
+
+    private fun inbox(key: SupporterEventKey, item: Map<String, AttributeValue>): InboxEvent? {
         val mandatory = setOf("pk", "sk", "kind", "platform", "eventId", "rawPayload", "rawPayloadSha256",
             "mappingDeclaration", "mappingSha256", "expectedRecognitionVersion", "receiptState")
         if (!item.keys.containsAll(mandatory) || (item.keys - mandatory).any { it !in setOf("publicationPlan", "recognitionVersion", "catalogVersion") } ||

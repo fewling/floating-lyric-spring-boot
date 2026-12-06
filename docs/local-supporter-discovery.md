@@ -1,6 +1,6 @@
 # Synthetic local pending-supporter discovery (R2 draft)
 
-`discover-pending` lists raw RECEIVED event **candidates**, including events without recovery metadata. It does not publish, validate original receipts, admit recovery or create an operator HTTP route. Authentication remains deferred and cost **NO_GO**. Keep the [accepted scope and open gates](local-supporter-discovery-scope.md).
+`discover-pending` lists mapped RECEIVED event **candidates**, including events without recovery metadata. Afdian additionally includes authenticated UNVERIFIED raw hints from the [local verification flow](local-afdian-verification.md); Ko-fi remains RECEIVED-only. Discovery does not publish, validate originals, admit recovery or create an operator HTTP route. Operator authentication remains deferred and cost **NO_GO**. Keep the [original scope and open gates](local-supporter-discovery-scope.md).
 
 ## Prerequisites and invocation
 
@@ -30,7 +30,7 @@ Required `--platform` is exactly `afdian` or `kofi`; `--max-evaluated-items` is 
 
 ## Page results and resumption
 
-Each successful invocation performs one ascending, strongly consistent inbox-table Query, not a paginator: exact namespace partition, raw `event#<platform>#` prefix, RECEIVED filter and projected identity/digest fields. It does not enumerate retry heads or read full private payload/mapping declarations.
+Each successful invocation performs one ascending, strongly consistent inbox-table Query, not a paginator: exact namespace partition, raw `event#<platform>#` prefix and projected identity/digest fields. Ko-fi filters RECEIVED only; Afdian filters RECEIVED or UNVERIFIED. Returned rows must bind the state to its matching mapped-event or authenticated-hint kind. Discovery does not enumerate retry/verification heads or read full private payload/mapping declarations.
 
 Stdout is one UTF-8 JSON object. Alongside `synthetic:true`, `authorization:NONE_LOCAL_REHEARSAL`, `cloudDurabilityProven:false` and `paidWorkAuthorized:false`, success contains:
 

@@ -387,12 +387,16 @@ class SupporterPendingDiscoveryFailureHttpTest {
         assertNull(query.indexName())
         assertTrue(query.exclusiveStartKey().isEmpty())
         assertEquals("#pk = :namespace AND begins_with(#sk, :prefix)", query.keyConditionExpression())
-        assertEquals("#state = :received", query.filterExpression())
+        val expectedFilter = if (platform == SupporterPlatform.AFDIAN)
+            "(#state = :received OR #state = :unverified)" else "#state = :received"
+        assertEquals(expectedFilter, query.filterExpression())
         assertEquals(projectedFields, query.expressionAttributeNames().values.toSet())
         assertEquals(projectedFields, query.projectionExpression().split(',').map {
             query.expressionAttributeNames().getValue(it.trim()) }.toSet())
-        assertEquals(mapOf(":namespace" to s(namespace), ":prefix" to s("event#${platform.wireName}#"),
-            ":received" to s("RECEIVED")), query.expressionAttributeValues())
+        val expectedValues = mutableMapOf(":namespace" to s(namespace), ":prefix" to s("event#${platform.wireName}#"),
+            ":received" to s("RECEIVED"))
+        if (platform == SupporterPlatform.AFDIAN) expectedValues[":unverified"] = s("UNVERIFIED")
+        assertEquals(expectedValues, query.expressionAttributeValues())
         val configuration = query.overrideConfiguration().orElseThrow()
         assertEquals(5_000_000_000L, configuration.apiCallTimeout().orElseThrow().toNanos())
         assertEquals(4_000_000_000L, configuration.apiCallAttemptTimeout().orElseThrow().toNanos())

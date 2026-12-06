@@ -1,0 +1,87 @@
+# Local durable Afdian verification
+
+This opt-in synthetic rehearsal retains authenticated lookup hints before provider
+verification. It does not prove a live Afdian account, deployed reconciliation,
+cloud durability, production migration, Android parity or cost compliance.
+Do not use real credentials or send production callbacks to this local route.
+
+## Processing responsibilities
+
+- The existing local-supporter-store profile and explicit
+  local.supporters-afdian.enabled=true composition remain loopback-only.
+- Authentication and callback validation precede persistence. A new raw hint
+  must fit both its event key and verification-journal key.
+- Existing mapped receipts retain the original event/recovery key limits. If a
+  longer verification key cannot fit, inspection reports a null journal and the
+  bounded worker still uses existing R1 without provider verification. This is
+  structural key impossibility, not an inference from a missing or failed read.
+- The original inbox key stores immutable raw bytes and their SHA-256 as
+  UNVERIFIED, without a fabricated mapped receipt or public versions.
+- HTTP still returns empty 503 until a mapped receive is confirmed. Mapped exact
+  replay returns empty 200 without sampling the clock or calling the provider.
+  Neither response claims completed publication.
+- Verification owns a separate typed journal in the existing inbox. An atomic
+  handoff attaches the mapping and completes the unchanged verification claim.
+  A stale owner cannot replace another claim's raw row.
+- VERIFIED means mapped handoff, not publication. Existing recovery R1 and the
+  positive writer-epoch fence remain the only path to APPLIED catalog state.
+  No table, queue, background scheduler or independent catalog writer is added.
+
+## Bounded local operator flow
+
+All commands retain the existing --synthetic-local-only, explicit literal
+loopback endpoint, table names and synthetic namespace arguments.
+
+    discover-pending --platform afdian --max-evaluated-items 1
+
+This performs one Query and includes original raw hints as well as mapped pending
+events. Follow its actual continuation, including empty pages. A projected
+candidate proves neither original ingress validation nor verification/publication.
+
+    inspect-afdian-verification --platform afdian --event-id-base64 <exact-id>
+
+This reads the original variant and verification journal without provider
+credentials, provider I/O or clock sampling. An absent journal is null, not a
+zero-attempt run. Verification metadata has no writer epoch or public versions.
+
+    process-afdian-pending-synthetic --writer-epoch 1 --max-evaluated-items 1
+
+This performs one discovery page and bounded verification/recovery decisions for
+its candidates. It accepts an optional actual --cursor, not an event selection or
+platform override. Explicit environment configuration is validated before client
+construction:
+
+- LOCAL_AFDIAN_PROVIDER_ENDPOINT: literal http://127.0.0.1:<port> fixture.
+- LOCAL_AFDIAN_CREATOR_USER_ID: the selected synthetic creator.
+- LOCAL_AFDIAN_API_TOKEN: the selected synthetic-only- fixture token.
+
+There is no ambient-provider or AWS fallback. Credentials are not CLI arguments
+or output fields. Preserve the original key/digest and inspect each candidate's
+observed outcome; exit 0 alone does not mean APPLIED.
+
+## Retry and uncertainty semantics
+
+Each acknowledged run permits at most three verification attempts, independently
+of at most three existing publication attempts. Verification backoffs are five
+seconds then thirty seconds. A RUNNING reservation lasts 300 seconds; expiry
+permits a new fenced owner, not cancellation of an earlier operation.
+Repeated pending HTTP callbacks cannot bypass these reservations or backoffs.
+
+Exhaustion retains the raw hint and a privacy-safe LOCAL_JOURNAL_ONLY
+quarantine notice. This is not external alert delivery. The typed journal's exact
+revision/request-ID replay retains prior run history and declares a new pending
+run without admitting work. An operator replay CLI is not supplied by this slice.
+
+Unknown writes are reconciled through exact consistent readback. An absent or
+failed read is not proof of rollback, and ambiguous admission does not refund an
+attempt. Verification completion and publication remain distinct transactions.
+
+## Remaining acceptance
+
+Current local mapping is first-recognition only; provider chronology, renewal,
+reconciliation ownership and webhook/sync reorder require further work.
+Missing-credential, partial-page/deadline, interrupted handoff, exhaustive
+fault/replay, real provider/WAF, deployed bounded reconciliation, authenticated
+handover/restore and Android-wall acceptance are separate gates. The strict
+combined HK$50 cap and final owner review are unchanged. No issue closure follows
+from this local implementation.

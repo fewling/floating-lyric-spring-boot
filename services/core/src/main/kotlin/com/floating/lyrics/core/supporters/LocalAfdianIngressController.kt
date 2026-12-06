@@ -25,7 +25,7 @@ internal class LocalAfdianIngressConfiguration {
     fun localAfdianClock(): Clock = Clock.systemUTC()
 
     @Bean
-    fun localAfdianAdmission(store: SharedSupporterStore, environment: Environment, clock: Clock): LocalAfdianAdmission {
+    fun localAfdianAdmission(store: DynamoSupporterStore, environment: Environment, clock: Clock): LocalAfdianAdmission {
         require(environment.activeProfiles.contentEquals(arrayOf("local-supporter-store")) &&
             environment.getProperty("server.address") == "127.0.0.1" &&
             environment.getProperty("local.supporters-afdian.enabled") == "true") {
@@ -40,7 +40,8 @@ internal class LocalAfdianIngressConfiguration {
             environment.getProperty("local.supporters-afdian.creator-user-id", ""),
             environment.getProperty("local.supporters-afdian.api-token", ""))
         return LocalAfdianAdmission(store,
-            environment.getProperty("local.supporters-afdian.verification-token", ""), provider, clock)
+            LocalAfdianVerificationCoordinator(store, store.verificationJournal(), provider, clock),
+            environment.getProperty("local.supporters-afdian.verification-token", ""))
     }
 }
 

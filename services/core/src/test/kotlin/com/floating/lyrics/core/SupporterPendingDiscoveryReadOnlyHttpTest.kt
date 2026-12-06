@@ -264,9 +264,15 @@ class SupporterPendingDiscoveryReadOnlyHttpTest {
         assertNotNull(key)
         assertEquals(namespace, actual.expressionAttributeValues().getValue(checkNotNull(key).groupValues[1]).s())
         assertEquals("event#${platform.wireName}#", requestPrefix(actual))
-        val filter = stateFilter.matchEntire(resolved(checkNotNull(actual.filterExpression()), names))
-        assertNotNull(filter)
-        assertEquals("RECEIVED", actual.expressionAttributeValues().getValue(checkNotNull(filter).groupValues[1]).s())
+        val expectedFilter = if (platform == SupporterPlatform.AFDIAN) afdianStateFilter else stateFilter
+        val filter = expectedFilter.matchEntire(resolved(checkNotNull(actual.filterExpression()), names))
+        assertNotNull(filter, "Only AFDIAN may include the authenticated UNVERIFIED state.")
+        val stateTokens = checkNotNull(filter).groupValues.drop(1)
+        val expectedStates = if (platform == SupporterPlatform.AFDIAN) listOf("RECEIVED", "UNVERIFIED") else listOf("RECEIVED")
+        assertEquals(expectedStates, stateTokens.map { actual.expressionAttributeValues().getValue(it).s() })
+        val keyTokens = checkNotNull(key).groupValues.drop(1)
+        assertEquals(keyTokens.toSet() + stateTokens, actual.expressionAttributeValues().keys,
+            "The platform-scoped query must bind exactly its namespace, prefix and permitted states.")
         val override = actual.overrideConfiguration().orElseThrow()
         val api = override.apiCallTimeout().orElseThrow()
         val attempt = override.apiCallAttemptTimeout().orElseThrow()
@@ -402,6 +408,7 @@ class SupporterPendingDiscoveryReadOnlyHttpTest {
         private val projectedFields = setOf("pk", "sk", "kind", "platform", "eventId", "rawPayloadSha256", "receiptState")
         private val keyCondition = Regex("^pk\\s*=\\s*(:[A-Za-z0-9_]+)\\s+AND\\s+begins_with\\(sk,\\s*(:[A-Za-z0-9_]+)\\)$")
         private val stateFilter = Regex("^receiptState\\s*=\\s*(:[A-Za-z0-9_]+)$")
+        private val afdianStateFilter = Regex("^\\(receiptState\\s*=\\s*(:[A-Za-z0-9_]+)\\s+OR\\s+receiptState\\s*=\\s*(:[A-Za-z0-9_]+)\\)$")
         private fun resolved(expression: String, names: Map<String, String>): String =
             Regex("#[A-Za-z0-9_]+").replace(expression) { names.getValue(it.value) }.trim()
         private fun requestPrefix(request: QueryRequest): String {

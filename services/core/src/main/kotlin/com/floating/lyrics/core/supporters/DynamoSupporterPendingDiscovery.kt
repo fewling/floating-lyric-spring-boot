@@ -17,15 +17,19 @@ internal class DynamoSupporterPendingDiscovery(
         require(request.maxEvaluatedItems in 1..SupporterPendingLimits.maxEvaluatedItems)
         request.cursor?.requireScope(settings.inboxTable, settings.namespace, request.platform)
         budget.remainingNanos()
+        val values = mutableMapOf(":namespace" to s(settings.namespace),
+            ":prefix" to s(SupporterPendingKeys.prefix(request.platform)), ":received" to s("RECEIVED"))
+        if (request.platform == SupporterPlatform.AFDIAN) values[":unverified"] = s(AuthenticatedSupporterHint.state)
+        val filter = if (request.platform == SupporterPlatform.AFDIAN) "(#state = :received OR #state = :unverified)"
+            else "#state = :received"
         val query = QueryRequest.builder().tableName(settings.inboxTable).consistentRead(true)
             .scanIndexForward(true).limit(request.maxEvaluatedItems)
             .keyConditionExpression("#pk = :namespace AND begins_with(#sk, :prefix)")
-            .filterExpression("#state = :received")
+            .filterExpression(filter)
             .projectionExpression("#pk, #sk, #kind, #platform, #event, #digest, #state")
             .expressionAttributeNames(mapOf("#pk" to "pk", "#sk" to "sk", "#kind" to "kind",
                 "#platform" to "platform", "#event" to "eventId", "#digest" to "rawPayloadSha256", "#state" to "receiptState"))
-            .expressionAttributeValues(mapOf(":namespace" to s(settings.namespace),
-                ":prefix" to s(SupporterPendingKeys.prefix(request.platform)), ":received" to s("RECEIVED")))
+            .expressionAttributeValues(values)
         request.cursor?.let { query.exclusiveStartKey(mapOf("pk" to s(it.partitionKey), "sk" to s(it.sortKey))) }
         val remaining = budget.remainingNanos()
         val apiNanos = minOf(remaining, 5_000_000_000L)
@@ -44,8 +48,11 @@ internal class DynamoSupporterPendingDiscovery(
         val candidates = rows.map { row ->
             budget.remainingNanos()
             if (row.keys != projectedFields || wireBytes(row) > SupporterPendingLimits.maxProjectedRowEncodedBytes ||
-                text(row, "pk") != settings.namespace || text(row, "kind") != "supporter-event-v1" ||
-                text(row, "platform") != request.platform.wireName || text(row, "receiptState") != "RECEIVED") unavailable()
+                text(row, "pk") != settings.namespace || text(row, "platform") != request.platform.wireName) unavailable()
+            val mapped = text(row, "kind") == "supporter-event-v1" && text(row, "receiptState") == "RECEIVED"
+            val unverified = request.platform == SupporterPlatform.AFDIAN &&
+                text(row, "kind") == AuthenticatedSupporterHint.kind && text(row, "receiptState") == AuthenticatedSupporterHint.state
+            if (!mapped && !unverified) unavailable()
             val key = SupporterEventKey(request.platform, text(row, "eventId"))
             val sortKey = text(row, "sk")
             if (SupporterPendingKeys.sortKey(key) != sortKey || previousKey?.let { sortKey <= it } == true) unavailable()

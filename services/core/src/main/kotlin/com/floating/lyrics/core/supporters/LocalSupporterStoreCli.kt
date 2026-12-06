@@ -17,7 +17,7 @@ import kotlin.system.exitProcess
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.node.ObjectNode
 
-/** Explicit synthetic local operator process; never a provider verifier or cloud control. */
+/** Explicit synthetic local operator process; never a live-provider or cloud control. */
 object LocalSupporterStoreCli {
     private val json = SupporterCatalogFormat
     private const val maxEnvelopeBytes = 327_680
@@ -37,6 +37,8 @@ object LocalSupporterStoreCli {
             "--expected-recovery-revision", "--replay-request-id")),
         DISCOVER("discover-pending", setOf("--platform", "--max-evaluated-items")),
         PROCESS_KOFI("process-kofi-pending", setOf("--writer-epoch", "--max-evaluated-items")),
+        INSPECT_AFDIAN("inspect-afdian-verification", setOf("--platform", "--event-id-base64")),
+        PROCESS_AFDIAN("process-afdian-pending-synthetic", setOf("--writer-epoch", "--max-evaluated-items")),
     }
 
     private data class Command(
@@ -49,6 +51,7 @@ object LocalSupporterStoreCli {
         val expectedRecoveryRevision: Long?,
         val replayRequestId: String?,
         val pendingRequest: SupporterPendingRequest?,
+        val afdianProvider: LocalAfdianProvider?,
     )
 
     private data class Result(val code: Int, val body: ObjectNode)
@@ -157,6 +160,20 @@ object LocalSupporterStoreCli {
                         .process(checkNotNull(command.pendingRequest), checkNotNull(command.writerEpoch))
                     processingResult(processed)
                 }
+                Operation.INSPECT_AFDIAN -> {
+                    val inspection = LocalAfdianVerificationInspection.inspect(store, store.verificationJournal(),
+                        checkNotNull(command.key))
+                    verificationInspectionResult(inspection)
+                }
+                Operation.PROCESS_AFDIAN -> {
+                    val verification = LocalAfdianVerificationCoordinator(store, store.verificationJournal(),
+                        checkNotNull(command.afdianProvider), Clock.systemUTC())
+                    val processed = AfdianPendingProcessor(DynamoSupporterPendingDiscovery(client, command.settings), store,
+                        verification, SupporterRecoveryCoordinator(store,
+                            DynamoSupporterRecoveryJournal(client, command.settings), Clock.systemUTC()))
+                        .process(checkNotNull(command.pendingRequest), checkNotNull(command.writerEpoch))
+                    processingResult(processed)
+                }
             }
         }
     }
@@ -170,6 +187,55 @@ object LocalSupporterStoreCli {
         snapshot.previousAttemptId?.let { value.put("previousAttemptId", it) } ?: value.putNull("previousAttemptId")
         snapshot.reasonCode?.let { value.put("reasonCode", it.name) } ?: value.putNull("reasonCode")
         val reservationDeadline = if (snapshot.state == SupporterRecoveryState.RUNNING)
+            SupporterRecoveryPolicy.reservationDeadline(checkNotNull(snapshot.admittedAtEpochMillis)) else null
+        for ((name, timestamp) in mapOf("admittedAtEpochMillis" to snapshot.admittedAtEpochMillis,
+            "reservationExpiresAtEpochMillis" to reservationDeadline,
+            "backoffAtEpochMillis" to snapshot.backoffAtEpochMillis,
+            "nextAttemptAtEpochMillis" to snapshot.nextAttemptAtEpochMillis,
+            "quarantinedAtEpochMillis" to snapshot.quarantinedAtEpochMillis)) {
+            if (timestamp == null) value.putNull(name) else value.put(name, timestamp)
+        }
+        val alert = snapshot.alert
+        if (alert == null) value.putNull("alert")
+        else value.set("alert", json.mapper.createObjectNode().put("kind", alert.kind).put("delivery", alert.delivery))
+        return value
+    }
+
+    private fun verificationInspectionResult(inspection: LocalAfdianVerificationResult): Result {
+        val original = inspection.ingress
+        val identity = when (original) {
+            is SupporterIngressRecord.Unverified -> original.hint.identity
+            is SupporterIngressRecord.Mapped -> SupporterHintIdentity(original.receipt.key, original.receipt.rawPayloadSha256)
+        }
+        val body = scope().put("outcome", "AFDIAN_VERIFICATION_LOCAL").put("absenceProvesRollback", false)
+        body.set("event", json.mapper.createObjectNode().put("platform", identity.key.platform.wireName)
+            .put("eventId", identity.key.eventId).put("rawPayloadSha256", identity.rawPayloadSha256))
+        when (original) {
+            is SupporterIngressRecord.Unverified -> body.put("ingressState", "UNVERIFIED").putNull("mappedReceipt")
+            is SupporterIngressRecord.Mapped -> {
+                body.put("ingressState", original.receipt.state.name)
+                body.set("mappedReceipt", success("RECEIPT_LOCAL", original.receipt).body.get("receipt"))
+            }
+        }
+        val snapshot = inspection.verification
+        if (snapshot == null) body.putNull("verification")
+        else body.set("verification", verificationView(snapshot))
+        return Result(0, body)
+    }
+
+    /** Verification completion is a mapped handoff, with no publication epoch or public versions. */
+    private fun verificationView(snapshot: SupporterVerificationSnapshot): ObjectNode {
+        val value = json.mapper.createObjectNode().put("state", snapshot.state.name)
+            .put("attemptCount", snapshot.attemptCount).put("revision", snapshot.revision)
+            .put("runId", snapshot.runId).put("attemptId", snapshot.attemptId)
+            .put("runBaseRevision", snapshot.runBaseRevision)
+        snapshot.previousRunId?.let { value.put("previousRunId", it) } ?: value.putNull("previousRunId")
+        snapshot.previousAttemptId?.let { value.put("previousAttemptId", it) } ?: value.putNull("previousAttemptId")
+        snapshot.replayRequestId?.let { value.put("replayRequestId", it) } ?: value.putNull("replayRequestId")
+        snapshot.reasonCode?.let { value.put("reasonCode", it.name) } ?: value.putNull("reasonCode")
+        snapshot.mappingDeclarationSha256?.let { value.put("mappingDeclarationSha256", it) }
+            ?: value.putNull("mappingDeclarationSha256")
+        val reservationDeadline = if (snapshot.state == SupporterVerificationState.RUNNING)
             SupporterRecoveryPolicy.reservationDeadline(checkNotNull(snapshot.admittedAtEpochMillis)) else null
         for ((name, timestamp) in mapOf("admittedAtEpochMillis" to snapshot.admittedAtEpochMillis,
             "reservationExpiresAtEpochMillis" to reservationDeadline,
@@ -198,7 +264,7 @@ object LocalSupporterStoreCli {
             if (options.putIfAbsent(option, value) != null) invalid()
         }
         val required = commonOptions + operation.extra
-        val optional = if (operation in setOf(Operation.DISCOVER, Operation.PROCESS_KOFI)) setOf("--cursor") else emptySet()
+        val optional = if (operation in setOf(Operation.DISCOVER, Operation.PROCESS_KOFI, Operation.PROCESS_AFDIAN)) setOf("--cursor") else emptySet()
         if (!options.keys.containsAll(required) || (options.keys - (required + optional)).isNotEmpty()) invalid()
         val endpoint = URI(options.getValue("--endpoint"))
         if (endpoint.scheme != "http" || endpoint.host != "127.0.0.1" || endpoint.port !in 1..65535 ||
@@ -206,13 +272,16 @@ object LocalSupporterStoreCli {
             endpoint.rawQuery != null || endpoint.rawFragment != null || endpoint.rawUserInfo != null) invalid()
         val settings = SupporterDynamoSettings(options.getValue("--inbox-table"),
             options.getValue("--catalog-table"), options.getValue("--namespace"))
-        val epoch = if (operation in setOf(Operation.INITIALIZE, Operation.PUBLISH, Operation.RECOVER, Operation.PROCESS_KOFI)) {
+        val epoch = if (operation in setOf(Operation.INITIALIZE, Operation.PUBLISH, Operation.RECOVER,
+            Operation.PROCESS_KOFI, Operation.PROCESS_AFDIAN)) {
             val value = options.getValue("--writer-epoch")
             if (!value.matches(Regex("[1-9][0-9]{0,18}"))) invalid()
             value.toLongOrNull() ?: invalid()
         } else null
-        val key = if (operation in setOf(Operation.RECEIPT, Operation.PUBLISH, Operation.RECOVER, Operation.INSPECT, Operation.REPLAY)) {
+        val key = if (operation in setOf(Operation.RECEIPT, Operation.PUBLISH, Operation.RECOVER, Operation.INSPECT,
+            Operation.REPLAY, Operation.INSPECT_AFDIAN)) {
             val platform = platform(options.getValue("--platform"))
+            if (operation == Operation.INSPECT_AFDIAN && platform != SupporterPlatform.AFDIAN) invalid()
             val bytes = base64(options.getValue("--event-id-base64"), maxEventIdBytes)
             val id = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
                 .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString()
@@ -229,15 +298,27 @@ object LocalSupporterStoreCli {
             if (UUID.fromString(value).toString() != value) invalid()
             value
         } else null
-        val pendingRequest = if (operation in setOf(Operation.DISCOVER, Operation.PROCESS_KOFI)) {
-            val selectedPlatform = if (operation == Operation.PROCESS_KOFI) SupporterPlatform.KOFI
-                else platform(options.getValue("--platform"))
+        val pendingRequest = if (operation in setOf(Operation.DISCOVER, Operation.PROCESS_KOFI, Operation.PROCESS_AFDIAN)) {
+            val selectedPlatform = when (operation) {
+                Operation.PROCESS_KOFI -> SupporterPlatform.KOFI
+                Operation.PROCESS_AFDIAN -> SupporterPlatform.AFDIAN
+                else -> platform(options.getValue("--platform"))
+            }
             val limit = options.getValue("--max-evaluated-items")
             if (!limit.matches(Regex("[1-9]|10"))) invalid()
             SupporterPendingRequest(selectedPlatform, limit.toInt(), SupporterPendingCursorCodec.decode(
                 options["--cursor"], settings.inboxTable, settings.namespace, selectedPlatform))
         } else null
-        Command(operation, endpoint, settings, epoch, key, event, expectedRecoveryRevision, replayRequestId, pendingRequest)
+        // The selected environment is the only provider configuration channel.
+        // Validate it fully before constructing any DynamoDB client. No live host,
+        // ambient credentials, argv secret or default endpoint is accepted.
+        val afdianProvider = if (operation == Operation.PROCESS_AFDIAN) LocalAfdianProvider(
+            URI(System.getenv("LOCAL_AFDIAN_PROVIDER_ENDPOINT") ?: invalid()),
+            System.getenv("LOCAL_AFDIAN_CREATOR_USER_ID") ?: invalid(),
+            System.getenv("LOCAL_AFDIAN_API_TOKEN") ?: invalid(),
+        ) else null
+        Command(operation, endpoint, settings, epoch, key, event, expectedRecoveryRevision, replayRequestId,
+            pendingRequest, afdianProvider)
     }
 
     private fun readEvent(value: String): SyntheticMappedSupporterEvent {
@@ -353,6 +434,42 @@ object LocalSupporterStoreCli {
             processed.results.any { it.outcome == KofiPendingOutcome.UNCONFIRMED } -> 2
             processed.results.any { it.outcome == KofiPendingOutcome.UNAVAILABLE } -> 4
             processed.results.any { it.outcome == KofiPendingOutcome.CONFLICT } -> 3
+            else -> 0
+        }
+        return Result(code, body)
+    }
+
+    private fun processingResult(processed: AfdianPendingProcessingPage): Result {
+        val page = processed.discovery
+        val results = json.mapper.createArrayNode()
+        for (result in processed.results) {
+            val candidate = result.candidate
+            val value = json.mapper.createObjectNode().put("platform", candidate.key.platform.wireName)
+                .put("eventId", candidate.key.eventId).put("rawPayloadSha256", candidate.rawPayloadSha256)
+                .put("outcome", result.outcome.name).put("originalIngressValidated", result.originalIngressValidated)
+            val verification = result.verification
+            if (verification == null) value.putNull("verification")
+            else value.set("verification", verificationView(verification))
+            val recovery = result.recovery
+            if (recovery == null) value.putNull("recovery")
+            else value.set("recovery", json.mapper.createObjectNode()
+                .put("state", recovery.state.name).put("attemptCount", recovery.attemptCount))
+            val receipt = result.receipt
+            if (receipt == null) value.putNull("receipt")
+            else value.set("receipt", success("RECEIPT_LOCAL", receipt).body.get("receipt"))
+            results.add(value)
+        }
+        val body = scope().put("outcome", "AFDIAN_PENDING_PROCESSING_LOCAL").put("platform", page.platform.wireName)
+            .put("evaluatedCount", page.evaluatedCount).put("returnedCount", page.returnedCount)
+            .put("queryCount", page.queryCount).put("endOfPass", page.endOfPass).put("absenceProvesRollback", false)
+        page.continuation?.let { body.put("continuation", it) } ?: body.putNull("continuation")
+        body.set("results", results)
+        // Effects have already happened. Output failure is unconfirmed, never rollback.
+        if (json.encode(body).size > SupporterPendingLimits.maxPageEncodedBytes) throw SupporterStoreUnconfirmedException()
+        val code = when {
+            processed.results.any { it.outcome == AfdianPendingOutcome.UNCONFIRMED } -> 2
+            processed.results.any { it.outcome == AfdianPendingOutcome.UNAVAILABLE } -> 4
+            processed.results.any { it.outcome == AfdianPendingOutcome.CONFLICT } -> 3
             else -> 0
         }
         return Result(code, body)

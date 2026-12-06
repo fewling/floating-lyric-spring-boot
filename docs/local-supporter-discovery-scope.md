@@ -6,6 +6,10 @@ This accepted local draft starts from `b906948c44851c2f769bef5cfa064bc50737878b`
 
 [Parent #299](https://github.com/fewling/flutter-floating-lyric/issues/299) DAT-006/OPS-003 and [#335](https://github.com/fewling/flutter-floating-lyric/issues/335) govern the shared inbox/projection boundary. [#337](https://github.com/fewling/flutter-floating-lyric/issues/337) and [#338](https://github.com/fewling/flutter-floating-lyric/issues/338) retain provider ingress/verification/reconciliation ownership. This is not another provider table, queue or projection authority. Numeric limits below are reversible private prototype assumptions, not production adoption/SLOs. Authentication stays deferred and cost remains **NO_GO**.
 
+The contract below records the original RECEIVED-only slice. The current Afdian-only
+UNVERIFIED extension is documented in [local durable verification](local-afdian-verification.md)
+and the [current operator guide](local-supporter-discovery.md); the Ko-fi query remains unchanged.
+
 ## One-page read-only contract
 
 `discover-pending` uses existing explicit `--synthetic-local-only`, endpoint and settings common options; requires `--platform afdian|kofi` and `--max-evaluated-items` (canonical integer1..10); accepts optional `--cursor`. No epoch, index, page-loop, write, automatic recover, public HTTP/OpenAPI/generated SDK DTO, dependency or new table is introduced.

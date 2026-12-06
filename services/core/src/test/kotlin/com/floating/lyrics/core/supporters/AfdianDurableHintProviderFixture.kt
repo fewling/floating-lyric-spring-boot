@@ -1,0 +1,236 @@
+package com.floating.lyrics.core.supporters
+
+import java.io.ByteArrayOutputStream
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.net.URI
+import java.nio.charset.StandardCharsets.ISO_8859_1
+import java.nio.charset.StandardCharsets.UTF_8
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardOpenOption.CREATE_NEW
+import java.security.MessageDigest
+import java.time.Instant
+import java.util.HexFormat
+import java.util.Locale
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.TimeUnit.MILLISECONDS
+import java.util.concurrent.TimeUnit.NANOSECONDS
+import java.util.concurrent.TimeUnit.SECONDS
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
+import tools.jackson.databind.DeserializationFeature
+import tools.jackson.databind.json.JsonMapper
+
+/** Owned numeric-loopback provider simulator. It never invokes the actual Afdian service. */
+internal class AfdianDurableHintProviderFixture(private val directory: Path) : AutoCloseable {
+    private data class Window(val id: Int, val label: String, val began: Instant, var paidOrder: String? = null)
+    private data class Observed(val window: Int, val target: String, val timestamp: Long, val status: Int)
+    private val listener = ServerSocket()
+    private val closed = AtomicBoolean()
+    private val restored = AtomicBoolean()
+    private val activeSocket = AtomicReference<Socket?>()
+    private val activeWindow = AtomicReference<Window?>()
+    private val problem = AtomicReference<String?>()
+    private val sequence = AtomicInteger()
+    private val windows = AtomicInteger()
+    private val observed = CopyOnWriteArrayList<Observed>()
+    private val json = JsonMapper.builder().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build()
+    private var worker: Thread? = null
+    val endpoint: URI
+
+    init {
+        check(signature(AfdianDurableHintOracle.signingVectorParams, AfdianDurableHintOracle.signingVectorTime) ==
+            AfdianDurableHintOracle.signingVectorMd5) { "Independent signing-vector prerequisite failed." }
+        try {
+            listener.reuseAddress = false
+            listener.bind(InetSocketAddress(InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1)), 0), 4)
+            endpoint = URI("http://127.0.0.1:${listener.localPort}")
+            write(directory.resolve("ready.json"), mapOf("endpoint" to endpoint.toString(), "host" to "127.0.0.1",
+                "port" to listener.localPort, "ownerJvmPid" to ProcessHandle.current().pid(),
+                "startedUtc" to Instant.now().toString(), "headerCapBytes" to 32768, "bodyCapBytes" to 65536,
+                "exchangeBudgetMillis" to 5000, "socketReadBudgetMillis" to 2000, "maxAcceptedRequests" to 8,
+                "qualification" to "SIMULATED_PROVIDER_CURRENT_TIME_SIGNATURES_NOT_LIVE_AFDIAN"))
+            worker = Thread({ serve() }, "owned-afdian-durable-provider-${listener.localPort}")
+                .apply { isDaemon = false; start() }
+        } catch (failure: Throwable) {
+            listener.close()
+            worker?.join(3000)
+            throw failure
+        }
+    }
+
+    fun <T> invocation(label: String, expectedRequests: Int? = null, action: () -> T): T {
+        val window = Window(windows.incrementAndGet(), label, Instant.now())
+        check(activeWindow.compareAndSet(null, window)) { "Provider invocation windows must not overlap." }
+        var completed = false
+        try {
+            return action().also { completed = true }
+        } finally {
+            val ended = Instant.now()
+            check(activeWindow.compareAndSet(window, null))
+            val actual = observed.filter { it.window == window.id }
+            write(directory.resolve("invocation-${window.id.toString().padStart(3, '0')}.json"), mapOf(
+                "label" to label, "startedUtc" to window.began.toString(), "endedUtc" to ended.toString(),
+                "actionCompleted" to completed, "expectedRequests" to expectedRequests,
+                "actualRequests" to actual.size, "requestTimestamps" to actual.map { it.timestamp },
+                "statuses" to actual.map { it.status }, "clockOverride" to false))
+            if (completed) {
+                assertHealthy()
+                check(expectedRequests == null || actual.size == expectedRequests) { "Unexpected provider contact count in owned invocation $label." }
+                check(actual.all { it.timestamp in window.began.epochSecond..ended.epochSecond }) {
+                    "Request signature time was outside the actual recorded invocation window."
+                }
+            }
+        }
+    }
+
+    fun restore() {
+        check(activeWindow.get() == null && restored.compareAndSet(false, true))
+        write(directory.resolve("restored.json"), mapOf("observedUtc" to Instant.now().toString(),
+            "qualification" to "OWNED_PROVIDER_RESPONSE_RESTORED_NO_JOURNAL_RESET_OR_PRODUCT_CLOCK_OVERRIDE"))
+    }
+
+    fun assertHealthy() {
+        check(problem.get() == null) { "Provider fixture/framing failure is not the intended durability RED: ${problem.get()}" }
+    }
+
+    fun requestCount(): Int = observed.size
+
+    private fun serve() {
+        try {
+            while (!closed.get()) {
+                val socket = listener.accept()
+                activeSocket.set(socket)
+                val number = sequence.incrementAndGet()
+                val capture = ByteArrayOutputStream()
+                try {
+                    socket.use {
+                        check(number <= 8) { "Owned fixture accepted more than its bounded request allowance." }
+                        val window = checkNotNull(activeWindow.get()) { "Unexpected provider contact outside an actual invocation." }
+                        val deadline = System.nanoTime() + SECONDS.toNanos(5)
+                        val input = socket.getInputStream()
+                        fun next(): Int {
+                            val remaining = deadline - System.nanoTime()
+                            check(remaining > 0) { "Provider request exceeded its owned5s framing window." }
+                            socket.soTimeout = minOf(2000L, maxOf(1L, MILLISECONDS.convert(remaining, NANOSECONDS))).toInt()
+                            return input.read().also { byte ->
+                                check(byte >= 0) { "Provider request ended before its declared frame." }
+                                capture.write(byte)
+                            }
+                        }
+                        var tail = 0
+                        while (tail != 0x0d0a0d0a) {
+                            check(capture.size() < 32768) { "Provider headers exceeded32KiB." }
+                            tail = (tail shl 8) or next()
+                        }
+                        val head = capture.toByteArray()
+                        val lines = String(head, ISO_8859_1).removeSuffix("\r\n\r\n").split("\r\n")
+                        val request = checkNotNull(Regex("POST (/api/open/query-order|/api/open/query-sponsor) HTTP/1\\.[01]")
+                            .matchEntire(lines.first())) { "Unexpected provider method/target." }
+                        val target = request.groupValues[1]
+                        val headers = lines.drop(1).map { line ->
+                            val colon = line.indexOf(':')
+                            check(colon > 0)
+                            line.substring(0, colon).lowercase(Locale.ROOT) to line.substring(colon + 1).trim()
+                        }.groupBy({ it.first }, { it.second })
+                        check(headers["transfer-encoding"] == null && headers["authorization"] == null && headers["proxy-authorization"] == null)
+                        check(headers["host"] == listOf(endpoint.rawAuthority) && headers["content-type"] == listOf("application/json"))
+                        check(headers["user-agent"] == listOf(AfdianDurableHintOracle.userAgent))
+                        val lengthText = checkNotNull(headers["content-length"]?.singleOrNull())
+                        check(Regex("0|[1-9][0-9]{0,4}").matches(lengthText))
+                        val length = lengthText.toInt()
+                        check(length in 1..65536)
+                        repeat(length) { next() }
+                        val wire = capture.toByteArray()
+                        val body = wire.copyOfRange(head.size, wire.size)
+                        val envelope = json.readTree(body)
+                        val timestamp = envelope.get("ts").decimalValue().longValueExact()
+                        check(timestamp in window.began.epochSecond..Instant.now().epochSecond) { "Provider timestamp is not from its actual invocation." }
+                        val params = envelope.get("params").stringValue()
+                        val event = when (params) {
+                            "{\"out_trade_no\":\"${AfdianDurableHintOracle.baselineEvent}\"}" -> AfdianDurableHintOracle.baselineEvent
+                            "{\"out_trade_no\":\"${AfdianDurableHintOracle.targetEvent}\"}" -> AfdianDurableHintOracle.targetEvent
+                            else -> null
+                        }
+                        val expectedParams = if (target == "/api/open/query-order") {
+                            checkNotNull(event) { "Order lookup did not use either exact admitted hint." }
+                            params
+                        } else {
+                            check(window.paidOrder != null) { "Sponsor lookup preceded a paid order in this invocation." }
+                            "{\"page\":1}"
+                        }
+                        val expected = "{\"user_id\":\"${AfdianDurableHintOracle.creator}\",\"params\":" +
+                            json.writeValueAsString(expectedParams) + ",\"ts\":$timestamp,\"sign\":\"${signature(expectedParams, timestamp)}\"}"
+                        check(body.contentEquals(expected.toByteArray(UTF_8))) { "Exact signed envelope/params differ from independent provider contract." }
+                        for (private in listOf(AfdianDurableHintOracle.apiToken, AfdianDurableHintOracle.verificationToken,
+                            "PRIVATE_CALLBACK", "CALLBACK_USER_MUST_NOT_WIN", "CALLBACK_NAME_MUST_NOT_WIN")) {
+                            check(!String(wire, UTF_8).contains(private)) { "Provider request disclosed raw credentials/callback fields." }
+                        }
+                        val outage = target == "/api/open/query-order" && event == AfdianDurableHintOracle.targetEvent && !restored.get()
+                        val status = if (outage) 403 else 200
+                        val response = when {
+                            outage -> "{\"ec\":403,\"em\":\"PRIVATE_PROVIDER_WAF_OUTAGE\"}"
+                            target == "/api/open/query-order" -> {
+                                check(window.paidOrder == null) { "Unexpected repeated order verification in one invocation." }
+                                window.paidOrder = event
+                                if (event == AfdianDurableHintOracle.baselineEvent) AfdianDurableHintOracle.baselineOrder else AfdianDurableHintOracle.targetOrder
+                            }
+                            window.paidOrder == AfdianDurableHintOracle.baselineEvent -> AfdianDurableHintOracle.baselineSponsor
+                            else -> AfdianDurableHintOracle.targetSponsor
+                        }.toByteArray(UTF_8)
+                        Files.write(directory.resolve("$number-request-wire.bin"), wire, CREATE_NEW)
+                        write(directory.resolve("$number-request.json"), mapOf("invocationId" to window.id,
+                            "target" to target, "headers" to headers, "timestamp" to timestamp,
+                            "bodyBytes" to body.size, "bodySha256" to sha256(body), "receivedUtc" to Instant.now().toString()))
+                        val frame = ("HTTP/1.1 $status ${if (status == 200) "OK" else "Forbidden"}\r\n" +
+                            "Content-Type: application/json\r\nContent-Length: ${response.size}\r\nConnection: close\r\n\r\n")
+                            .toByteArray(ISO_8859_1) + response
+                        Files.write(directory.resolve("$number-response-wire.bin"), frame, CREATE_NEW)
+                        observed.add(Observed(window.id, target, timestamp, status))
+                        socket.getOutputStream().write(frame)
+                        socket.getOutputStream().flush()
+                        write(directory.resolve("$number-response-sent.json"), mapOf("status" to status,
+                            "wireBytes" to frame.size, "sentUtc" to Instant.now().toString()))
+                    }
+                } finally {
+                    Files.write(directory.resolve("$number-observed-prefix.bin"), capture.toByteArray(), CREATE_NEW)
+                    activeSocket.compareAndSet(socket, null)
+                }
+            }
+        } catch (failure: Exception) {
+            if (!closed.get()) problem.compareAndSet(null, failure.javaClass.simpleName + ": " + failure.message?.take(256))
+        }
+    }
+
+    override fun close() {
+        if (!closed.compareAndSet(false, true)) return
+        try {
+            listener.close()
+        } finally {
+            try {
+                activeSocket.get()?.close()
+            } finally {
+                worker?.join(3000)
+                write(directory.resolve("stopped.json"), mapOf("endpoint" to endpoint.toString(),
+                    "host" to "127.0.0.1", "port" to endpoint.port, "ownerJvmPid" to ProcessHandle.current().pid(),
+                    "endedUtc" to Instant.now().toString(), "listenerClosed" to listener.isClosed,
+                    "workerAlive" to (worker?.isAlive ?: false), "activeOwnedSocket" to (activeSocket.get() != null),
+                    "acceptedConnections" to sequence.get(), "completedRequests" to observed.size,
+                    "fixtureProblem" to problem.get()))
+                check(listener.isClosed && worker?.isAlive != true && activeSocket.get() == null) {
+                    "Owned provider fixture did not close normally."
+                }
+            }
+        }
+    }
+
+    private fun signature(params: String, timestamp: Long): String = HexFormat.of().formatHex(
+        MessageDigest.getInstance("MD5").digest((AfdianDurableHintOracle.apiToken + "params" + params +
+            "ts" + timestamp + "user_id" + AfdianDurableHintOracle.creator).toByteArray(UTF_8)))
+    private fun sha256(value: ByteArray): String = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value))
+    private fun write(path: Path, value: Any) = Files.writeString(path, json.writeValueAsString(value) + "\n", UTF_8, CREATE_NEW)
+}
