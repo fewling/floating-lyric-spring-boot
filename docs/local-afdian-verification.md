@@ -59,6 +59,15 @@ There is no ambient-provider or AWS fallback. Credentials are not CLI arguments
 or output fields. Preserve the original key/digest and inspect each candidate's
 observed outcome; exit 0 alone does not mean APPLIED.
 
+Provider verification performs one exact paid-order lookup, then at most four
+default-20 sponsor pages (80 sponsors), within the unchanged five-second total
+provider budget and one-second connect/two-second read deadlines. All advertised
+pages must arrive with stable totals, exact page sizes and distinct valid sponsor
+identities before even an early match can become a mapping. A failed page,
+over-bound traversal or inconsistent data retains the raw hint and ordinary
+verification backoff, not a partial mapped success. This bounded traversal does
+not establish a provider snapshot or latest-paid-order authority.
+
 ## Retry and uncertainty semantics
 
 Each acknowledged run permits at most three verification attempts, independently
@@ -99,6 +108,7 @@ Current local mapping is first-recognition only; provider chronology, renewal,
 reconciliation ownership and webhook/sync reorder require further work.
 Missing-credential, partial-page/deadline, interrupted handoff, exhaustive
 fault/replay, real provider/WAF, deployed bounded reconciliation, authenticated
-handover/restore and Android-wall acceptance are separate gates. The strict
-combined HK$50 cap and final owner review are unchanged. No issue closure follows
-from this local implementation.
+handover/restore and Android-wall acceptance are separate gates. The user's
+strict no-paid-services constraint overrides earlier HK$50 allowances; no paid
+provider, cloud testing or deployment is authorized by this rehearsal. Final owner
+review remains required. No issue closure follows from this local implementation.

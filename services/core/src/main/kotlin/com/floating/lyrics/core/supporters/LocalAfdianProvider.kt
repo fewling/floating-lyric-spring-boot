@@ -19,7 +19,7 @@ import tools.jackson.databind.JsonNode
 /** Only already verified provider trees enter the mapper; callback user/name/status/money never do. */
 internal data class LocalAfdianVerifiedSource(val order: JsonNode, val sponsor: JsonNode)
 
-/** Two direct literal-loopback requests only. No proxy, redirect, default host, retry or background worker. */
+/** One exact order and at most four sponsor pages; direct loopback, no retry or background worker. */
 internal class LocalAfdianProvider(private val endpoint: URI, private val creator: String, private val apiToken: String) {
     init {
         require(endpoint.scheme == "http" && endpoint.host == "127.0.0.1" && endpoint.port in 1024..65535 &&
@@ -38,15 +38,9 @@ internal class LocalAfdianProvider(private val endpoint: URI, private val creato
         val order = orders.get(0) ?: unavailable()
         val orderUser = text(order.get("user_id")) ?: unavailable()
         if (text(order.get("out_trade_no")) != outTradeNo || number(order.get("status")) != 2.0) unavailable()
-        val sponsorParams = SupporterCatalogFormat.mapper.createObjectNode().put("page", 1)
-        val sponsors = page(post("/api/open/query-sponsor", sponsorParams, at.epochSecond, deadline))
-        var sponsor: JsonNode? = null
-        for (candidate in sponsors) {
-            if (!candidate.isObject) unavailable()
-            if (sponsor == null && text(candidate.get("user")?.get("user_id")) == orderUser) sponsor = candidate
-        }
+        val sponsor = sponsor(orderUser, at.epochSecond, deadline)
         remaining(deadline)
-        LocalAfdianVerifiedSource(order, sponsor ?: unavailable())
+        LocalAfdianVerifiedSource(order, sponsor)
     } catch (safe: LocalAfdianRejected) {
         throw safe
     } catch (_: Exception) {
@@ -79,7 +73,44 @@ internal class LocalAfdianProvider(private val endpoint: URI, private val creato
         val list = data.get("list")
         if (list?.isArray != true || SupporterCatalogFormat.exactLong(data.get("total_page")) != 1L ||
             SupporterCatalogFormat.exactLong(data.get("total_count")) != list.size().toLong()) unavailable()
-        return list // Unknown/multiple pages are not a partially verified success in this first local slice.
+        return list // The exact order lookup still requires a complete single result page.
+    }
+
+    /** A match in an early page is not success until the complete bounded traversal validates. */
+    private fun sponsor(userId: String, timestamp: Long, deadline: Long): JsonNode {
+        var totalPages = 0L
+        var totalCount = 0L
+        val identities = mutableSetOf<String>()
+        var match: JsonNode? = null
+        for (pageNumber in 1..maxSponsorPages) {
+            val params = SupporterCatalogFormat.mapper.createObjectNode().put("page", pageNumber)
+            val data = post("/api/open/query-sponsor", params, timestamp, deadline)
+            val pages = SupporterCatalogFormat.exactLong(data.get("total_page"))
+            val count = SupporterCatalogFormat.exactLong(data.get("total_count"))
+            if (pages !in 1L..maxSponsorPages.toLong() || count !in 1L..maxSponsorRecords.toLong() ||
+                pages != (count + sponsorPageSize - 1) / sponsorPageSize) unavailable()
+            if (pageNumber == 1) {
+                totalPages = pages
+                totalCount = count
+            } else if (pages != totalPages || count != totalCount) unavailable()
+            val list = data.get("list")
+            val expectedSize = minOf(sponsorPageSize.toLong(), totalCount - (pageNumber - 1L) * sponsorPageSize)
+            if (list?.isArray != true || list.size().toLong() != expectedSize) unavailable()
+            for (candidate in list) {
+                remaining(deadline)
+                val user = candidate.get("user")
+                if (!candidate.isObject || user?.isObject != true) unavailable()
+                val identity = text(user.get("user_id")) ?: unavailable()
+                if (!identities.add(identity)) unavailable()
+                if (identity == userId) match = candidate
+            }
+            if (pageNumber.toLong() == totalPages) {
+                if (identities.size.toLong() != totalCount) unavailable()
+                remaining(deadline)
+                return match ?: unavailable()
+            }
+        }
+        unavailable()
     }
 
     private fun exchange(request: ByteArray, deadline: Long): ByteArray {
@@ -210,6 +241,9 @@ internal class LocalAfdianProvider(private val endpoint: URI, private val creato
     private fun unavailable(): Nothing = throw LocalAfdianRejected(LocalAfdianFailure.UNAVAILABLE)
 
     companion object {
+        private const val sponsorPageSize = 20
+        private const val maxSponsorPages = 4
+        private const val maxSponsorRecords = sponsorPageSize * maxSponsorPages
         private const val providerBudgetNanos = 5_000_000_000L
         private const val connectBudgetNanos = 1_000_000_000L
         private const val readBudgetNanos = 2_000_000_000L

@@ -53,7 +53,7 @@ import tools.jackson.databind.DeserializationFeature
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 
-/** Labelled local incomplete-page rejection and complete-page recovery, not successful multi-page traversal. */
+/** A matching first page cannot map a hint when the required second page is unavailable. */
 @Tag("local-dynamodb")
 class SupporterAfdianPartialProviderPageHttpTest {
     @Test
@@ -113,15 +113,15 @@ class SupporterAfdianPartialProviderPageHttpTest {
                             assertNotModified(get(http, context, evidence, "b3", AfdianDurableHintOracle.baselineEtag), AfdianDurableHintOracle.baselineEtag)
                             assertEquals(0, provider.incompletePageCount())
 
-                            // The real provider exchange succeeds twice: exact paid order200, then matching but incomplete sponsor200.
-                            val unavailable = provider.invocation("target-order200-incomplete-sponsor200-admission503", 2) {
+                            // The exact paid order and matching first sponsor page succeed; the required second sponsor page fails503.
+                            val unavailable = provider.invocation("target-order200-sponsor-page1-200-page2-503-admission503", 3) {
                                 post(http, context, evidence, "u0", AfdianDurableHintOracle.targetCallback)
                             }
                             assertEquals(503, unavailable.statusCode(), "A matching sponsor in an incomplete provider page must not grant mapped recognition.")
                             assertEquals(0, unavailable.body().size)
                             waitForPartialEvidence(provider, evidence)
                             provider.assertHealthy()
-                            assertEquals(4, provider.requestCount())
+                            assertEquals(5, provider.requestCount())
                             assertArrayEquals(AfdianDurableHintOracle.targetOrder.toByteArray(UTF_8),
                                 retainedResponse(providerDirectory, 3, "/api/open/query-order"))
                             val partialBytes = retainedResponse(providerDirectory, 4, "/api/open/query-sponsor")
@@ -129,18 +129,26 @@ class SupporterAfdianPartialProviderPageHttpTest {
                             assertEquals(200, partial.get("ec").intValue())
                             val partialData = partial.get("data")
                             assertEquals(2L, partialData.get("total_page").decimalValue().longValueExact())
-                            assertEquals(2L, partialData.get("total_count").decimalValue().longValueExact())
-                            assertEquals(1, partialData.get("list").size())
-                            assertEquals(json.readTree(AfdianDurableHintOracle.targetSponsor).get("data").get("list"), partialData.get("list"),
-                                "The emitted page must contain the same otherwise-valid matching sponsor, not an unrelated or malformed fixture.")
+                            assertEquals(21L, partialData.get("total_count").decimalValue().longValueExact())
+                            assertEquals(20, partialData.get("list").size())
+                            assertEquals(json.readTree(AfdianDurableHintOracle.targetSponsor).get("data").get("list").get(0), partialData.get("list").get(0),
+                                "The first full page must retain the exact otherwise-valid matching sponsor despite its required next page.")
+                            assertEquals(20, partialData.get("list").toList().map { it.get("user").get("user_id").stringValue() }.toSet().size)
                             val partialEvidence = json.readTree(Files.readAllBytes(providerDirectory.resolve("4-partial-page.json")))
                             assertEquals("/api/open/query-sponsor", partialEvidence.get("target").stringValue())
                             assertEquals(200, partialEvidence.get("httpStatus").intValue())
                             assertEquals(2, partialEvidence.get("actualTotalPage").intValue())
-                            assertEquals(2, partialEvidence.get("actualTotalCount").intValue())
-                            assertEquals(1, partialEvidence.get("actualListSize").intValue())
+                            assertEquals(21, partialEvidence.get("actualTotalCount").intValue())
+                            assertEquals(20, partialEvidence.get("actualListSize").intValue())
                             assertEquals(sha256(partialBytes), partialEvidence.get("responseBodySha256").stringValue())
                             assertTrue(partialEvidence.get("synthetic").booleanValue())
+                            assertArrayEquals("{\"ec\":503,\"em\":\"PRIVATE_PROVIDER_SECOND_PAGE_UNAVAILABLE\"}".toByteArray(UTF_8),
+                                retainedResponse(providerDirectory, 5, "/api/open/query-sponsor", 503))
+                            val failedPage = json.readTree(Files.readAllBytes(providerDirectory.resolve("5-unavailable-page.json")))
+                            assertEquals("/api/open/query-sponsor", failedPage.get("target").stringValue())
+                            assertEquals(503, failedPage.get("httpStatus").intValue())
+                            assertEquals(2, failedPage.get("requestedPage").intValue())
+                            assertTrue(failedPage.get("synthetic").booleanValue())
 
                             val original = assertInstanceOf(SupporterIngressRecord.Unverified::class.java, store.ingress(key))
                             assertEquals(identity, original.hint.identity)
@@ -166,11 +174,12 @@ class SupporterAfdianPartialProviderPageHttpTest {
                             assertNotModified(get(http, context, evidence, "u2", AfdianDurableHintOracle.baselineEtag), AfdianDurableHintOracle.baselineEtag)
                             write(evidence.resolve("incomplete-page-rejection.json"), mapOf("synthetic" to true,
                                 "actualAdmissionStatus" to unavailable.statusCode(), "actualProviderRequests" to provider.requestCount(),
-                                "actualIncompletePages" to provider.incompletePageCount(), "actualPartialResponseBodySha256" to sha256(partialBytes),
+                                "actualIncompletePages" to provider.incompletePageCount(), "actualFailedSponsorPages" to provider.failedSponsorPageCount(),
+                                "actualPartialResponseBodySha256" to sha256(partialBytes),
                                 "actualVerificationRunId" to backoff.runId, "actualVerificationAttemptId" to backoff.attemptId,
                                 "actualVerificationAttemptCount" to backoff.attemptCount, "actualVerificationRevision" to backoff.revision,
                                 "actualNextAttemptAtEpochMillis" to backoff.nextAttemptAtEpochMillis,
-                                "qualification" to "LABELLED_LOCAL_HTTP200_INCOMPLETE_MATCHING_SPONSOR_PAGE_REJECTED_NOT_TRANSPORT_FAILURE_OR_MULTI_PAGE_TRAVERSAL"))
+                                "qualification" to "LOCAL_MATCHING_SPONSOR_PAGE1_200_REQUIRED_PAGE2_503_NO_PARTIAL_MAPPING_OR_PUBLICATION"))
 
                             provider.restore() // Response restoration only: no clock override, journal seed/reset or HTTP readmission.
                             assertEquals(backoff, journal.read(identity))
@@ -219,7 +228,9 @@ class SupporterAfdianPartialProviderPageHttpTest {
                             assertNotModified(get(http, context, evidence, "n1", AfdianDurableHintOracle.finalEtag), AfdianDurableHintOracle.finalEtag)
                             provider.assertHealthy()
                             assertEquals(1, provider.incompletePageCount(), "Restoration and later passes must not emit another incomplete page.")
-                            assertEquals(6, provider.requestCount(), "Only baseline2, incomplete-page verification2 and configured retry2 are allowed.")
+                            assertEquals(1, provider.failedSponsorPageCount(), "Only the original required second page may fail.")
+                            assertEquals(0, provider.completeSponsorPageCount())
+                            assertEquals(7, provider.requestCount(), "Only baseline2, incomplete-page verification3 and configured retry2 are allowed.")
                         }
                     } finally {
                         try { context.close() }
@@ -296,7 +307,7 @@ class SupporterAfdianPartialProviderPageHttpTest {
         assertFalse(value.has("catalogVersion"))
     }
 
-    private fun retainedResponse(directory: Path, number: Int, target: String): ByteArray {
+    private fun retainedResponse(directory: Path, number: Int, target: String, status: Int = 200): ByteArray {
         val request = json.readTree(Files.readAllBytes(directory.resolve("$number-request.json")))
         assertEquals(target, request.get("target").stringValue())
         val wire = Files.readAllBytes(directory.resolve("$number-response-wire.bin"))
@@ -304,11 +315,11 @@ class SupporterAfdianPartialProviderPageHttpTest {
         assertTrue(split > 0, "The prerequisite is a complete emitted HTTP response, not a malformed fixture frame.")
         val headers = String(wire, 0, split, ISO_8859_1).split("\r\n")
         val body = wire.copyOfRange(split + 4, wire.size)
-        assertEquals("HTTP/1.1 200 OK", headers.first())
+        assertEquals(if (status == 200) "HTTP/1.1 200 OK" else "HTTP/1.1 503 Service Unavailable", headers.first())
         assertTrue(headers.contains("Content-Type: application/json"))
         assertTrue(headers.contains("Content-Length: ${body.size}"))
         val sent = json.readTree(Files.readAllBytes(directory.resolve("$number-response-sent.json")))
-        assertEquals(200, sent.get("status").intValue())
+        assertEquals(status, sent.get("status").intValue())
         assertEquals(wire.size, sent.get("wireBytes").intValue())
         Instant.parse(sent.get("sentUtc").stringValue())
         return body
@@ -317,14 +328,15 @@ class SupporterAfdianPartialProviderPageHttpTest {
     private fun waitForPartialEvidence(provider: AfdianDurableHintProviderFixture, directory: Path) {
         val began = Instant.now()
         val deadline = System.nanoTime() + SECONDS.toNanos(3)
-        while (provider.incompletePageCount() != 1) {
-            check(System.nanoTime() < deadline) { "The actual emitted partial-page evidence was not observed within its existing3s observation budget." }
+        while (provider.incompletePageCount() != 1 || provider.failedSponsorPageCount() != 1) {
+            check(System.nanoTime() < deadline) { "The actual emitted partial-page and failed-second-page evidence was not observed within its existing3s observation budget." }
             provider.assertHealthy()
             Thread.sleep(10)
         }
         write(directory.resolve("partial-evidence-wait.json"), mapOf("startedUtc" to began.toString(),
             "endedUtc" to Instant.now().toString(), "observationBudgetSeconds" to 3,
-            "actualIncompletePages" to provider.incompletePageCount(), "productClockOverride" to false))
+            "actualIncompletePages" to provider.incompletePageCount(), "actualFailedSponsorPages" to provider.failedSponsorPageCount(),
+            "productClockOverride" to false))
     }
 
     private fun assertNaturalExit(value: AfdianDurableHintCliProcess.Result, expected: Int) {

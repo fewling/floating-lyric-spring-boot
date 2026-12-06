@@ -25,6 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import tools.jackson.databind.DeserializationFeature
 import tools.jackson.databind.json.JsonMapper
+import tools.jackson.databind.node.ArrayNode
 import tools.jackson.databind.node.ObjectNode
 
 /** Owned numeric-loopback provider simulator. It never invokes the actual Afdian service. */
@@ -32,9 +33,10 @@ internal class AfdianDurableHintProviderFixture(
     private val directory: Path,
     private val targetFailure: TargetFailure = TargetFailure.HTTP_403,
 ) : AutoCloseable {
-    enum class TargetFailure { HTTP_403, INCOMPLETE_SPONSOR_PAGE, WITHHELD_SPONSOR_RESPONSE }
+    enum class TargetFailure { HTTP_403, INCOMPLETE_SPONSOR_PAGE, WITHHELD_SPONSOR_RESPONSE, COMPLETE_SPONSOR_PAGES }
 
-    private data class Window(val id: Int, val label: String, val began: Instant, var paidOrder: String? = null)
+    private data class Window(val id: Int, val label: String, val began: Instant,
+        var paidOrder: String? = null, var sponsorPage: Int = 0)
     private data class Observed(val window: Int, val target: String, val timestamp: Long, val status: Int?)
     private val listener = ServerSocket()
     private val closed = AtomicBoolean()
@@ -45,6 +47,8 @@ internal class AfdianDurableHintProviderFixture(
     private val sequence = AtomicInteger()
     private val windows = AtomicInteger()
     private val incompletePages = AtomicInteger()
+    private val failedSponsorPages = AtomicInteger()
+    private val completeSponsorPages = AtomicInteger()
     private val withheldResponses = AtomicInteger()
     private val observed = CopyOnWriteArrayList<Observed>()
     private val json = JsonMapper.builder().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build()
@@ -111,6 +115,10 @@ internal class AfdianDurableHintProviderFixture(
 
     fun incompletePageCount(): Int = incompletePages.get()
 
+    fun failedSponsorPageCount(): Int = failedSponsorPages.get()
+
+    fun completeSponsorPageCount(): Int = completeSponsorPages.get()
+
     fun withheldResponseCount(): Int = withheldResponses.get()
 
     private fun serve() {
@@ -169,29 +177,37 @@ internal class AfdianDurableHintProviderFixture(
                             "{\"out_trade_no\":\"${AfdianDurableHintOracle.targetEvent}\"}" -> AfdianDurableHintOracle.targetEvent
                             else -> null
                         }
+                        val pagedTarget = target == "/api/open/query-sponsor" &&
+                            window.paidOrder == AfdianDurableHintOracle.targetEvent && !restored.get() &&
+                            targetFailure in setOf(TargetFailure.INCOMPLETE_SPONSOR_PAGE, TargetFailure.COMPLETE_SPONSOR_PAGES)
+                        val sponsorPage = if (target == "/api/open/query-sponsor") window.sponsorPage + 1 else 0
                         val expectedParams = if (target == "/api/open/query-order") {
                             checkNotNull(event) { "Order lookup did not use either exact admitted hint." }
                             params
                         } else {
                             check(window.paidOrder != null) { "Sponsor lookup preceded a paid order in this invocation." }
-                            "{\"page\":1}"
+                            check(sponsorPage in 1..(if (pagedTarget) 2 else 1)) { "Unexpected sponsor page or page repetition." }
+                            "{\"page\":$sponsorPage}"
                         }
                         val expected = "{\"user_id\":\"${AfdianDurableHintOracle.creator}\",\"params\":" +
                             json.writeValueAsString(expectedParams) + ",\"ts\":$timestamp,\"sign\":\"${signature(expectedParams, timestamp)}\"}"
                         check(body.contentEquals(expected.toByteArray(UTF_8))) { "Exact signed envelope/params differ from independent provider contract." }
+                        if (sponsorPage > 0) window.sponsorPage = sponsorPage
                         for (private in listOf(AfdianDurableHintOracle.apiToken, AfdianDurableHintOracle.verificationToken,
                             "PRIVATE_CALLBACK", "CALLBACK_USER_MUST_NOT_WIN", "CALLBACK_NAME_MUST_NOT_WIN")) {
                             check(!String(wire, UTF_8).contains(private)) { "Provider request disclosed raw credentials/callback fields." }
                         }
                         val outage = targetFailure == TargetFailure.HTTP_403 && target == "/api/open/query-order" &&
                             event == AfdianDurableHintOracle.targetEvent && !restored.get()
-                        val incompleteSponsorPage = targetFailure == TargetFailure.INCOMPLETE_SPONSOR_PAGE &&
-                            target == "/api/open/query-sponsor" && window.paidOrder == AfdianDurableHintOracle.targetEvent && !restored.get()
+                        val incompleteSponsorPage = targetFailure == TargetFailure.INCOMPLETE_SPONSOR_PAGE && pagedTarget && sponsorPage == 1
+                        val unavailableSponsorPage = targetFailure == TargetFailure.INCOMPLETE_SPONSOR_PAGE && pagedTarget && sponsorPage == 2
+                        val completeSponsorPage = targetFailure == TargetFailure.COMPLETE_SPONSOR_PAGES && pagedTarget
                         val withholdSponsorResponse = targetFailure == TargetFailure.WITHHELD_SPONSOR_RESPONSE &&
                             target == "/api/open/query-sponsor" && window.paidOrder == AfdianDurableHintOracle.targetEvent && !restored.get()
-                        val status = if (outage) 403 else 200
+                        val status = when { outage -> 403; unavailableSponsorPage -> 503; else -> 200 }
                         val response = when {
                             outage -> "{\"ec\":403,\"em\":\"PRIVATE_PROVIDER_WAF_OUTAGE\"}"
+                            unavailableSponsorPage -> "{\"ec\":503,\"em\":\"PRIVATE_PROVIDER_SECOND_PAGE_UNAVAILABLE\"}"
                             target == "/api/open/query-order" -> {
                                 check(window.paidOrder == null) { "Unexpected repeated order verification in one invocation." }
                                 window.paidOrder = event
@@ -199,6 +215,7 @@ internal class AfdianDurableHintProviderFixture(
                             }
                             window.paidOrder == AfdianDurableHintOracle.baselineEvent -> AfdianDurableHintOracle.baselineSponsor
                             incompleteSponsorPage -> incompleteSponsorResponse()
+                            completeSponsorPage -> completeSponsorResponse(sponsorPage)
                             else -> AfdianDurableHintOracle.targetSponsor
                         }.toByteArray(UTF_8)
                         Files.write(directory.resolve("$number-request-wire.bin"), wire, CREATE_NEW)
@@ -210,7 +227,8 @@ internal class AfdianDurableHintProviderFixture(
                             observed.add(Observed(window.id, target, timestamp, null))
                             awaitClientEndWithoutResponse(socket, deadline, number, target)
                         } else {
-                            val frame = ("HTTP/1.1 $status ${if (status == 200) "OK" else "Forbidden"}\r\n" +
+                            val reason = when (status) { 200 -> "OK"; 403 -> "Forbidden"; 503 -> "Service Unavailable"; else -> error("Unexpected fixture status.") }
+                            val frame = ("HTTP/1.1 $status $reason\r\n" +
                                 "Content-Type: application/json\r\nContent-Length: ${response.size}\r\nConnection: close\r\n\r\n")
                                 .toByteArray(ISO_8859_1) + response
                             Files.write(directory.resolve("$number-response-wire.bin"), frame, CREATE_NEW)
@@ -222,12 +240,28 @@ internal class AfdianDurableHintProviderFixture(
                                     "actualListSize" to data.get("list").size(), "responseBodySha256" to sha256(response),
                                     "synthetic" to true))
                             }
+                            if (unavailableSponsorPage) {
+                                write(directory.resolve("$number-unavailable-page.json"), mapOf("target" to target,
+                                    "httpStatus" to status, "requestedPage" to sponsorPage,
+                                    "responseBodySha256" to sha256(response), "synthetic" to true))
+                            }
+                            if (completeSponsorPage) {
+                                val data = json.readTree(response).get("data")
+                                write(directory.resolve("$number-complete-page.json"), mapOf("target" to target,
+                                    "httpStatus" to status, "requestedPage" to sponsorPage,
+                                    "actualTotalPage" to data.get("total_page").intValue(),
+                                    "actualTotalCount" to data.get("total_count").intValue(),
+                                    "actualListSize" to data.get("list").size(), "responseBodySha256" to sha256(response),
+                                    "synthetic" to true))
+                            }
                             observed.add(Observed(window.id, target, timestamp, status))
                             socket.getOutputStream().write(frame)
                             socket.getOutputStream().flush()
                             write(directory.resolve("$number-response-sent.json"), mapOf("status" to status,
                                 "wireBytes" to frame.size, "sentUtc" to Instant.now().toString()))
                             if (incompleteSponsorPage) incompletePages.incrementAndGet()
+                            if (unavailableSponsorPage) failedSponsorPages.incrementAndGet()
+                            if (completeSponsorPage) completeSponsorPages.incrementAndGet()
                         }
                     }
                 } finally {
@@ -290,12 +324,27 @@ internal class AfdianDurableHintProviderFixture(
         withheldResponses.incrementAndGet()
     }
 
-    private fun incompleteSponsorResponse(): String {
-        val root = json.readTree(AfdianDurableHintOracle.targetSponsor)
+    private fun incompleteSponsorResponse(): String = pagedSponsorResponse(AfdianDurableHintOracle.targetSponsor, true)
+
+    private fun completeSponsorResponse(page: Int): String {
+        check(page in 1..2)
+        // The provider default is20 per page. Twenty nonmatching rows must precede the sole target on page2.
+        return pagedSponsorResponse(if (page == 1) AfdianDurableHintOracle.baselineSponsor else AfdianDurableHintOracle.targetSponsor, page == 1)
+    }
+
+    private fun pagedSponsorResponse(literal: String, includeDecoys: Boolean): String {
+        val root = json.readTree(literal)
         val data = root.get("data") as ObjectNode
-        check(data.get("total_page").intValue() == 1 && data.get("total_count").intValue() == 1 &&
-            data.get("list").isArray && data.get("list").size() == 1) { "Independent complete-sponsor prerequisite changed." }
-        data.put("total_page", 2).put("total_count", 2)
+        val rows = data.get("list") as ArrayNode
+        check(data.get("total_page").intValue() == 1 && data.get("total_count").intValue() == 1 && rows.size() == 1) {
+            "Independent single-sponsor oracle prerequisite changed."
+        }
+        if (includeDecoys) repeat(19) { index ->
+            val row = (json.readTree(AfdianDurableHintOracle.baselineSponsor).get("data").get("list").get(0) as ObjectNode).deepCopy()
+            (row.get("user") as ObjectNode).put("user_id", "synthetic-page-decoy-${(index + 1).toString().padStart(2, '0')}")
+            rows.add(row)
+        }
+        data.put("total_page", 2).put("total_count", 21)
         return json.writeValueAsString(root)
     }
 
