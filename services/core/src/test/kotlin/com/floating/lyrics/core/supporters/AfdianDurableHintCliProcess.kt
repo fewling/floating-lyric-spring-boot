@@ -39,7 +39,7 @@ internal object AfdianDurableHintCliProcess {
             "--platform", "afdian", "--event-id-base64", encoded(eventId),
             "--expected-verification-revision", expectedVerificationRevision.toString(), "--replay-request-id", requestId))
 
-    fun process(directory: Path, label: String, endpoint: URI, namespace: String, cursor: String?, credentials: Credentials): Result =
+    fun process(directory: Path, label: String, endpoint: URI, namespace: String, cursor: String?, credentials: Credentials?): Result =
         invoke(directory, label, endpoint, namespace, "process-afdian-pending-synthetic", listOf(
             "--writer-epoch", "1", "--max-evaluated-items", "1") + cursorArguments(cursor), credentials)
 
