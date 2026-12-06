@@ -5,6 +5,7 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketTimeoutException
 import java.net.URI
 import java.nio.charset.StandardCharsets.ISO_8859_1
 import java.nio.charset.StandardCharsets.UTF_8
@@ -31,10 +32,10 @@ internal class AfdianDurableHintProviderFixture(
     private val directory: Path,
     private val targetFailure: TargetFailure = TargetFailure.HTTP_403,
 ) : AutoCloseable {
-    enum class TargetFailure { HTTP_403, INCOMPLETE_SPONSOR_PAGE }
+    enum class TargetFailure { HTTP_403, INCOMPLETE_SPONSOR_PAGE, WITHHELD_SPONSOR_RESPONSE }
 
     private data class Window(val id: Int, val label: String, val began: Instant, var paidOrder: String? = null)
-    private data class Observed(val window: Int, val target: String, val timestamp: Long, val status: Int)
+    private data class Observed(val window: Int, val target: String, val timestamp: Long, val status: Int?)
     private val listener = ServerSocket()
     private val closed = AtomicBoolean()
     private val restored = AtomicBoolean()
@@ -44,6 +45,7 @@ internal class AfdianDurableHintProviderFixture(
     private val sequence = AtomicInteger()
     private val windows = AtomicInteger()
     private val incompletePages = AtomicInteger()
+    private val withheldResponses = AtomicInteger()
     private val observed = CopyOnWriteArrayList<Observed>()
     private val json = JsonMapper.builder().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build()
     private var worker: Thread? = null
@@ -108,6 +110,8 @@ internal class AfdianDurableHintProviderFixture(
     fun requestCount(): Int = observed.size
 
     fun incompletePageCount(): Int = incompletePages.get()
+
+    fun withheldResponseCount(): Int = withheldResponses.get()
 
     private fun serve() {
         try {
@@ -183,6 +187,8 @@ internal class AfdianDurableHintProviderFixture(
                             event == AfdianDurableHintOracle.targetEvent && !restored.get()
                         val incompleteSponsorPage = targetFailure == TargetFailure.INCOMPLETE_SPONSOR_PAGE &&
                             target == "/api/open/query-sponsor" && window.paidOrder == AfdianDurableHintOracle.targetEvent && !restored.get()
+                        val withholdSponsorResponse = targetFailure == TargetFailure.WITHHELD_SPONSOR_RESPONSE &&
+                            target == "/api/open/query-sponsor" && window.paidOrder == AfdianDurableHintOracle.targetEvent && !restored.get()
                         val status = if (outage) 403 else 200
                         val response = when {
                             outage -> "{\"ec\":403,\"em\":\"PRIVATE_PROVIDER_WAF_OUTAGE\"}"
@@ -199,24 +205,30 @@ internal class AfdianDurableHintProviderFixture(
                         write(directory.resolve("$number-request.json"), mapOf("invocationId" to window.id,
                             "target" to target, "headers" to headers, "timestamp" to timestamp,
                             "bodyBytes" to body.size, "bodySha256" to sha256(body), "receivedUtc" to Instant.now().toString()))
-                        val frame = ("HTTP/1.1 $status ${if (status == 200) "OK" else "Forbidden"}\r\n" +
-                            "Content-Type: application/json\r\nContent-Length: ${response.size}\r\nConnection: close\r\n\r\n")
-                            .toByteArray(ISO_8859_1) + response
-                        Files.write(directory.resolve("$number-response-wire.bin"), frame, CREATE_NEW)
-                        if (incompleteSponsorPage) {
-                            val data = json.readTree(response).get("data")
-                            write(directory.resolve("$number-partial-page.json"), mapOf("target" to target,
-                                "httpStatus" to status, "actualTotalPage" to data.get("total_page").intValue(),
-                                "actualTotalCount" to data.get("total_count").intValue(),
-                                "actualListSize" to data.get("list").size(), "responseBodySha256" to sha256(response),
-                                "synthetic" to true))
+                        if (withholdSponsorResponse) {
+                            // A null observed status means no HTTP response was sent, not a fabricated status code.
+                            observed.add(Observed(window.id, target, timestamp, null))
+                            awaitClientEndWithoutResponse(socket, deadline, number, target)
+                        } else {
+                            val frame = ("HTTP/1.1 $status ${if (status == 200) "OK" else "Forbidden"}\r\n" +
+                                "Content-Type: application/json\r\nContent-Length: ${response.size}\r\nConnection: close\r\n\r\n")
+                                .toByteArray(ISO_8859_1) + response
+                            Files.write(directory.resolve("$number-response-wire.bin"), frame, CREATE_NEW)
+                            if (incompleteSponsorPage) {
+                                val data = json.readTree(response).get("data")
+                                write(directory.resolve("$number-partial-page.json"), mapOf("target" to target,
+                                    "httpStatus" to status, "actualTotalPage" to data.get("total_page").intValue(),
+                                    "actualTotalCount" to data.get("total_count").intValue(),
+                                    "actualListSize" to data.get("list").size(), "responseBodySha256" to sha256(response),
+                                    "synthetic" to true))
+                            }
+                            observed.add(Observed(window.id, target, timestamp, status))
+                            socket.getOutputStream().write(frame)
+                            socket.getOutputStream().flush()
+                            write(directory.resolve("$number-response-sent.json"), mapOf("status" to status,
+                                "wireBytes" to frame.size, "sentUtc" to Instant.now().toString()))
+                            if (incompleteSponsorPage) incompletePages.incrementAndGet()
                         }
-                        observed.add(Observed(window.id, target, timestamp, status))
-                        socket.getOutputStream().write(frame)
-                        socket.getOutputStream().flush()
-                        write(directory.resolve("$number-response-sent.json"), mapOf("status" to status,
-                            "wireBytes" to frame.size, "sentUtc" to Instant.now().toString()))
-                        if (incompleteSponsorPage) incompletePages.incrementAndGet()
                     }
                 } finally {
                     Files.write(directory.resolve("$number-observed-prefix.bin"), capture.toByteArray(), CREATE_NEW)
@@ -248,6 +260,34 @@ internal class AfdianDurableHintProviderFixture(
                 }
             }
         }
+    }
+
+    private fun awaitClientEndWithoutResponse(socket: Socket, deadline: Long, number: Int, target: String) {
+        val startedNanos = System.nanoTime()
+        val startedUtc = Instant.now()
+        val input = socket.getInputStream()
+        check(!socket.isClosed && socket.isConnected)
+        while (true) {
+            val remaining = deadline - System.nanoTime()
+            check(remaining > 0) { "Silent fixture reached its own5s limit before observing the real client end." }
+            socket.soTimeout = minOf(2000L, maxOf(1L, MILLISECONDS.convert(remaining, NANOSECONDS))).toInt()
+            try {
+                check(input.read() == -1) { "Unexpected trailing bytes after the exact signed sponsor request." }
+                break
+            } catch (_: SocketTimeoutException) {
+                // Observation polling does not close the socket or release a response. The client owns its deadline.
+                check(System.nanoTime() < deadline) { "Silent fixture exhausted its own bound without client EOF." }
+            }
+        }
+        val endedNanos = System.nanoTime()
+        check(endedNanos < deadline && !socket.isClosed) { "Client end was not observed while the fixture socket remained open." }
+        write(directory.resolve("$number-response-withheld.json"), mapOf("target" to target, "httpStatus" to null,
+            "responseBytesSent" to 0, "clientEndedBeforeFixtureDeadline" to true, "serverSocketOpenAtClientEnd" to true,
+            "holdingStartedUtc" to startedUtc.toString(), "clientEndedUtc" to Instant.now().toString(),
+            "heldNanos" to endedNanos - startedNanos, "fixtureExchangeBudgetMillis" to 5000,
+            "synthetic" to true, "clockOverride" to false,
+            "qualification" to "LOCAL_REAL_READ_STAGE_DEADLINE_NO_HTTP_RESPONSE_NOT_TOTAL_BUDGET_OR_LIVE_PROVIDER"))
+        withheldResponses.incrementAndGet()
     }
 
     private fun incompleteSponsorResponse(): String {
