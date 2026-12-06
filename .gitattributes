@@ -3,5 +3,8 @@
 services/core/src/test/resources/restriction/v1/** -text
 services/core/src/test/resources/restriction/v1-provenance.json -text
 
+# Verified activation artifacts are raw-byte SHA-256 identities, including LF.
+services/core/src/test/resources/local-config-activation/artifact-*.json -text
+
 # Private test controller hash must survive Windows checkout unchanged.
 scripts/local-runtime-config-test-transport.py text eol=lf
