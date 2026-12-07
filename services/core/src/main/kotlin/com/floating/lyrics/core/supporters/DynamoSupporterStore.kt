@@ -45,6 +45,13 @@ internal data class SupporterDynamoSettings(
     }
 }
 
+/** One detached, validated ordinary parent; its actual bytes fence observation intake. */
+internal data class AfdianReconciliationParent(
+    val ingress: SupporterIngressRecord.Mapped,
+    val recognition: SupporterCatalogFormat.Recognition,
+    internal val attributes: Map<String, AttributeValue>,
+)
+
 @Configuration
 internal class LocalSharedSupporterSource {
     @Bean(destroyMethod = "close")
@@ -171,12 +178,61 @@ internal class DynamoSupporterStore(
         if (item.isEmpty()) return@available null
         if (text(item, "kind") == "supporter-event-v1") {
             val original = inbox(key, item) ?: unconfirmed()
-            val source = json.decodeJson(original.mapping, maxMappingBytes).get(LocalAfdianSourceProvenance.field)
-            return@available SupporterIngressRecord.Mapped(original.receipt,
-                SupporterVerificationDeclaration.sha256(sha(original.mapping), original.expectedRecognitionVersion),
-                source?.let { LocalAfdianSourceProvenance.decode(it, key.eventId) })
+            return@available mappedIngress(original)
         }
         return@available SupporterIngressRecord.Unverified(authenticatedHint(key, item))
+    }
+
+    private fun mappedIngress(original: InboxEvent): SupporterIngressRecord.Mapped {
+        val declaration = json.decodeJson(original.mapping, maxMappingBytes)
+        // An ordinary callback may have arbitrary top-level fields. Only this
+        // private mapper-owned marker selects strict observation payload decoding.
+        val reconciliation = declaration.get(LocalAfdianReconciliationRequest.mappingField)?.let {
+            LocalAfdianReconciliationRequest.decode(it, original.payload, original.receipt.key)
+        }
+        val source = declaration.get(LocalAfdianSourceProvenance.field)
+        if (reconciliation != null && source == null) throw SupportersUnavailableException()
+        val expectedHint = reconciliation?.original?.key?.eventId ?: original.receipt.key.eventId
+        return SupporterIngressRecord.Mapped(original.receipt,
+            SupporterVerificationDeclaration.sha256(sha(original.mapping), original.expectedRecognitionVersion),
+            source?.let { LocalAfdianSourceProvenance.decode(it, expectedHint) }, reconciliation)
+    }
+
+    internal fun captureAfdianReconciliationParent(request: LocalAfdianReconciliationRequest): AfdianReconciliationParent = available {
+        val original = inbox(request.original.key) ?: conflict()
+        val mapped = mappedIngress(original)
+        if (mapped.receipt.key != request.original.key ||
+            mapped.receipt.rawPayloadSha256 != request.original.rawPayloadSha256 || mapped.reconciliation != null) conflict()
+        AfdianReconciliationParent(mapped, original.recognition.copy(publicValue = original.recognition.publicValue.deepCopy()),
+            original.attributes.toMap())
+    }
+
+    /** New immutable intake, never a replay/rebase of the conflicted parent. */
+    internal fun receiveAfdianReconciliation(
+        request: LocalAfdianReconciliationRequest,
+        parent: AfdianReconciliationParent,
+        snapshot: SupporterRecoverySnapshot,
+        event: SyntheticMappedSupporterEvent,
+    ): SupporterIngressRecord.Mapped = available {
+        val original = parent.ingress
+        if (original.reconciliation != null || original.receipt.key != request.original.key ||
+            original.receipt.rawPayloadSha256 != request.original.rawPayloadSha256 ||
+            original.receipt.state != SupporterReceiptState.RECEIVED ||
+            snapshot.revision != request.expectedRecoveryRevision || snapshot.expectedWriterEpoch != request.writerEpoch ||
+            event.key != request.observationKey || event.key == original.receipt.key ||
+            !event.rawPayloadBytes().contentEquals(request.rawPayloadBytes())) conflict()
+        val item = prepareMappedInboxItem(event)
+        val proposed = mappedIngress(inbox(event.key, item) ?: throw SupportersUnavailableException())
+        if (proposed.reconciliation != request) conflict()
+        DynamoSupporterRecoveryJournal(client, settings).receiveAfdianReconciliation(snapshot, original.receipt,
+            parent.attributes, item)
+        // The transaction may have committed despite an exception. Only an exact
+        // typed winning observation acknowledges intake; no absent/invalid read
+        // or subsequently APPLIED parent can prove this invocation rolled back.
+        val stored = try { ingress(request.observationKey) } catch (_: Exception) { unconfirmed() } ?: unconfirmed()
+        if (stored !is SupporterIngressRecord.Mapped || stored.reconciliation != request ||
+            stored.receipt.rawPayloadSha256 != sha(request.rawPayloadBytes())) conflict()
+        stored
     }
 
     private fun authenticatedHint(key: SupporterEventKey, item: Map<String, AttributeValue>): AuthenticatedSupporterHint {
@@ -335,6 +391,13 @@ internal class DynamoSupporterStore(
     /** Detached, validated baseline for provider work; an absent head is not an empty catalog. */
     internal fun captureRecognitionBaselines(): List<StoredSupporterRecognition> = available {
         currentSnapshot().entries.map { it.copy(publicValue = it.publicValue.deepCopy()) }
+    }
+
+    internal fun captureAfdianReconciliationBaselines(expectedWriterEpoch: Long): List<StoredSupporterRecognition> = available {
+        if (expectedWriterEpoch < 1L) conflict()
+        val current = currentSnapshot()
+        if (current.head.writerEpoch != expectedWriterEpoch) conflict()
+        current.entries.map { it.copy(publicValue = it.publicValue.deepCopy()) }
     }
 
     override fun close() = client.close()

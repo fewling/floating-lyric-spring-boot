@@ -38,6 +38,19 @@ internal object LocalAfdianRecognition {
         reject(LocalAfdianFailure.UNAVAILABLE)
     }
 
+    /** Pin a previously validated snapshot; no timestamp-wins overwrite or implicit missing-head success. */
+    fun expectedRecognitionVersion(mapping: String, baseline: List<StoredSupporterRecognition>): Long {
+        val next = SupporterCatalogFormat.project(SupporterCatalogFormat.mapper.readTree(mapping))
+        val previous = baseline.find { it.platform == next.platform && it.key == next.key } ?: return 0L
+        if (Instant.parse(next.publicValue.get("supporterSince").stringValue()) !=
+            Instant.parse(previous.publicValue.get("supporterSince").stringValue()) ||
+            Instant.parse(next.publicValue.get("lastSupportAt").stringValue()).isBefore(
+                Instant.parse(previous.publicValue.get("lastSupportAt").stringValue()))) {
+            throw SupporterStoreConflictException()
+        }
+        return previous.version
+    }
+
     private fun requiredText(value: JsonNode?): String = optionalText(value) ?: reject(LocalAfdianFailure.UNAVAILABLE)
 
     private fun optionalText(value: JsonNode?): String? {

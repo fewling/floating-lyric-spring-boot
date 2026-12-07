@@ -41,6 +41,8 @@ object LocalSupporterStoreCli {
         REPLAY_AFDIAN("replay-afdian-verification-synthetic", setOf("--platform", "--event-id-base64",
             "--expected-verification-revision", "--replay-request-id")),
         PROCESS_AFDIAN("process-afdian-pending-synthetic", setOf("--writer-epoch", "--max-evaluated-items")),
+        RECONCILE_AFDIAN("reconcile-afdian-recognition-synthetic", setOf("--platform", "--event-id-base64",
+            "--expected-raw-payload-sha256", "--expected-recovery-revision", "--reconciliation-request-id", "--writer-epoch")),
     }
 
     private data class Command(
@@ -54,6 +56,7 @@ object LocalSupporterStoreCli {
         val replayRequestId: String?,
         val pendingRequest: SupporterPendingRequest?,
         val afdianProvider: LocalAfdianProvider?,
+        val afdianReconciliation: LocalAfdianReconciliationRequest?,
     )
 
     private data class Result(val code: Int, val body: ObjectNode)
@@ -190,6 +193,12 @@ object LocalSupporterStoreCli {
                         .process(checkNotNull(command.pendingRequest), checkNotNull(command.writerEpoch))
                     processingResult(processed)
                 }
+                Operation.RECONCILE_AFDIAN -> {
+                    val result = LocalAfdianReconciliationCoordinator(store,
+                        DynamoSupporterRecoveryJournal(client, command.settings), ::configuredAfdianProvider, Clock.systemUTC())
+                        .reconcile(checkNotNull(command.afdianReconciliation))
+                    reconciliationResult(result)
+                }
             }
         }
     }
@@ -227,17 +236,36 @@ object LocalSupporterStoreCli {
         body.set("event", json.mapper.createObjectNode().put("platform", identity.key.platform.wireName)
             .put("eventId", identity.key.eventId).put("rawPayloadSha256", identity.rawPayloadSha256))
         when (original) {
-            is SupporterIngressRecord.Unverified -> body.put("ingressState", "UNVERIFIED").putNull("mappedReceipt").putNull("source")
+            is SupporterIngressRecord.Unverified -> body.put("ingressState", "UNVERIFIED").putNull("mappedReceipt")
+                .putNull("source").putNull("reconciliation")
             is SupporterIngressRecord.Mapped -> {
                 body.put("ingressState", original.receipt.state.name)
                 body.set("mappedReceipt", success("RECEIPT_LOCAL", original.receipt).body.get("receipt"))
                 original.afdianSource?.let { body.set("source", it.toJson()) } ?: body.putNull("source")
+                original.reconciliation?.let { body.set("reconciliation", it.toJson()) } ?: body.putNull("reconciliation")
             }
         }
         val snapshot = inspection.verification
         if (snapshot == null) body.putNull("verification")
         else body.set("verification", verificationView(snapshot))
         return Result(0, body)
+    }
+
+    private fun reconciliationResult(result: LocalAfdianReconciliationResult): Result {
+        val observed = result.observation
+        val body = scope().put("outcome", "AFDIAN_RECONCILIATION_LOCAL")
+            .put("status", if (observed == null) "ORIGINAL_ALREADY_APPLIED" else "OBSERVATION")
+            .put("thisInvocationIntakeAttempted", result.thisInvocationIntakeAttempted).put("absenceProvesRollback", false)
+        if (observed == null) {
+            body.putNull("observation").putNull("recovery")
+            body.set("originalReceipt", success("RECEIPT_LOCAL", checkNotNull(result.originalReceipt)).body.get("receipt"))
+        } else {
+            body.set("observation", success("RECEIPT_LOCAL", observed.receipt).body.get("receipt"))
+            body.putNull("originalReceipt")
+            body.set("recovery", json.mapper.createObjectNode().put("state", observed.state.name)
+                .put("attemptCount", observed.attemptCount))
+        }
+        return Result(if (observed?.state == SupporterRecoveryState.UNCONFIRMED) 2 else 0, body)
     }
 
     /** Verification completion is a mapped handoff, with no publication epoch or public versions. */
@@ -290,15 +318,16 @@ object LocalSupporterStoreCli {
         val settings = SupporterDynamoSettings(options.getValue("--inbox-table"),
             options.getValue("--catalog-table"), options.getValue("--namespace"))
         val epoch = if (operation in setOf(Operation.INITIALIZE, Operation.PUBLISH, Operation.RECOVER,
-            Operation.PROCESS_KOFI, Operation.PROCESS_AFDIAN)) {
+            Operation.PROCESS_KOFI, Operation.PROCESS_AFDIAN, Operation.RECONCILE_AFDIAN)) {
             val value = options.getValue("--writer-epoch")
             if (!value.matches(Regex("[1-9][0-9]{0,18}"))) invalid()
             value.toLongOrNull() ?: invalid()
         } else null
         val key = if (operation in setOf(Operation.RECEIPT, Operation.PUBLISH, Operation.RECOVER, Operation.INSPECT,
-            Operation.REPLAY, Operation.INSPECT_AFDIAN, Operation.REPLAY_AFDIAN)) {
+            Operation.REPLAY, Operation.INSPECT_AFDIAN, Operation.REPLAY_AFDIAN, Operation.RECONCILE_AFDIAN)) {
             val platform = platform(options.getValue("--platform"))
-            if (operation in setOf(Operation.INSPECT_AFDIAN, Operation.REPLAY_AFDIAN) && platform != SupporterPlatform.AFDIAN) invalid()
+            if (operation in setOf(Operation.INSPECT_AFDIAN, Operation.REPLAY_AFDIAN, Operation.RECONCILE_AFDIAN) &&
+                platform != SupporterPlatform.AFDIAN) invalid()
             val bytes = base64(options.getValue("--event-id-base64"), maxEventIdBytes)
             val id = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
                 .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString()
@@ -316,6 +345,13 @@ object LocalSupporterStoreCli {
             if (UUID.fromString(value).toString() != value) invalid()
             value
         } else null
+        val reconciliation = if (operation == Operation.RECONCILE_AFDIAN) {
+            val digest = options.getValue("--expected-raw-payload-sha256")
+            val revision = options.getValue("--expected-recovery-revision")
+            if (!digest.matches(Regex("[0-9a-f]{64}")) || !revision.matches(Regex("[1-9][0-9]{0,18}"))) invalid()
+            LocalAfdianReconciliationRequest(options.getValue("--reconciliation-request-id"), checkNotNull(epoch),
+                SupporterHintIdentity(checkNotNull(key), digest), revision.toLongOrNull() ?: invalid())
+        } else null
         val pendingRequest = if (operation in setOf(Operation.DISCOVER, Operation.PROCESS_KOFI, Operation.PROCESS_AFDIAN)) {
             val selectedPlatform = when (operation) {
                 Operation.PROCESS_KOFI -> SupporterPlatform.KOFI
@@ -327,16 +363,20 @@ object LocalSupporterStoreCli {
             SupporterPendingRequest(selectedPlatform, limit.toInt(), SupporterPendingCursorCodec.decode(
                 options["--cursor"], settings.inboxTable, settings.namespace, selectedPlatform))
         } else null
-        // The selected environment is the only provider configuration channel.
-        // Validate it fully before constructing any DynamoDB client. No live host,
-        // ambient credentials, argv secret or default endpoint is accepted.
-        val afdianProvider = if (operation == Operation.PROCESS_AFDIAN) LocalAfdianProvider(
-            URI(System.getenv("LOCAL_AFDIAN_PROVIDER_ENDPOINT") ?: invalid()),
-            System.getenv("LOCAL_AFDIAN_CREATOR_USER_ID") ?: invalid(),
-            System.getenv("LOCAL_AFDIAN_API_TOKEN") ?: invalid(),
-        ) else null
+        // The pending worker validates its selected provider environment before any client.
+        // Reconciliation instead configures it lazily after stored-request/parent preflight,
+        // so an exact durable replay remains credential-free. Neither path accepts live hosts,
+        // ambient credentials, argv secrets or a default endpoint.
+        val afdianProvider = if (operation == Operation.PROCESS_AFDIAN) configuredAfdianProvider() else null
         Command(operation, endpoint, settings, epoch, key, event, expectedReplayRevision, replayRequestId,
-            pendingRequest, afdianProvider)
+            pendingRequest, afdianProvider, reconciliation)
+    }
+
+    /** New reconciliation calls this lazily only after exact persisted-request/parent preflight. */
+    private fun configuredAfdianProvider(): LocalAfdianProvider = input {
+        LocalAfdianProvider(URI(System.getenv("LOCAL_AFDIAN_PROVIDER_ENDPOINT") ?: invalid()),
+            System.getenv("LOCAL_AFDIAN_CREATOR_USER_ID") ?: invalid(),
+            System.getenv("LOCAL_AFDIAN_API_TOKEN") ?: invalid())
     }
 
     private fun readEvent(value: String): SyntheticMappedSupporterEvent {

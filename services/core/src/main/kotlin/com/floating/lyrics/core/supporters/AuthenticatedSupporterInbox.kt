@@ -48,6 +48,7 @@ internal sealed interface SupporterIngressRecord {
         val receipt: SupporterEventReceipt,
         val mappingDeclarationSha256: String,
         val afdianSource: LocalAfdianSourceProvenance? = null,
+        val reconciliation: LocalAfdianReconciliationRequest? = null,
     ) : SupporterIngressRecord
 }
 

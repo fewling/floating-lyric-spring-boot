@@ -2,6 +2,7 @@ package com.floating.lyrics.core.supporters
 
 import java.time.Instant
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue
 
 /** Existing publication interface/schema; the caller, not this adapter, owns the client. */
 internal class DynamoSupporterRecoveryJournal(client: DynamoDbClient, settings: SupporterDynamoSettings) : SupporterRecoveryJournal {
@@ -27,6 +28,14 @@ internal class DynamoSupporterRecoveryJournal(client: DynamoDbClient, settings: 
         engine.quarantine(snapshot.journal(), receipt.binding(), now, reason.journal()).publication()
     override fun complete(snapshot: SupporterRecoverySnapshot, receipt: SupporterEventReceipt): SupporterRecoverySnapshot =
         engine.complete(snapshot.journal(), receipt.binding()).publication()
+
+    /** Intake checks the existing conflicted run without changing any of its rows. */
+    internal fun receiveAfdianReconciliation(
+        snapshot: SupporterRecoverySnapshot,
+        receipt: SupporterEventReceipt,
+        parent: Map<String, AttributeValue>,
+        observation: Map<String, AttributeValue>,
+    ) = engine.receiveAfdianReconciliation(snapshot.journal(), receipt.binding(), parent, observation)
 
     private fun SupporterEventReceipt.binding() = SupporterJournalReceipt(key, rawPayloadSha256,
         if (state == SupporterReceiptState.APPLIED) SupporterJournalReceiptState.COMPLETE else SupporterJournalReceiptState.PENDING,

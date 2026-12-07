@@ -1,7 +1,6 @@
 package com.floating.lyrics.core.supporters
 
 import java.time.Clock
-import java.time.Instant
 
 internal data class LocalAfdianVerificationResult(
     val ingress: SupporterIngressRecord,
@@ -60,18 +59,8 @@ internal class LocalAfdianVerificationCoordinator(
         val event = try {
             val source = provider.verify(key.eventId, admittedAt)
             val mapping = LocalAfdianRecognition.map(source, admittedAt)
-            val currentRecognition = SupporterCatalogFormat.project(SupporterCatalogFormat.mapper.readTree(mapping))
-            val previous = baseline.find { it.platform == currentRecognition.platform && it.key == currentRecognition.key }
-            if (previous != null) {
-                val next = currentRecognition.publicValue
-                if (Instant.parse(next.get("supporterSince").stringValue()) !=
-                    Instant.parse(previous.publicValue.get("supporterSince").stringValue()) ||
-                    Instant.parse(next.get("lastSupportAt").stringValue()).isBefore(
-                        Instant.parse(previous.publicValue.get("lastSupportAt").stringValue()))) {
-                    throw SupporterStoreConflictException()
-                }
-            }
-            SyntheticMappedSupporterEvent(key, original.hint.rawPayloadBytes(), mapping, previous?.version ?: 0L)
+            SyntheticMappedSupporterEvent(key, original.hint.rawPayloadBytes(), mapping,
+                LocalAfdianRecognition.expectedRecognitionVersion(mapping, baseline))
         } catch (error: Exception) {
             // One admitted Clock sample plus actual monotonic work elapsed; no product clock override
             // and no second Clock read is needed on the existing replay/unpaid seams.

@@ -17,6 +17,7 @@ import software.amazon.awssdk.services.dynamodb.model.TransactGetItem
 import software.amazon.awssdk.services.dynamodb.model.TransactGetItemsRequest
 import software.amazon.awssdk.services.dynamodb.model.TransactWriteItem
 import software.amazon.awssdk.services.dynamodb.model.TransactWriteItemsRequest
+import tools.jackson.databind.node.ObjectNode
 
 /** Shared journal mechanics. Phase-specific adapters supply real typed receipt bindings. Caller owns the client. */
 internal class DynamoSupporterJournalEngine(
@@ -62,6 +63,41 @@ internal class DynamoSupporterJournalEngine(
             .key(key(replayKey(replayRequestId))).consistentRead(true).build()).item()
         if (item.isEmpty()) return@available null
         decodeReplay(item, receipt, expectedRecoveryRevision, replayRequestId)
+    }
+
+    /** A new observation is admitted only while the exact old conflict remains durable. */
+    fun receiveAfdianReconciliation(
+        snapshot: SupporterJournalSnapshot,
+        receipt: SupporterJournalReceipt,
+        parent: Map<String, AttributeValue>,
+        observation: Map<String, AttributeValue>,
+    ): Unit = available {
+        if (!phase.publication || receipt.key.platform != SupporterPlatform.AFDIAN ||
+            receipt.state != SupporterJournalReceiptState.PENDING) conflict()
+        validateBinding(snapshot, receipt)
+        if (snapshot.state != SupporterRecoveryState.QUARANTINED || snapshot.reasonCode != SupporterJournalReason.CONFLICT) conflict()
+        validateReconciliationMappedItem(parent, receipt.key, receipt.rawPayloadSha256, allowPlan = true)
+        val observedKey = SupporterEventKey(SupporterPlatform.AFDIAN, text(observation, "eventId"))
+        if (observedKey == receipt.key) conflict()
+        validateReconciliationMappedItem(observation, observedKey, text(observation, "rawPayloadSha256"), allowPlan = false)
+        verifyWriterEpoch(snapshot.expectedWriterEpoch)
+        val recorded = items(snapshot)
+        if (recorded.size != 3) unavailable()
+        val actions = listOf(
+            absentPut(observation),
+            TransactWriteItem.builder().conditionCheck(reconciliationParentFence(receipt, parent)).build(),
+        ) + recorded.map { TransactWriteItem.builder().conditionCheck(metadataFence(it)).build() } +
+            TransactWriteItem.builder().conditionCheck(catalogEpochFence(checkNotNull(snapshot.expectedWriterEpoch))).build()
+        boundedReconciliationTransaction(parent, observation, recorded, actions)
+        try {
+            // A UUID-derived fixed request token would pin a possibly different
+            // pre-persistence provider proposal. The absent put is the authority.
+            client.transactWriteItems(TransactWriteItemsRequest.builder().transactItems(actions).build())
+        } catch (_: Exception) {
+            // Caller strongly reads the exact typed observation, not this parent,
+            // before acknowledging intake. No missing read is called rollback.
+        }
+        Unit
     }
 
     fun replay(
@@ -652,6 +688,97 @@ internal class DynamoSupporterJournalEngine(
                 "#catalog" to "catalogVersion")).expressionAttributeValues(values).build()
     }
 
+    private fun validateReconciliationMappedItem(
+        item: Map<String, AttributeValue>,
+        event: SupporterEventKey,
+        rawDigest: String,
+        allowPlan: Boolean,
+    ) {
+        val mandatory = setOf("pk", "sk", "kind", "platform", "eventId", "rawPayload", "rawPayloadSha256",
+            "mappingDeclaration", "mappingSha256", "expectedRecognitionVersion", "receiptState")
+        if (!item.keys.containsAll(mandatory) ||
+            (item.keys - mandatory).any { !allowPlan || it != "publicationPlan" } || wireBytes(item) > 327_680 ||
+            text(item, "pk") != settings.namespace || text(item, "sk") != eventKey(event) ||
+            text(item, "kind") != "supporter-event-v1" || text(item, "platform") != SupporterPlatform.AFDIAN.wireName ||
+            text(item, "eventId") != event.eventId || !rawDigest.matches(digestPattern) ||
+            text(item, "rawPayloadSha256") != rawDigest || text(item, "receiptState") != "RECEIVED") unavailable()
+        val payload = item["rawPayload"]?.b()?.asByteArray() ?: unavailable()
+        val mapping = item["mappingDeclaration"]?.b()?.asByteArray() ?: unavailable()
+        if (payload.size > 65_536 || mapping.size > 131_072 || digest(payload) != rawDigest ||
+            digest(mapping) != text(item, "mappingSha256") || number(item, "expectedRecognitionVersion") < 0L ||
+            (item.containsKey("publicationPlan") && item["publicationPlan"]?.b() == null)) unavailable()
+    }
+
+    private fun reconciliationParentFence(receipt: SupporterJournalReceipt, parent: Map<String, AttributeValue>): ConditionCheck {
+        val original = eventFence(receipt)
+        val names = original.expressionAttributeNames() + mapOf("#mappingDigest" to "mappingSha256",
+            "#expectedRecognition" to "expectedRecognitionVersion", "#parentPlan" to "publicationPlan")
+        val values = original.expressionAttributeValues().toMutableMap()
+        values[":mappingDigest"] = checkNotNull(parent["mappingSha256"])
+        values[":expectedRecognition"] = checkNotNull(parent["expectedRecognitionVersion"])
+        val plan = parent["publicationPlan"]
+        val planCondition = if (plan == null) "attribute_not_exists(#parentPlan)" else {
+            values[":parentPlan"] = plan
+            "#parentPlan = :parentPlan"
+        }
+        return original.toBuilder().conditionExpression(original.conditionExpression() +
+            " AND #mappingDigest = :mappingDigest AND #expectedRecognition = :expectedRecognition AND $planCondition")
+            .expressionAttributeNames(names).expressionAttributeValues(values).build()
+    }
+
+    /** Dedicated six-action shape; existing transition/replay bounds stay unchanged. */
+    private fun boundedReconciliationTransaction(
+        parent: Map<String, AttributeValue>,
+        observation: Map<String, AttributeValue>,
+        recorded: List<Map<String, AttributeValue>>,
+        actions: List<TransactWriteItem>,
+    ) {
+        if (recorded.size != 3 || actions.size != 6) unavailable()
+        val json = SupporterCatalogFormat.mapper
+        val encodedActions = json.createArrayNode()
+        for (action in actions) {
+            val put = action.put()
+            val condition = action.conditionCheck()
+            if ((put == null) == (condition == null) || action.delete() != null || action.update() != null) unavailable()
+            val body = json.createObjectNode()
+            val table: String
+            val expression: String
+            val names: Map<String, String>
+            val values: Map<String, AttributeValue>
+            if (put != null) {
+                table = put.tableName()
+                expression = put.conditionExpression()
+                names = put.expressionAttributeNames()
+                values = put.expressionAttributeValues()
+                body.set("Item", attributeJson(put.item()))
+            } else {
+                val check = checkNotNull(condition)
+                table = check.tableName()
+                expression = check.conditionExpression()
+                names = check.expressionAttributeNames()
+                values = check.expressionAttributeValues()
+                body.set("Key", attributeJson(check.key()))
+            }
+            body.put("TableName", table).put("ConditionExpression", expression)
+            if (names.isNotEmpty()) {
+                val aliases = json.createObjectNode()
+                for ((alias, name) in names) aliases.put(alias, name)
+                body.set("ExpressionAttributeNames", aliases)
+            }
+            if (values.isNotEmpty()) body.set("ExpressionAttributeValues", attributeJson(values))
+            val framed = json.createObjectNode()
+            framed.set(if (put != null) "Put" else "ConditionCheck", body)
+            encodedActions.add(framed)
+        }
+        val request = json.createObjectNode()
+        request.set("TransactItems", encodedActions)
+        // Count actual items plus their encoded actions, keys, conditions and
+        // aliases; also reserve the maximal header and protocol/token overhead.
+        val budget = (listOf(parent, observation) + recorded).sumOf { wireBytes(it).toLong() } +
+            catalogHeadWireBound() + SupporterCatalogFormat.encode(request).size + 16_384L
+        if (budget > 524_288L) unavailable()
+    }
+
     /** Match the source-owned catalog header, using its existing transactional read shape. */
 
     private fun verifyWriterEpoch(expectedWriterEpoch: Long?) {
@@ -720,7 +847,7 @@ internal class DynamoSupporterJournalEngine(
         return value.toLongOrNull() ?: unavailable()
     }
 
-    private fun wireBytes(item: Map<String, AttributeValue>): Int {
+    private fun attributeJson(item: Map<String, AttributeValue>): ObjectNode {
         val json = SupporterCatalogFormat.mapper.createObjectNode()
         for ((name, value) in item) {
             val encoded = when {
@@ -732,8 +859,10 @@ internal class DynamoSupporterJournalEngine(
             }
             json.set(name, encoded)
         }
-        return SupporterCatalogFormat.encode(json).size
+        return json
     }
+
+    private fun wireBytes(item: Map<String, AttributeValue>): Int = SupporterCatalogFormat.encode(attributeJson(item)).size
 
     private fun boundedTransaction(
         items: List<Map<String, AttributeValue>>,

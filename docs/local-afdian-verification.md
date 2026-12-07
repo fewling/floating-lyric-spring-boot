@@ -126,13 +126,58 @@ Unknown writes are reconciled through exact consistent readback. An absent or
 failed read is not proof of rollback, and ambiguous admission does not refund an
 attempt. Verification completion and publication remain distinct transactions.
 
+## Fresh immutable reconciliation observation
+
+    reconcile-afdian-recognition-synthetic --platform afdian --event-id-base64 <original-id> --expected-raw-payload-sha256 <exact-lowercase-sha256> --expected-recovery-revision <inspected-revision> --reconciliation-request-id <canonical-UUID> --writer-epoch 1
+
+Use the common explicit synthetic-local endpoint/table/namespace options. This
+operation addresses an older mapped update publishing before a newer mapped
+update: the newer original remains RECEIVED and PUBLICATION_CONFLICT-quarantined,
+with its immutable raw bytes, declaration and both journals unchanged.
+
+A new request requires that exact ordinary parent's raw digest, declaration and
+quarantine revision/epoch. It captures an epoch-checked detached current baseline
+before fresh provider verification of the original hint. Verified supporter
+identity must equal the parent's identity, and the same history guards apply.
+The proposal fixes a new expected version; it never rebases the parent.
+
+One six-action transaction admits an absent observation while fencing the exact
+parent declaration/plan, all three quarantine rows and the active writer epoch.
+Its encoded items/conditions/keys have a separate conservative 524288-byte cap.
+It does not add a table, queue, scheduler or catalog writer. The event ID is
+`afdian-reconciliation:<UUID>`; this is not a reserved provider trade-ID prefix,
+so an ordinary callback occupying that key conflicts rather than being adopted.
+
+Canonical request bytes are the observation's private raw payload. A private
+`_afdianReconciliation` mapping marker binds that request to the derived key and
+original hint; only the marker selects this decoder, never an arbitrary callback
+`kind`. Inspection exposes `reconciliation` and the existing `source`, while the
+public wall remains unchanged in shape. Legacy ordinary payload bytes stay opaque.
+
+After attempted intake, only exact typed observation readback acknowledges the
+durable winning declaration. Missing/failed readback is UNCONFIRMED, not rollback.
+The existing R1 then recovers that observation. Exact request replay uses the
+persisted winner without a fresh baseline, provider credentials or provider I/O.
+Changed same-UUID declarations conflict. The result contains an actual
+`observation` receipt/R1 state, `thisInvocationIntakeAttempted` and
+`absenceProvesRollback:false`; exit0 alone is not proof of APPLIED publication.
+An initially observed APPLIED original instead returns ORIGINAL_ALREADY_APPLIED,
+its actual `originalReceipt`, observation null, and intakeAttempted false. It does
+not assert that another invocation could not have admitted an observation.
+
+Provider failure before intake acknowledges no new observation in this invocation;
+retain the SAME UUID to retry while the original quarantine remains durable.
+No durable pre-provider observation-attempt budget or automatic reconciliation
+schedule is established here. A future bounded job must reuse a stable identity
+per parent revision or stop for intervention, not mint unlimited UUIDs.
+
 ## Remaining acceptance
 
 Local canonical-order mapping supports sequential same-supporter renewal and
 retains conflicts rather than overwriting newer publication. If an older mapped
-observation publishes first, a conflicting newer observation still needs a fresh,
-explicitly identified provider reconciliation observation; its original declaration
-cannot be rebased. Full convergence, equal-time/cross-page provider consistency,
+observation publishes first, the explicit local operation can admit a fresh
+provider-verified observation; its original declaration cannot be rebased. This
+single sequence is not proof of full provider/scheduler convergence. Equal-time/cross-page provider consistency,
 corrected historical first-payment data and reconciliation ownership remain gates.
 Exhaustive fault/page-boundary cases, real provider/WAF, deployed bounded reconciliation, authenticated
 handover/restore and Android-wall acceptance are separate gates. The user's
