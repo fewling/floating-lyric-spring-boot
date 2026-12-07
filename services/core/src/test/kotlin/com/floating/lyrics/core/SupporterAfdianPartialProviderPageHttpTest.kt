@@ -69,7 +69,7 @@ class SupporterAfdianPartialProviderPageHttpTest {
             assertEquals(identity.rawPayloadSha256, sha256(AfdianDurableHintOracle.targetCallback.toByteArray(UTF_8)))
             val providerDirectory = Files.createDirectory(evidence.resolve("v"))
             AfdianDurableHintProviderFixture(providerDirectory,
-                AfdianDurableHintProviderFixture.TargetFailure.INCOMPLETE_SPONSOR_PAGE).use { provider ->
+                AfdianDurableHintProviderFixture.TargetFailure.INCOMPLETE_SPONSOR_PAGE, maxAcceptedRequests = 10).use { provider ->
                 val direct = LocalSupporterDynamoClient.connect(database.endpoint)
                 DynamoSupporterStore(direct, settings).use { store ->
                     val journal = store.verificationJournal()
@@ -85,7 +85,7 @@ class SupporterAfdianPartialProviderPageHttpTest {
                             val empty = get(http, context, evidence, "e0")
                             assertEquals(200, empty.statusCode())
                             assertEquals(0, json.readTree(empty.body()).get("items").size())
-                            val baselineHttp = provider.invocation("baseline-authenticated-signed-provider-http", 2) {
+                            val baselineHttp = provider.invocation("baseline-authenticated-signed-provider-http", 3) {
                                 post(http, context, evidence, "b0", AfdianDurableHintOracle.baselineCallback)
                             }
                             assertEquals(200, baselineHttp.statusCode(), "The independent nonempty baseline must be established before the negative case.")
@@ -113,18 +113,21 @@ class SupporterAfdianPartialProviderPageHttpTest {
                             assertNotModified(get(http, context, evidence, "b3", AfdianDurableHintOracle.baselineEtag), AfdianDurableHintOracle.baselineEtag)
                             assertEquals(0, provider.incompletePageCount())
 
-                            // The exact paid order and matching first sponsor page succeed; the required second sponsor page fails503.
-                            val unavailable = provider.invocation("target-order200-sponsor-page1-200-page2-503-admission503", 3) {
+                            // The exact order, latest paid-order page and matching first sponsor page succeed; required sponsor page2 fails503.
+                            val unavailable = provider.invocation("target-exact200-latest200-sponsor-page1-200-page2-503-admission503", 4) {
                                 post(http, context, evidence, "u0", AfdianDurableHintOracle.targetCallback)
                             }
                             assertEquals(503, unavailable.statusCode(), "A matching sponsor in an incomplete provider page must not grant mapped recognition.")
                             assertEquals(0, unavailable.body().size)
                             waitForPartialEvidence(provider, evidence)
                             provider.assertHealthy()
-                            assertEquals(5, provider.requestCount())
+                            assertEquals(7, provider.requestCount())
                             assertArrayEquals(AfdianDurableHintOracle.targetOrder.toByteArray(UTF_8),
-                                retainedResponse(providerDirectory, 3, "/api/open/query-order"))
-                            val partialBytes = retainedResponse(providerDirectory, 4, "/api/open/query-sponsor")
+                                retainedResponse(providerDirectory, 4, "/api/open/query-order"))
+                            assertArrayEquals(AfdianDurableHintOracle.targetOrder.toByteArray(UTF_8),
+                                retainedResponse(providerDirectory, 5, "/api/open/query-order"),
+                                "The newest-first paid-order page must retain the independent single-order oracle.")
+                            val partialBytes = retainedResponse(providerDirectory, 6, "/api/open/query-sponsor")
                             val partial = json.readTree(partialBytes)
                             assertEquals(200, partial.get("ec").intValue())
                             val partialData = partial.get("data")
@@ -134,7 +137,7 @@ class SupporterAfdianPartialProviderPageHttpTest {
                             assertEquals(json.readTree(AfdianDurableHintOracle.targetSponsor).get("data").get("list").get(0), partialData.get("list").get(0),
                                 "The first full page must retain the exact otherwise-valid matching sponsor despite its required next page.")
                             assertEquals(20, partialData.get("list").toList().map { it.get("user").get("user_id").stringValue() }.toSet().size)
-                            val partialEvidence = json.readTree(Files.readAllBytes(providerDirectory.resolve("4-partial-page.json")))
+                            val partialEvidence = json.readTree(Files.readAllBytes(providerDirectory.resolve("6-partial-page.json")))
                             assertEquals("/api/open/query-sponsor", partialEvidence.get("target").stringValue())
                             assertEquals(200, partialEvidence.get("httpStatus").intValue())
                             assertEquals(2, partialEvidence.get("actualTotalPage").intValue())
@@ -143,8 +146,8 @@ class SupporterAfdianPartialProviderPageHttpTest {
                             assertEquals(sha256(partialBytes), partialEvidence.get("responseBodySha256").stringValue())
                             assertTrue(partialEvidence.get("synthetic").booleanValue())
                             assertArrayEquals("{\"ec\":503,\"em\":\"PRIVATE_PROVIDER_SECOND_PAGE_UNAVAILABLE\"}".toByteArray(UTF_8),
-                                retainedResponse(providerDirectory, 5, "/api/open/query-sponsor", 503))
-                            val failedPage = json.readTree(Files.readAllBytes(providerDirectory.resolve("5-unavailable-page.json")))
+                                retainedResponse(providerDirectory, 7, "/api/open/query-sponsor", 503))
+                            val failedPage = json.readTree(Files.readAllBytes(providerDirectory.resolve("7-unavailable-page.json")))
                             assertEquals("/api/open/query-sponsor", failedPage.get("target").stringValue())
                             assertEquals(503, failedPage.get("httpStatus").intValue())
                             assertEquals(2, failedPage.get("requestedPage").intValue())
@@ -184,7 +187,7 @@ class SupporterAfdianPartialProviderPageHttpTest {
                             provider.restore() // Response restoration only: no clock override, journal seed/reset or HTTP readmission.
                             assertEquals(backoff, journal.read(identity))
                             waitUntilDue(checkNotNull(backoff.nextAttemptAtEpochMillis), evidence)
-                            val appliedResults = processPass(evidence, "r", database.endpoint, provider, expectedProviderRequests = 2)
+                            val appliedResults = processPass(evidence, "r", database.endpoint, provider, expectedProviderRequests = 3)
                             assertEquals(1, appliedResults.size)
                             val applied = appliedResults.single()
                             assertIdentity(applied, identity)
@@ -230,7 +233,7 @@ class SupporterAfdianPartialProviderPageHttpTest {
                             assertEquals(1, provider.incompletePageCount(), "Restoration and later passes must not emit another incomplete page.")
                             assertEquals(1, provider.failedSponsorPageCount(), "Only the original required second page may fail.")
                             assertEquals(0, provider.completeSponsorPageCount())
-                            assertEquals(7, provider.requestCount(), "Only baseline2, incomplete-page verification3 and configured retry2 are allowed.")
+                            assertEquals(10, provider.requestCount(), "Only baseline3, incomplete-page exact/latest/sponsor verification4 and configured retry3 are allowed.")
                         }
                     } finally {
                         try { context.close() }

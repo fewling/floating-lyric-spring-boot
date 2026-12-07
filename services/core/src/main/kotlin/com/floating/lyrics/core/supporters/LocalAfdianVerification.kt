@@ -19,6 +19,7 @@ internal class LocalAfdianVerificationCoordinator(
     private val journal: SupporterVerificationJournal,
     private val provider: LocalAfdianProvider,
     private val clock: Clock,
+    private val captureRecognitions: () -> List<StoredSupporterRecognition>,
 ) {
     fun inspect(key: SupporterEventKey, expectedDigest: String? = null): LocalAfdianVerificationResult =
         LocalAfdianVerificationInspection.inspect(inbox, journal, key, expectedDigest)
@@ -53,20 +54,35 @@ internal class LocalAfdianVerificationCoordinator(
             else -> throw SupporterStoreUnconfirmedException()
         }
         if (!admission.owned) return inspect(key, identity.rawPayloadSha256)
+        // Snapshot BEFORE provider work. Unknown local state leaves the owned run unfinished;
+        // do not invent version0 or mislabel a failed local read as provider unavailability.
+        val baseline = captureRecognitions()
         val event = try {
             val source = provider.verify(key.eventId, admittedAt)
             val mapping = LocalAfdianRecognition.map(source, admittedAt)
-            // This current private first-recognition cohort does not invent provider chronology.
-            SyntheticMappedSupporterEvent(key, original.hint.rawPayloadBytes(), mapping, 0L)
-        } catch (_: Exception) {
+            val currentRecognition = SupporterCatalogFormat.project(SupporterCatalogFormat.mapper.readTree(mapping))
+            val previous = baseline.find { it.platform == currentRecognition.platform && it.key == currentRecognition.key }
+            if (previous != null) {
+                val next = currentRecognition.publicValue
+                if (Instant.parse(next.get("supporterSince").stringValue()) !=
+                    Instant.parse(previous.publicValue.get("supporterSince").stringValue()) ||
+                    Instant.parse(next.get("lastSupportAt").stringValue()).isBefore(
+                        Instant.parse(previous.publicValue.get("lastSupportAt").stringValue()))) {
+                    throw SupporterStoreConflictException()
+                }
+            }
+            SyntheticMappedSupporterEvent(key, original.hint.rawPayloadBytes(), mapping, previous?.version ?: 0L)
+        } catch (error: Exception) {
             // One admitted Clock sample plus actual monotonic work elapsed; no product clock override
             // and no second Clock read is needed on the existing replay/unpaid seams.
             val elapsed = System.nanoTime() - began
             if (elapsed < 0L) throw SupporterStoreUnconfirmedException()
             val outcomeAt = try { admittedAt.plusNanos(elapsed) }
             catch (_: Exception) { throw SupporterStoreUnconfirmedException() }
-            if (admission.snapshot.attemptCount >= SupporterRecoveryPolicy.maxAttempts) {
-                journal.quarantine(admission.snapshot, identity, outcomeAt)
+            if (error is SupporterStoreConflictException || admission.snapshot.attemptCount >= SupporterRecoveryPolicy.maxAttempts) {
+                journal.quarantine(admission.snapshot, identity, outcomeAt,
+                    if (error is SupporterStoreConflictException) SupporterVerificationReason.DECLARATION_CONFLICT
+                    else SupporterVerificationReason.PROVIDER_UNAVAILABLE)
             } else journal.backoff(admission.snapshot, identity, outcomeAt)
             return inspect(key, identity.rawPayloadSha256)
         }

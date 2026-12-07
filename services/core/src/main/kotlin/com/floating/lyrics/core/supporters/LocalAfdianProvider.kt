@@ -17,9 +17,13 @@ import java.util.Locale
 import tools.jackson.databind.JsonNode
 
 /** Only already verified provider trees enter the mapper; callback user/name/status/money never do. */
-internal data class LocalAfdianVerifiedSource(val order: JsonNode, val sponsor: JsonNode)
+internal data class LocalAfdianVerifiedSource(
+    val order: JsonNode,
+    val sponsor: JsonNode,
+    val provenance: LocalAfdianSourceProvenance,
+)
 
-/** One exact order and at most four sponsor pages; direct loopback, no retry or background worker. */
+/** Exact paid hint, bounded newest-first order prefix, complete sponsors; one deadline, no retries. */
 internal class LocalAfdianProvider(private val endpoint: URI, private val creator: String, private val apiToken: String) {
     init {
         require(endpoint.scheme == "http" && endpoint.host == "127.0.0.1" && endpoint.port in 1024..65535 &&
@@ -35,12 +39,16 @@ internal class LocalAfdianProvider(private val endpoint: URI, private val creato
         val deadline = System.nanoTime() + providerBudgetNanos
         val orderParams = SupporterCatalogFormat.mapper.createObjectNode().put("out_trade_no", outTradeNo)
         val orders = page(post("/api/open/query-order", orderParams, at.epochSecond, deadline))
+        if (orders.size() != 1) unavailable()
         val order = orders.get(0) ?: unavailable()
         val orderUser = text(order.get("user_id")) ?: unavailable()
         if (text(order.get("out_trade_no")) != outTradeNo || number(order.get("status")) != 2.0) unavailable()
+        val selected = latestPaidOrder(orderUser, at.epochSecond, deadline)
         val sponsor = sponsor(orderUser, at.epochSecond, deadline)
+        val source = LocalAfdianVerifiedSource(selected.value, sponsor, LocalAfdianSourceProvenance(outTradeNo,
+            text(selected.value.get("out_trade_no")) ?: unavailable(), selected.page))
         remaining(deadline)
-        LocalAfdianVerifiedSource(order, sponsor)
+        source
     } catch (safe: LocalAfdianRejected) {
         throw safe
     } catch (_: Exception) {
@@ -74,6 +82,45 @@ internal class LocalAfdianProvider(private val endpoint: URI, private val creato
         if (list?.isArray != true || SupporterCatalogFormat.exactLong(data.get("total_page")) != 1L ||
             SupporterCatalogFormat.exactLong(data.get("total_count")) != list.size().toLong()) unavailable()
         return list // The exact order lookup still requires a complete single result page.
+    }
+
+    private data class SelectedOrder(val value: JsonNode, val page: Int)
+
+    /** Prefix position, not trade-number text or aggregate payment dates, supplies latest-order authority. */
+    private fun latestPaidOrder(userId: String, timestamp: Long, deadline: Long): SelectedOrder {
+        var totalPages = 0L
+        var totalCount = 0L
+        val identities = mutableSetOf<String>()
+        for (pageNumber in 1..LocalAfdianSourceProvenance.maxOrderPages) {
+            val params = SupporterCatalogFormat.mapper.createObjectNode().put("page", pageNumber)
+            val data = post("/api/open/query-order", params, timestamp, deadline)
+            val pages = SupporterCatalogFormat.exactLong(data.get("total_page"))
+            val count = SupporterCatalogFormat.exactLong(data.get("total_count"))
+            // Bound visited work, not the creator's lifetime order history. Division avoids overflow.
+            val expectedPages = count / orderPageSize + if (count % orderPageSize == 0L) 0L else 1L
+            if (count < 1L || pages != expectedPages) unavailable()
+            if (pageNumber == 1) {
+                totalPages = pages
+                totalCount = count
+            } else if (pages != totalPages || count != totalCount) unavailable()
+            val list = data.get("list")
+            val expectedSize = minOf(orderPageSize.toLong(), totalCount - (pageNumber - 1L) * orderPageSize)
+            if (list?.isArray != true || list.size().toLong() != expectedSize) unavailable()
+            var selected: JsonNode? = null
+            for (candidate in list) {
+                remaining(deadline)
+                if (!candidate.isObject) unavailable()
+                val identity = text(candidate.get("out_trade_no")) ?: unavailable()
+                val owner = text(candidate.get("user_id")) ?: unavailable()
+                val status = SupporterCatalogFormat.exactLong(candidate.get("status"))
+                if (!identities.add(identity)) unavailable()
+                if (selected == null && owner == userId && status == 2L) selected = candidate
+            }
+            remaining(deadline)
+            if (selected != null) return SelectedOrder(selected, pageNumber)
+            if (pageNumber.toLong() == totalPages) unavailable()
+        }
+        unavailable()
     }
 
     /** A match in an early page is not success until the complete bounded traversal validates. */
@@ -241,6 +288,7 @@ internal class LocalAfdianProvider(private val endpoint: URI, private val creato
     private fun unavailable(): Nothing = throw LocalAfdianRejected(LocalAfdianFailure.UNAVAILABLE)
 
     companion object {
+        private const val orderPageSize = 50
         private const val sponsorPageSize = 20
         private const val maxSponsorPages = 4
         private const val maxSponsorRecords = sponsorPageSize * maxSponsorPages

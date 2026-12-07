@@ -81,7 +81,7 @@ class SupporterAfdianCompleteProviderPagesHttpTest {
                             val empty = get(http, context, evidence, "e0")
                             assertEquals(200, empty.statusCode())
                             assertEquals(0, json.readTree(empty.body()).get("items").size())
-                            val baselineHttp = provider.invocation("baseline-authenticated-signed-provider-http", 2) {
+                            val baselineHttp = provider.invocation("baseline-authenticated-signed-provider-http", 3) {
                                 post(http, context, evidence, "b0", AfdianDurableHintOracle.baselineCallback)
                             }
                             assertEquals(200, baselineHttp.statusCode())
@@ -113,13 +113,16 @@ class SupporterAfdianCompleteProviderPagesHttpTest {
                             assertEquals(200, admitted.statusCode(), "COMPLETE_PAGES_MUST_ADMIT_AUTHENTICATED_HINT")
                             assertEquals(0, admitted.body().size)
                             waitForCompletePages(provider, evidence)
-                            assertEquals(5, provider.requestCount(), "Baseline2 plus exact order1 and sponsor pages1+2 only.")
+                            assertEquals(7, provider.requestCount(), "Baseline3 plus exact order1, latest paid-order page1 and sponsor pages1+2 only.")
                             assertEquals(0, provider.incompletePageCount())
                             assertEquals(0, provider.failedSponsorPageCount())
                             assertArrayEquals(AfdianDurableHintOracle.targetOrder.toByteArray(UTF_8),
-                                retainedResponse(providerDirectory, 3, "/api/open/query-order"))
-                            assertSponsorPage(providerDirectory, 4, 1, "u1")
-                            assertSponsorPage(providerDirectory, 5, 2, "u2")
+                                retainedResponse(providerDirectory, 4, "/api/open/query-order"))
+                            assertArrayEquals(AfdianDurableHintOracle.targetOrder.toByteArray(UTF_8),
+                                retainedResponse(providerDirectory, 5, "/api/open/query-order"),
+                                "The newest-first paid-order page must retain the independent single-order oracle.")
+                            assertSponsorPage(providerDirectory, 6, 1, "u1")
+                            assertSponsorPage(providerDirectory, 7, 2, "u2")
                             val mapped = assertInstanceOf(SupporterIngressRecord.Mapped::class.java, store.ingress(key))
                             val received = checkNotNull(store.receipt(key))
                             assertEquals(received, mapped.receipt)
@@ -186,7 +189,7 @@ class SupporterAfdianCompleteProviderPagesHttpTest {
                             assertPublic(get(http, context, evidence, "n0"), AfdianDurableHintOracle.finalPublic, AfdianDurableHintOracle.finalEtag)
                             assertNotModified(get(http, context, evidence, "n1", AfdianDurableHintOracle.finalEtag), AfdianDurableHintOracle.finalEtag)
                             provider.assertHealthy()
-                            assertEquals(5, provider.requestCount())
+                            assertEquals(7, provider.requestCount())
                             assertEquals(2, provider.completeSponsorPageCount())
                             write(evidence.resolve("complete-pages-acceptance.json"), mapOf("synthetic" to true,
                                 "actualAdmissionStatus" to admitted.statusCode(), "actualProviderRequests" to provider.requestCount(),

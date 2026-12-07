@@ -15,6 +15,7 @@ import java.util.UUID
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit.SECONDS
 import java.util.concurrent.atomic.AtomicBoolean
+import org.junit.jupiter.api.Test
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 
@@ -31,6 +32,14 @@ class LocalDynamoFixture private constructor(val port: Int) : AutoCloseable {
     val artifacts: Path = Files.createTempDirectory(directoryProperty("local.dynamodb.artifacts"), "local-dynamodb-").toRealPath()
     val database: Path get() = artifacts.resolve("dataset/db")
     private val owner = UUID.randomUUID().toString()
+    private val testCase = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE).walk { frames ->
+        frames.limit(64).filter { frame ->
+            frame.className.startsWith("com.floating.lyrics.core.") &&
+                frame.declaringClass.declaredMethods.any { method ->
+                    method.name == frame.methodName && method.isAnnotationPresent(Test::class.java)
+                }
+        }.findFirst().map { frame -> mapOf("class" to frame.className, "method" to frame.methodName) }.orElse(null)
+    }
     private var attempt = 0
     private var active: Child? = null
     private var cleanStop = false
@@ -179,6 +188,7 @@ class LocalDynamoFixture private constructor(val port: Int) : AutoCloseable {
             "processAlive" to child.process.isAlive, "stopAcknowledgement" to child.stopped.get(),
             "dataset" to database.toString(), "archiveSha256" to ARCHIVE_SHA, "jarSha256" to JAR_SHA,
         )
+        testCase?.let { receipt["testCase"] = it }
         if (!child.process.isAlive) receipt["exitCode"] = child.process.exitValue()
         Files.writeString(artifacts.resolve("launch-${attempt.toString().padStart(3, '0')}.json"), mapper.writeValueAsString(receipt) + "\n", CREATE_NEW)
     }

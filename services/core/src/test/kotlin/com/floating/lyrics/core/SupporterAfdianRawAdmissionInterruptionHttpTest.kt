@@ -85,7 +85,7 @@ class SupporterAfdianRawAdmissionInterruptionHttpTest {
                         try {
                             val endpoint = base(baselineApp)
                             assertEquals(0, json.readTree(get(http, endpoint, evidence, "e0").body()).get("items").size())
-                            val admitted = provider.invocation("baseline-authenticated-http", 2) {
+                            val admitted = provider.invocation("baseline-authenticated-http", 3) {
                                 exchange(http, endpoint, postRequest(endpoint, AfdianDurableHintOracle.baselineCallback), evidence, "b0")
                             }
                             assertEquals(200, admitted.statusCode())
@@ -156,7 +156,7 @@ class SupporterAfdianRawAdmissionInterruptionHttpTest {
                             }
                         }
                         assertPortRefused(gateEndpoint, evidence.resolve("gate-port-closed.json"))
-                        assertEquals(2, provider.requestCount(), "The interrupted target may not contact the provider at all.")
+                        assertEquals(3, provider.requestCount(), "Only the three baseline requests are allowed; the interrupted target may not contact the provider at all.")
 
                         // Typed normal-endpoint readback plus the actual operator prove raw persistence and NO claim.
                         val raw = assertInstanceOf(SupporterIngressRecord.Unverified::class.java, store.ingress(key))
@@ -184,7 +184,7 @@ class SupporterAfdianRawAdmissionInterruptionHttpTest {
                                 AfdianDurableHintOracle.baselinePublic, AfdianDurableHintOracle.baselineEtag)
                             assertNotModified(get(http, fresh.endpoint, evidence, "s1", AfdianDurableHintOracle.baselineEtag),
                                 AfdianDurableHintOracle.baselineEtag)
-                            val appliedResults = processPass(evidence, "r", database.endpoint, provider, expectedProviderRequests = 2)
+                            val appliedResults = processPass(evidence, "r", database.endpoint, provider, expectedProviderRequests = 3)
                             assertEquals(1, appliedResults.size)
                             val applied = appliedResults.single()
                             assertIdentity(applied, identity)
@@ -223,7 +223,7 @@ class SupporterAfdianRawAdmissionInterruptionHttpTest {
                             assertDeath(ordinary, "NORMAL_STDIN_SHUTDOWN", forced = false)
                         }
                         provider.assertHealthy()
-                        assertEquals(4, provider.requestCount(), "Only baseline2 and the fresh ordinary verification2 are permitted.")
+                        assertEquals(6, provider.requestCount(), "Only baseline3 and the fresh ordinary exact/latest/sponsor verification3 are permitted.")
                     }
                 }
             }

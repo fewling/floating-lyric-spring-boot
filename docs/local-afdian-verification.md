@@ -60,13 +60,37 @@ or output fields. Preserve the original key/digest and inspect each candidate's
 observed outcome; exit 0 alone does not mean APPLIED.
 
 Provider verification performs one exact paid-order lookup, then at most four
-default-20 sponsor pages (80 sponsors), within the unchanged five-second total
-provider budget and one-second connect/two-second read deadlines. All advertised
+newest-first default-50 order-prefix pages to select the first paid order for that
+verified supporter, then at most four default-20 sponsor pages (80 sponsors).
+The prefix bounds visited work (200 orders), not the creator's lifetime totals.
+Newer unpaid or unrelated-user orders do not determine the mapping. All calls
+share the unchanged five-second total provider budget and one-second
+connect/two-second read deadlines. All advertised sponsor
 pages must arrive with stable totals, exact page sizes and distinct valid sponsor
 identities before even an early match can become a mapping. A failed page,
 over-bound traversal or inconsistent data retains the raw hint and ordinary
 verification backoff, not a partial mapped success. This bounded traversal does
-not establish a provider snapshot or latest-paid-order authority.
+not establish a provider snapshot or revision. Provider prefix position, never
+trade-number text or aggregate payment timestamps, selects the latest paid order.
+
+After verification ownership is confirmed, capture one detached, transactionally
+read recognition baseline before provider work. An initialized catalog head is
+required; missing/corrupt state is unavailable, not an assumed version0. A failed
+baseline read leaves the owned run unfinished without provider I/O or a fabricated
+backoff. Mapping fixes its expected version from this earlier baseline. Existing
+R1 rejects a later stale version; neither replay nor publication may rebase it.
+Regressing last-support time or changed first-support history is a conservative
+declaration conflict, not an invented corrected history. Compare instants rather
+than date text. Canonical order name/month supply names and duration; sponsor
+identity/profile/plan/dates retain their existing authority.
+
+The original hint and raw digest remain unchanged. Private `_afdianSource`
+declaration metadata records the selection policy, hinted/canonical order IDs and
+canonical prefix page. The complete declaration remains covered by its immutable
+digest. Private inspection returns the validated metadata as `source` (null for
+unverified/legacy records); it does not independently attest provider truth.
+Neither the public wall nor its stored public snapshot includes that metadata.
+An exact mapped replay returns before baseline/provider/time sampling.
 
 ## Retry and uncertainty semantics
 
@@ -104,10 +128,13 @@ attempt. Verification completion and publication remain distinct transactions.
 
 ## Remaining acceptance
 
-Current local mapping is first-recognition only; provider chronology, renewal,
-reconciliation ownership and webhook/sync reorder require further work.
-Missing-credential, partial-page/deadline, interrupted handoff, exhaustive
-fault/replay, real provider/WAF, deployed bounded reconciliation, authenticated
+Local canonical-order mapping supports sequential same-supporter renewal and
+retains conflicts rather than overwriting newer publication. If an older mapped
+observation publishes first, a conflicting newer observation still needs a fresh,
+explicitly identified provider reconciliation observation; its original declaration
+cannot be rebased. Full convergence, equal-time/cross-page provider consistency,
+corrected historical first-payment data and reconciliation ownership remain gates.
+Exhaustive fault/page-boundary cases, real provider/WAF, deployed bounded reconciliation, authenticated
 handover/restore and Android-wall acceptance are separate gates. The user's
 strict no-paid-services constraint overrides earlier HK$50 allowances; no paid
 provider, cloud testing or deployment is authorized by this rehearsal. Final owner

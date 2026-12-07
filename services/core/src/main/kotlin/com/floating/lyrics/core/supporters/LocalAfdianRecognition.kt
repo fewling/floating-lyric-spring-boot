@@ -30,6 +30,7 @@ internal object LocalAfdianRecognition {
         if (avatar == null) mapping.putNull("avatarUrl") else mapping.put("avatarUrl", avatar)
         mapping.put("tier", tier).put("rank", rank).put("supporterSince", timestamp(first).toString())
             .put("lastSupportAt", timestamp(last).toString()).put("active", active(last, period, now))
+        mapping.set(LocalAfdianSourceProvenance.field, source.provenance.toJson())
         SupporterCatalogFormat.mapper.writeValueAsString(mapping)
     } catch (safe: LocalAfdianRejected) {
         throw safe

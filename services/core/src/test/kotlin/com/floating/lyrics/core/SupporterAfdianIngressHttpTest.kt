@@ -177,7 +177,7 @@ class SupporterAfdianIngressHttpTest {
                             assertEquals("300", conditional.headers().firstValue("Supporters-Refresh-After").orElseThrow())
                             val finalObserved = provider.snapshot("after-r1-and-public-read")
                             provider.assertHealthy()
-                            assertEquals(2, finalObserved.size, "R1/public reads must not re-verify with the provider.")
+                            assertEquals(3, finalObserved.size, "R1/public reads must not re-verify with the provider.")
 
                             retainReceipt(evidence.resolve("receipt-before-applied-replay.json"), applied)
                             val recoveryBefore = retainRecoveryJournal(evidence.resolve("recovery-before-applied-replay.json"),
@@ -463,9 +463,9 @@ class SupporterAfdianIngressHttpTest {
     }
 
     private fun assertMismatchedProviderRequests(observed: List<ProviderRequest>, endpoint: URI) {
-        assertEquals(2, observed.size, "A complete signed order and sponsor lookup must precede mismatch rejection.")
+        assertEquals(3, observed.size, "The exact order, latest-order prefix and complete sponsor lookup must precede mismatch rejection.")
         for ((index, expected) in listOf("/api/open/query-order" to MismatchedSponsorOracle.orderRequest,
-            "/api/open/query-sponsor" to sponsorRequest).withIndex()) {
+            "/api/open/query-order" to latestOrderRequest, "/api/open/query-sponsor" to sponsorRequest).withIndex()) {
             val actual = observed[index]
             assertEquals("POST", actual.method)
             assertEquals(expected.first, actual.target)
@@ -525,8 +525,9 @@ class SupporterAfdianIngressHttpTest {
         }
 
     private fun assertProviderRequests(observed: List<ProviderRequest>, endpoint: URI) {
-        assertEquals(2, observed.size, "Exactly the verified order and complete one-page sponsor request are allowed.")
-        for ((index, expected) in listOf("/api/open/query-order" to orderRequest, "/api/open/query-sponsor" to sponsorRequest).withIndex()) {
+        assertEquals(3, observed.size, "Exactly the verified order, latest-order prefix and complete one-page sponsor request are allowed.")
+        for ((index, expected) in listOf("/api/open/query-order" to orderRequest, "/api/open/query-order" to latestOrderRequest,
+            "/api/open/query-sponsor" to sponsorRequest).withIndex()) {
             val actual = observed[index]
             assertEquals("POST", actual.method)
             assertEquals(expected.first, actual.target)
@@ -618,7 +619,7 @@ class SupporterAfdianIngressHttpTest {
         private val evidence: Path,
         private val scenario: ProviderScenario = ProviderScenario.VERIFIED_ORDER,
     ) : AutoCloseable {
-        private val expectedRequestCount = if (scenario == ProviderScenario.UNPAID_ORDER) 1 else 2
+        private val expectedRequestCount = if (scenario == ProviderScenario.UNPAID_ORDER) 1 else 3
         private val unpaidOrderResponse = """{"ec":200,"data":{"list":[{"out_trade_no":"synthetic-order-338-01","user_id":"u1","user_name":"  nin  ","month":6,"status":0,"total_amount":"PRIVATE_ORDER_AMOUNT","currency":"PRIVATE_ORDER_CURRENCY"}],"total_page":1,"total_count":1},"em":"PRIVATE_PROVIDER_MESSAGE"}"""
 
         private val listener = ServerSocket()
@@ -741,7 +742,9 @@ class SupporterAfdianIngressHttpTest {
                                     Triple("/api/open/query-order", orderRequest,
                                         if (scenario == ProviderScenario.UNPAID_ORDER) unpaidOrderResponse else orderResponse)
                                 }
-                                2 -> Triple("/api/open/query-sponsor", sponsorRequest,
+                                2 -> Triple("/api/open/query-order", latestOrderRequest,
+                                    if (scenario == ProviderScenario.MISMATCHED_SPONSOR) MismatchedSponsorOracle.orderResponse else orderResponse)
+                                3 -> Triple("/api/open/query-sponsor", sponsorRequest,
                                     if (scenario == ProviderScenario.MISMATCHED_SPONSOR) MismatchedSponsorOracle.sponsorResponse else sponsorResponse)
                                 else -> null
                             }
@@ -821,6 +824,8 @@ class SupporterAfdianIngressHttpTest {
         private const val callback = """{"data":{"type":"order","order":{"out_trade_no":"synthetic-order-338-01","user_id":"CALLBACK_USER_MUST_NOT_WIN","user_name":"CALLBACK_NAME_MUST_NOT_WIN","month":999,"status":0,"amount":"PRIVATE_CALLBACK_AMOUNT"}},"private_canary":"PRIVATE_CALLBACK_NOT_PUBLIC"}"""
         private const val callbackSha256 = "74b64f9cf2b47729e69c746c8bb3dcdce0b40a159725414bc4d5e8440881f96d"
         private const val orderRequest = """{"user_id":"synthetic-creator-338","params":"{\"out_trade_no\":\"synthetic-order-338-01\"}","ts":1781740800,"sign":"86ad865b5d2266ca66784ed37a94dea3"}"""
+        // Independent offline published-formula calculation, not a product signer or sponsor-request alias.
+        private const val latestOrderRequest = """{"user_id":"synthetic-creator-338","params":"{\"page\":1}","ts":1781740800,"sign":"41c82a0f1db5a986bc60fc7daad6741b"}"""
         private const val sponsorRequest = """{"user_id":"synthetic-creator-338","params":"{\"page\":1}","ts":1781740800,"sign":"41c82a0f1db5a986bc60fc7daad6741b"}"""
         private const val userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
         private const val orderResponse = """{"ec":200,"data":{"list":[{"out_trade_no":"synthetic-order-338-01","user_id":"u1","user_name":"  nin  ","month":6,"status":2,"total_amount":"PRIVATE_ORDER_AMOUNT","currency":"PRIVATE_ORDER_CURRENCY"}],"total_page":1,"total_count":1},"em":"PRIVATE_PROVIDER_MESSAGE"}"""

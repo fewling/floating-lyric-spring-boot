@@ -58,17 +58,17 @@ class SupporterAfdianVerificationReplayHttpTest {
         LocalDynamoFixture.start(LocalDynamoFixture.availablePort()).use { database ->
             createTables(database.endpoint)
             val evidence = Files.createDirectory(database.artifacts.resolve("afdian-verification-replay"))
-            AfdianDurableHintProviderFixture(Files.createDirectory(evidence.resolve("provider"))).use { provider ->
+            AfdianDurableHintProviderFixture(Files.createDirectory(evidence.resolve("provider")), maxAcceptedRequests = 9).use { provider ->
                 DynamoSupporterStore(LocalSupporterDynamoClient.connect(database.endpoint), settings).use { store ->
                     store.initializeSynthetic(writerEpoch = 1)
                     val journal = store.verificationJournal()
                     val coordinator = LocalAfdianVerificationCoordinator(store, journal,
                         LocalAfdianProvider(provider.endpoint, AfdianDurableHintOracle.creator, AfdianDurableHintOracle.apiToken),
-                        Clock.systemUTC())
+                        Clock.systemUTC(), store::captureRecognitionBaselines)
                     val admission = LocalAfdianAdmission(store, coordinator, AfdianDurableHintOracle.verificationToken)
                     startApplication(database.endpoint).use { context ->
                         assertEquals(0, json.readTree(publicPage(context).body()).get("items").size())
-                        provider.invocation("verified-baseline-admission", 2) {
+                        provider.invocation("verified-baseline-admission", 3) {
                             admission.admit(AfdianDurableHintOracle.verificationToken,
                                 AfdianDurableHintOracle.baselineCallback.toByteArray(UTF_8))
                         }
@@ -123,7 +123,7 @@ class SupporterAfdianVerificationReplayHttpTest {
                         assertEquals(2L, secondBackoff.attemptCount)
                         assertEquals(30000L, Math.subtractExact(checkNotNull(secondBackoff.nextAttemptAtEpochMillis),
                             checkNotNull(secondBackoff.backoffAtEpochMillis)))
-                        assertEquals(4, provider.requestCount())
+                        assertEquals(5, provider.requestCount())
                         assertEquals(baseline.body(), publicPage(context).body())
                         waitUntilDue(checkNotNull(secondBackoff.nextAttemptAtEpochMillis), 35L,
                             evidence.resolve("second-retry-due-wait.json"))
@@ -264,7 +264,7 @@ class SupporterAfdianVerificationReplayHttpTest {
                         assertEquals(current, store.receipt(key))
                         assertEquals(published.body(), publicPage(context).body())
                         provider.assertHealthy()
-                        assertEquals(7, provider.requestCount(), "Only baseline2, three failed target lookups, and restored target verification2 are allowed.")
+                        assertEquals(9, provider.requestCount(), "Only baseline3, three failed exact target lookups, and restored exact/latest/sponsor verification3 are allowed.")
                     }
                 }
             }

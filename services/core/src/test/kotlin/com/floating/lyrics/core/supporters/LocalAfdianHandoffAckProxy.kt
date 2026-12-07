@@ -86,6 +86,9 @@ internal class LocalAfdianHandoffAckProxy(
     private val headSort = "verify#afdian#$encodedEvent"
     private val closed = AtomicBoolean()
     private val firstWorkerFinished = AtomicBoolean()
+    private val deferRestoredEvidenceForce = AtomicBoolean()
+    private val deferredEvidence = ConcurrentHashMap.newKeySet<Path>()
+    private val evidenceFlushes = mutableListOf<Map<String, Any>>()
     private val problem = AtomicReference<String?>()
     private val clients = ConcurrentHashMap.newKeySet<Socket>()
     private val upstreamChannels = ConcurrentHashMap.newKeySet<SocketChannel>()
@@ -175,6 +178,8 @@ internal class LocalAfdianHandoffAckProxy(
             check(observedHandoffs == 1 && forwardedHandoffs == 1 && committedHandoffs == 1 && withheldAcknowledgements == 1)
             check(handoffDownstreamBytes == 0 && catalogWriteActions == 0)
             state = State.RESTORED
+            // Keep filesystem durability work out of healthy SDK/CLI transit, not out of the proof.
+            deferRestoredEvidenceForce.set(true)
             record("forwarding-restored")
         }
     }
@@ -212,6 +217,7 @@ internal class LocalAfdianHandoffAckProxy(
             "verifiedRunId" to result.verifiedRunId, "verifiedAttemptId" to result.verifiedAttemptId,
             "events" to result.events.map { mapOf("sequence" to it.sequence, "kind" to it.kind,
                 "monotonicNanos" to it.monotonicNanos, "utc" to it.utc) }))
+        forceDeferredEvidence()
         return result
     }
 
@@ -234,9 +240,13 @@ internal class LocalAfdianHandoffAckProxy(
         upstreamChannels.removeIf { !it.isOpen }
         inFlight.forceTermination()
         synchronized(stateLock) { state = State.CLOSED }
+        deferRestoredEvidenceForce.set(false)
+        if (terminated && clients.isEmpty() && upstreamChannels.isEmpty()) forceDeferredEvidence()
         record("proxy-closed", mapOf("listenerClosed" to listener.isClosed, "acceptorAlive" to acceptor.isAlive,
             "workersTerminated" to terminated, "forcedWorkerInterrupt" to forcedInterrupt,
-            "ownedClients" to clients.size, "ownedUpstreams" to upstreamChannels.size))
+            "ownedClients" to clients.size, "ownedUpstreams" to upstreamChannels.size,
+            "restoredEvidenceForcePolicy" to "PER_FILE_AT_IDLE_SNAPSHOT_AND_CLOSE_BARRIERS",
+            "restoredEvidenceFlushes" to evidenceFlushes.toList(), "unforcedEvidenceFiles" to deferredEvidence.size))
         check(!acceptor.isAlive && terminated && !forcedInterrupt && clients.isEmpty() && upstreamChannels.isEmpty()) {
             "Owned Afdian proxy listener/workers/sockets did not terminate."
         }
@@ -321,8 +331,8 @@ internal class LocalAfdianHandoffAckProxy(
             try {
                 if (held) {
                     synchronized(stateLock) { handoffDownstreamBytes = downstreamApplicationBytes }
-                    heldClosed.countDown()
                     record("held-handoff-socket-closed", mapOf("downstreamApplicationBytes" to downstreamApplicationBytes))
+                    heldClosed.countDown()
                 }
             } finally { inFlight.arriveAndDeregister() }
         }
@@ -675,11 +685,30 @@ internal class LocalAfdianHandoffAckProxy(
         "bytes" to Files.size(path), "sha256" to sha256(Files.readAllBytes(path)))
     private fun writeJson(path: Path, value: Any) = writeBytes(path, (json.writeValueAsString(value) + "\n").toByteArray(UTF_8))
     private fun writeBytes(path: Path, bytes: ByteArray) {
+        val deferred = deferRestoredEvidenceForce.get()
         FileChannel.open(path, CREATE_NEW, WRITE).use { file ->
             val data = ByteBuffer.wrap(bytes)
             while (data.hasRemaining()) file.write(data)
-            file.force(true)
+            if (!deferred) file.force(true)
         }
+        if (deferred) {
+            check(deferredEvidence.add(path)) { "Restored evidence path was written twice." }
+            check(deferredEvidence.size <= maxRequests * 8 + 32) { "Restored evidence exceeds the bounded fixture allowance." }
+        }
+    }
+
+    /** Called only at idle proof/close barriers; pre-restoration fault evidence is forced immediately. */
+    @Synchronized
+    private fun forceDeferredEvidence() {
+        val paths = deferredEvidence.toList()
+        if (paths.isEmpty()) return
+        check(clients.isEmpty() && upstreamChannels.isEmpty()) { "Cannot seal restored evidence during an active exchange." }
+        val began = System.nanoTime()
+        for (path in paths) {
+            FileChannel.open(path, WRITE).use { it.force(true) }
+            check(deferredEvidence.remove(path))
+        }
+        evidenceFlushes.add(mapOf("files" to paths.size, "forceDurationNanos" to System.nanoTime() - began))
     }
     private fun sha256(bytes: ByteArray): String = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))
 

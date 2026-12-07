@@ -183,7 +183,7 @@ object LocalSupporterStoreCli {
                 }
                 Operation.PROCESS_AFDIAN -> {
                     val verification = LocalAfdianVerificationCoordinator(store, store.verificationJournal(),
-                        checkNotNull(command.afdianProvider), Clock.systemUTC())
+                        checkNotNull(command.afdianProvider), Clock.systemUTC(), store::captureRecognitionBaselines)
                     val processed = AfdianPendingProcessor(DynamoSupporterPendingDiscovery(client, command.settings), store,
                         verification, SupporterRecoveryCoordinator(store,
                             DynamoSupporterRecoveryJournal(client, command.settings), Clock.systemUTC()))
@@ -227,10 +227,11 @@ object LocalSupporterStoreCli {
         body.set("event", json.mapper.createObjectNode().put("platform", identity.key.platform.wireName)
             .put("eventId", identity.key.eventId).put("rawPayloadSha256", identity.rawPayloadSha256))
         when (original) {
-            is SupporterIngressRecord.Unverified -> body.put("ingressState", "UNVERIFIED").putNull("mappedReceipt")
+            is SupporterIngressRecord.Unverified -> body.put("ingressState", "UNVERIFIED").putNull("mappedReceipt").putNull("source")
             is SupporterIngressRecord.Mapped -> {
                 body.put("ingressState", original.receipt.state.name)
                 body.set("mappedReceipt", success("RECEIPT_LOCAL", original.receipt).body.get("receipt"))
+                original.afdianSource?.let { body.set("source", it.toJson()) } ?: body.putNull("source")
             }
         }
         val snapshot = inspection.verification

@@ -32,12 +32,14 @@ import tools.jackson.databind.node.ObjectNode
 internal class AfdianDurableHintProviderFixture(
     private val directory: Path,
     private val targetFailure: TargetFailure = TargetFailure.HTTP_403,
+    private val maxAcceptedRequests: Int = 8,
 ) : AutoCloseable {
     enum class TargetFailure { HTTP_403, INCOMPLETE_SPONSOR_PAGE, WITHHELD_SPONSOR_RESPONSE, COMPLETE_SPONSOR_PAGES }
 
     private data class Window(val id: Int, val label: String, val began: Instant,
-        var paidOrder: String? = null, var sponsorPage: Int = 0)
-    private data class Observed(val window: Int, val target: String, val timestamp: Long, val status: Int?)
+        var exactOrderRequested: Boolean = false, var paidOrder: String? = null,
+        var latestOrderPage: Boolean = false, var sponsorPage: Int = 0)
+    private data class Observed(val window: Int, val target: String, val kind: String, val timestamp: Long, val status: Int?)
     private val listener = ServerSocket()
     private val closed = AtomicBoolean()
     private val restored = AtomicBoolean()
@@ -56,6 +58,7 @@ internal class AfdianDurableHintProviderFixture(
     val endpoint: URI
 
     init {
+        check(maxAcceptedRequests in 8..10) { "Owned fixture request cap must be explicitly bounded to8..10." }
         check(signature(AfdianDurableHintOracle.signingVectorParams, AfdianDurableHintOracle.signingVectorTime) ==
             AfdianDurableHintOracle.signingVectorMd5) { "Independent signing-vector prerequisite failed." }
         try {
@@ -65,7 +68,7 @@ internal class AfdianDurableHintProviderFixture(
             write(directory.resolve("ready.json"), mapOf("endpoint" to endpoint.toString(), "host" to "127.0.0.1",
                 "port" to listener.localPort, "ownerJvmPid" to ProcessHandle.current().pid(),
                 "startedUtc" to Instant.now().toString(), "headerCapBytes" to 32768, "bodyCapBytes" to 65536,
-                "exchangeBudgetMillis" to 5000, "socketReadBudgetMillis" to 2000, "maxAcceptedRequests" to 8,
+                "exchangeBudgetMillis" to 5000, "socketReadBudgetMillis" to 2000, "maxAcceptedRequests" to maxAcceptedRequests,
                 "qualification" to "SIMULATED_PROVIDER_CURRENT_TIME_SIGNATURES_NOT_LIVE_AFDIAN"))
             worker = Thread({ serve() }, "owned-afdian-durable-provider-${listener.localPort}")
                 .apply { isDaemon = false; start() }
@@ -90,6 +93,7 @@ internal class AfdianDurableHintProviderFixture(
                 "label" to label, "startedUtc" to window.began.toString(), "endedUtc" to ended.toString(),
                 "actionCompleted" to completed, "expectedRequests" to expectedRequests,
                 "actualRequests" to actual.size, "requestTimestamps" to actual.map { it.timestamp },
+                "requestTargets" to actual.map { it.target }, "requestKinds" to actual.map { it.kind },
                 "statuses" to actual.map { it.status }, "clockOverride" to false))
             if (completed) {
                 assertHealthy()
@@ -130,7 +134,7 @@ internal class AfdianDurableHintProviderFixture(
                 val capture = ByteArrayOutputStream()
                 try {
                     socket.use {
-                        check(number <= 8) { "Owned fixture accepted more than its bounded request allowance." }
+                        check(number <= maxAcceptedRequests) { "Owned fixture accepted more than its bounded request allowance." }
                         val window = checkNotNull(activeWindow.get()) { "Unexpected provider contact outside an actual invocation." }
                         val deadline = System.nanoTime() + SECONDS.toNanos(5)
                         val input = socket.getInputStream()
@@ -177,27 +181,49 @@ internal class AfdianDurableHintProviderFixture(
                             "{\"out_trade_no\":\"${AfdianDurableHintOracle.targetEvent}\"}" -> AfdianDurableHintOracle.targetEvent
                             else -> null
                         }
+                        val exactOrderRequest = target == "/api/open/query-order" && event != null
+                        val latestOrderRequest = target == "/api/open/query-order" && params == "{\"page\":1}"
                         val pagedTarget = target == "/api/open/query-sponsor" &&
                             window.paidOrder == AfdianDurableHintOracle.targetEvent && !restored.get() &&
                             targetFailure in setOf(TargetFailure.INCOMPLETE_SPONSOR_PAGE, TargetFailure.COMPLETE_SPONSOR_PAGES)
                         val sponsorPage = if (target == "/api/open/query-sponsor") window.sponsorPage + 1 else 0
-                        val expectedParams = if (target == "/api/open/query-order") {
-                            checkNotNull(event) { "Order lookup did not use either exact admitted hint." }
-                            params
-                        } else {
-                            check(window.paidOrder != null) { "Sponsor lookup preceded a paid order in this invocation." }
-                            check(sponsorPage in 1..(if (pagedTarget) 2 else 1)) { "Unexpected sponsor page or page repetition." }
-                            "{\"page\":$sponsorPage}"
+                        val expectedParams = when {
+                            exactOrderRequest -> {
+                                check(!window.exactOrderRequested && window.paidOrder == null && !window.latestOrderPage && window.sponsorPage == 0) {
+                                    "Exact hint verification must be the first and sole exact order request in this invocation."
+                                }
+                                params
+                            }
+                            latestOrderRequest -> {
+                                check(window.paidOrder != null && !window.latestOrderPage && window.sponsorPage == 0) {
+                                    "Latest paid-order page must follow successful exact hint verification exactly once."
+                                }
+                                "{\"page\":1}"
+                            }
+                            target == "/api/open/query-order" -> error("Order lookup used neither an exact admitted hint nor the exact first latest-order page.")
+                            else -> {
+                                check(window.paidOrder != null && window.latestOrderPage) {
+                                    "Sponsor lookup preceded exact hint verification and latest paid-order selection in this invocation."
+                                }
+                                check(sponsorPage in 1..(if (pagedTarget) 2 else 1)) { "Unexpected sponsor page or page repetition." }
+                                "{\"page\":$sponsorPage}"
+                            }
                         }
                         val expected = "{\"user_id\":\"${AfdianDurableHintOracle.creator}\",\"params\":" +
                             json.writeValueAsString(expectedParams) + ",\"ts\":$timestamp,\"sign\":\"${signature(expectedParams, timestamp)}\"}"
                         check(body.contentEquals(expected.toByteArray(UTF_8))) { "Exact signed envelope/params differ from independent provider contract." }
+                        if (exactOrderRequest) window.exactOrderRequested = true
                         if (sponsorPage > 0) window.sponsorPage = sponsorPage
+                        val requestKind = when {
+                            exactOrderRequest -> "EXACT_HINT_ORDER"
+                            latestOrderRequest -> "LATEST_PAID_ORDER_PAGE"
+                            else -> "SPONSOR_PAGE"
+                        }
                         for (private in listOf(AfdianDurableHintOracle.apiToken, AfdianDurableHintOracle.verificationToken,
                             "PRIVATE_CALLBACK", "CALLBACK_USER_MUST_NOT_WIN", "CALLBACK_NAME_MUST_NOT_WIN")) {
                             check(!String(wire, UTF_8).contains(private)) { "Provider request disclosed raw credentials/callback fields." }
                         }
-                        val outage = targetFailure == TargetFailure.HTTP_403 && target == "/api/open/query-order" &&
+                        val outage = targetFailure == TargetFailure.HTTP_403 && exactOrderRequest &&
                             event == AfdianDurableHintOracle.targetEvent && !restored.get()
                         val incompleteSponsorPage = targetFailure == TargetFailure.INCOMPLETE_SPONSOR_PAGE && pagedTarget && sponsorPage == 1
                         val unavailableSponsorPage = targetFailure == TargetFailure.INCOMPLETE_SPONSOR_PAGE && pagedTarget && sponsorPage == 2
@@ -209,9 +235,10 @@ internal class AfdianDurableHintProviderFixture(
                             outage -> "{\"ec\":403,\"em\":\"PRIVATE_PROVIDER_WAF_OUTAGE\"}"
                             unavailableSponsorPage -> "{\"ec\":503,\"em\":\"PRIVATE_PROVIDER_SECOND_PAGE_UNAVAILABLE\"}"
                             target == "/api/open/query-order" -> {
-                                check(window.paidOrder == null) { "Unexpected repeated order verification in one invocation." }
-                                window.paidOrder = event
-                                if (event == AfdianDurableHintOracle.baselineEvent) AfdianDurableHintOracle.baselineOrder else AfdianDurableHintOracle.targetOrder
+                                if (exactOrderRequest) window.paidOrder = checkNotNull(event)
+                                else window.latestOrderPage = true
+                                // The independent one-row order oracle is also the entire newest-first page for this regression fixture.
+                                if (window.paidOrder == AfdianDurableHintOracle.baselineEvent) AfdianDurableHintOracle.baselineOrder else AfdianDurableHintOracle.targetOrder
                             }
                             window.paidOrder == AfdianDurableHintOracle.baselineEvent -> AfdianDurableHintOracle.baselineSponsor
                             incompleteSponsorPage -> incompleteSponsorResponse()
@@ -220,11 +247,11 @@ internal class AfdianDurableHintProviderFixture(
                         }.toByteArray(UTF_8)
                         Files.write(directory.resolve("$number-request-wire.bin"), wire, CREATE_NEW)
                         write(directory.resolve("$number-request.json"), mapOf("invocationId" to window.id,
-                            "target" to target, "headers" to headers, "timestamp" to timestamp,
+                            "target" to target, "requestKind" to requestKind, "params" to expectedParams, "headers" to headers, "timestamp" to timestamp,
                             "bodyBytes" to body.size, "bodySha256" to sha256(body), "receivedUtc" to Instant.now().toString()))
                         if (withholdSponsorResponse) {
                             // A null observed status means no HTTP response was sent, not a fabricated status code.
-                            observed.add(Observed(window.id, target, timestamp, null))
+                            observed.add(Observed(window.id, target, requestKind, timestamp, null))
                             awaitClientEndWithoutResponse(socket, deadline, number, target)
                         } else {
                             val reason = when (status) { 200 -> "OK"; 403 -> "Forbidden"; 503 -> "Service Unavailable"; else -> error("Unexpected fixture status.") }
@@ -254,7 +281,7 @@ internal class AfdianDurableHintProviderFixture(
                                     "actualListSize" to data.get("list").size(), "responseBodySha256" to sha256(response),
                                     "synthetic" to true))
                             }
-                            observed.add(Observed(window.id, target, timestamp, status))
+                            observed.add(Observed(window.id, target, requestKind, timestamp, status))
                             socket.getOutputStream().write(frame)
                             socket.getOutputStream().flush()
                             write(directory.resolve("$number-response-sent.json"), mapOf("status" to status,

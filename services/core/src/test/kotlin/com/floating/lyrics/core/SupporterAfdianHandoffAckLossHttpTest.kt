@@ -90,7 +90,7 @@ class SupporterAfdianHandoffAckLossHttpTest {
                             val empty = get(http, context, evidence, "e0")
                             assertEquals(200, empty.statusCode())
                             assertEquals(0, json.readTree(empty.body()).get("items").size())
-                            val baselineHttp = provider.invocation("baseline-authenticated-http", 2) {
+                            val baselineHttp = provider.invocation("baseline-authenticated-http", 3) {
                                 post(http, context, evidence, "b0", AfdianDurableHintOracle.baselineCallback)
                             }
                             assertEquals(200, baselineHttp.statusCode(), "Genuine verified baseline ingress is a prerequisite.")
@@ -165,8 +165,8 @@ class SupporterAfdianHandoffAckLossHttpTest {
                                 assertEquals(0, faultTraffic.catalogWriteActions)
                                 assertEquals(0, faultTraffic.restoredRequests)
                                 assertEquals(0, faultTraffic.successfulRestoredResponses)
-                                assertEquals(2, Math.subtractExact(provider.requestCount(), providerBefore),
-                                    "Exactly the restored signed order+sponsor verification is allowed.")
+                                assertEquals(3, Math.subtractExact(provider.requestCount(), providerBefore),
+                                    "Exactly the restored signed exact-order/latest-order-page/sponsor verification is allowed.")
 
                                 // Read the normal endpoint, not the deliberately faulted proxy. The acknowledgement
                                 // was lost only after the exact mapped row and all three verification rows committed.
@@ -265,7 +265,7 @@ class SupporterAfdianHandoffAckLossHttpTest {
                                     "Read-only later discovery must not issue another public catalog write.")
                                 assertEquals(laterTraffic.restoredRequests, laterTraffic.successfulRestoredResponses)
                                 assertEquals(laterTraffic.forwardedOrdinaryRequests, laterTraffic.successfulOrdinaryResponses)
-                                assertEquals(5, provider.requestCount(), "Only baseline2, outage1 and the original restored verification2 are allowed.")
+                                assertEquals(7, provider.requestCount(), "Only baseline3, exact-lookup outage1 and the original restored exact/latest/sponsor verification3 are allowed.")
                                 provider.assertHealthy()
                             }
                             var refused = false

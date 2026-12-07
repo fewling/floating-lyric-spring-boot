@@ -40,7 +40,7 @@ internal class LocalAfdianIngressConfiguration {
             environment.getProperty("local.supporters-afdian.creator-user-id", ""),
             environment.getProperty("local.supporters-afdian.api-token", ""))
         return LocalAfdianAdmission(store,
-            LocalAfdianVerificationCoordinator(store, store.verificationJournal(), provider, clock),
+            LocalAfdianVerificationCoordinator(store, store.verificationJournal(), provider, clock, store::captureRecognitionBaselines),
             environment.getProperty("local.supporters-afdian.verification-token", ""))
     }
 }

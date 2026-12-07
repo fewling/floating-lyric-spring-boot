@@ -44,7 +44,11 @@ internal class AuthenticatedSupporterHint(val key: SupporterEventKey, rawPayload
 /** A raw authenticated hint is not a RECEIVED/APPLIED mapped receipt. */
 internal sealed interface SupporterIngressRecord {
     data class Unverified(val hint: AuthenticatedSupporterHint) : SupporterIngressRecord
-    data class Mapped(val receipt: SupporterEventReceipt, val mappingDeclarationSha256: String) : SupporterIngressRecord
+    data class Mapped(
+        val receipt: SupporterEventReceipt,
+        val mappingDeclarationSha256: String,
+        val afdianSource: LocalAfdianSourceProvenance? = null,
+    ) : SupporterIngressRecord
 }
 
 internal interface AuthenticatedSupporterInbox {

@@ -171,8 +171,10 @@ internal class DynamoSupporterStore(
         if (item.isEmpty()) return@available null
         if (text(item, "kind") == "supporter-event-v1") {
             val original = inbox(key, item) ?: unconfirmed()
+            val source = json.decodeJson(original.mapping, maxMappingBytes).get(LocalAfdianSourceProvenance.field)
             return@available SupporterIngressRecord.Mapped(original.receipt,
-                SupporterVerificationDeclaration.sha256(sha(original.mapping), original.expectedRecognitionVersion))
+                SupporterVerificationDeclaration.sha256(sha(original.mapping), original.expectedRecognitionVersion),
+                source?.let { LocalAfdianSourceProvenance.decode(it, key.eventId) })
         }
         return@available SupporterIngressRecord.Unverified(authenticatedHint(key, item))
     }
@@ -329,6 +331,11 @@ internal class DynamoSupporterStore(
         .build()
 
     override fun read(): SupporterCatalog = available { SupporterStoreSnapshot.catalog(currentSnapshot().entries) }
+
+    /** Detached, validated baseline for provider work; an absent head is not an empty catalog. */
+    internal fun captureRecognitionBaselines(): List<StoredSupporterRecognition> = available {
+        currentSnapshot().entries.map { it.copy(publicValue = it.publicValue.deepCopy()) }
+    }
 
     override fun close() = client.close()
 

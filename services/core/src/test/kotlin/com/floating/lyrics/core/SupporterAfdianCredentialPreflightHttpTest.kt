@@ -81,7 +81,7 @@ class SupporterAfdianCredentialPreflightHttpTest {
                             val empty = get(http, context, evidence, "e0")
                             assertEquals(200, empty.statusCode())
                             assertEquals(0, json.readTree(empty.body()).get("items").size())
-                            val baselineHttp = provider.invocation("baseline-authenticated-signed-provider-http", 2) {
+                            val baselineHttp = provider.invocation("baseline-authenticated-signed-provider-http", 3) {
                                 post(http, context, evidence, "b0", AfdianDurableHintOracle.baselineCallback)
                             }
                             assertEquals(200, baselineHttp.statusCode())
@@ -187,7 +187,7 @@ class SupporterAfdianCredentialPreflightHttpTest {
 
                             provider.restore()
                             waitUntilDue(checkNotNull(backoff.nextAttemptAtEpochMillis), evidence)
-                            val appliedResults = processPass(evidence, "r", database.endpoint, provider, expectedProviderRequests = 2)
+                            val appliedResults = processPass(evidence, "r", database.endpoint, provider, expectedProviderRequests = 3)
                             assertEquals(1, appliedResults.size)
                             val applied = appliedResults.single()
                             assertIdentity(applied, identity)
@@ -227,7 +227,7 @@ class SupporterAfdianCredentialPreflightHttpTest {
                             assertPublic(get(http, context, evidence, "n0"), AfdianDurableHintOracle.finalPublic, AfdianDurableHintOracle.finalEtag)
                             assertNotModified(get(http, context, evidence, "n1", AfdianDurableHintOracle.finalEtag), AfdianDurableHintOracle.finalEtag)
                             provider.assertHealthy()
-                            assertEquals(5, provider.requestCount(), "Only baseline2, valid-outage1 and configured-retry2 are allowed.")
+                            assertEquals(7, provider.requestCount(), "Only baseline3, valid exact-lookup outage1 and configured exact/latest/sponsor retry3 are allowed.")
                         }
                     } finally {
                         try { context.close() }

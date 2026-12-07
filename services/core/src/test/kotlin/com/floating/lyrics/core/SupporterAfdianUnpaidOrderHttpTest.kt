@@ -100,7 +100,7 @@ class SupporterAfdianUnpaidOrderHttpTest {
                             assertEquals(503, rejected.statusCode(), "An untrusted paid claim cannot override the trusted unpaid order.")
                             assertEquals(0, rejected.body().size)
                             provider.assertHealthy()
-                            assertEquals(1, observed.size, "Unpaid verification must stop after the single signed order lookup.")
+                            assertEquals(1, observed.size, "Unpaid verification must stop after the single signed order lookup, before latest-order-prefix or sponsor work.")
                             val order = observed.single()
                             assertEquals("POST", order.method)
                             assertEquals("/api/open/query-order", order.target)

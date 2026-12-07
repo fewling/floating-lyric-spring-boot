@@ -69,7 +69,7 @@ class SupporterAfdianProviderReadDeadlineHttpTest {
             assertEquals(identity.rawPayloadSha256, sha256(AfdianDurableHintOracle.targetCallback.toByteArray(UTF_8)))
             val providerDirectory = Files.createDirectory(evidence.resolve("v"))
             AfdianDurableHintProviderFixture(providerDirectory,
-                AfdianDurableHintProviderFixture.TargetFailure.WITHHELD_SPONSOR_RESPONSE).use { provider ->
+                AfdianDurableHintProviderFixture.TargetFailure.WITHHELD_SPONSOR_RESPONSE, maxAcceptedRequests = 9).use { provider ->
                 val direct = LocalSupporterDynamoClient.connect(database.endpoint)
                 DynamoSupporterStore(direct, settings).use { store ->
                     val journal = store.verificationJournal()
@@ -85,7 +85,7 @@ class SupporterAfdianProviderReadDeadlineHttpTest {
                             val empty = get(http, context, evidence, "e0")
                             assertEquals(200, empty.statusCode())
                             assertEquals(0, json.readTree(empty.body()).get("items").size())
-                            val baselineHttp = provider.invocation("baseline-authenticated-signed-provider-http", 2) {
+                            val baselineHttp = provider.invocation("baseline-authenticated-signed-provider-http", 3) {
                                 post(http, context, evidence, "b0", AfdianDurableHintOracle.baselineCallback)
                             }
                             assertEquals(200, baselineHttp.statusCode(), "The independent nonempty baseline must be established before the negative case.")
@@ -114,21 +114,24 @@ class SupporterAfdianProviderReadDeadlineHttpTest {
                             assertEquals(0, provider.incompletePageCount())
                             assertEquals(0, provider.withheldResponseCount())
 
-                            // The paid-order request receives200; the accepted signed sponsor request receives ZERO response bytes.
+                            // Exact order and latest paid-order page receive200; the accepted signed sponsor request receives ZERO response bytes.
                             // The fixture must remain open through the real client's EOF, not close at a simulated deadline.
-                            val timeoutLabel = "target-order200-sponsor-response-withheld-admission503"
-                            val unavailable = provider.invocation(timeoutLabel, 2) {
+                            val timeoutLabel = "target-exact200-latest200-sponsor-response-withheld-admission503"
+                            val unavailable = provider.invocation(timeoutLabel, 3) {
                                 post(http, context, evidence, "u0", AfdianDurableHintOracle.targetCallback)
                             }
                             assertEquals(503, unavailable.statusCode(), "A real provider read-stage timeout must not grant mapped recognition.")
                             assertEquals(0, unavailable.body().size)
                             waitForWithheldEvidence(provider, evidence)
                             provider.assertHealthy()
-                            assertEquals(4, provider.requestCount())
+                            assertEquals(6, provider.requestCount())
                             assertEquals(0, provider.incompletePageCount())
                             assertArrayEquals(AfdianDurableHintOracle.targetOrder.toByteArray(UTF_8),
-                                retainedResponse(providerDirectory, 3, "/api/open/query-order"))
-                            val withheld = json.readTree(Files.readAllBytes(providerDirectory.resolve("4-response-withheld.json")))
+                                retainedResponse(providerDirectory, 4, "/api/open/query-order"))
+                            assertArrayEquals(AfdianDurableHintOracle.targetOrder.toByteArray(UTF_8),
+                                retainedResponse(providerDirectory, 5, "/api/open/query-order"),
+                                "The newest-first paid-order page must retain the independent single-order oracle.")
+                            val withheld = json.readTree(Files.readAllBytes(providerDirectory.resolve("6-response-withheld.json")))
                             assertEquals("/api/open/query-sponsor", withheld.get("target").stringValue())
                             assertTrue(withheld.get("httpStatus").isNull, "No response is not HTTP200, HTTP0 or a synthetic error status.")
                             assertEquals(0L, withheld.get("responseBytesSent").decimalValue().longValueExact())
@@ -145,12 +148,12 @@ class SupporterAfdianProviderReadDeadlineHttpTest {
                             assertFalse(withheld.get("clockOverride").booleanValue())
                             assertEquals("LOCAL_REAL_READ_STAGE_DEADLINE_NO_HTTP_RESPONSE_NOT_TOTAL_BUDGET_OR_LIVE_PROVIDER",
                                 withheld.get("qualification").stringValue())
-                            assertFalse(Files.exists(providerDirectory.resolve("4-response-wire.bin")))
-                            assertFalse(Files.exists(providerDirectory.resolve("4-response-sent.json")))
-                            assertFalse(Files.exists(providerDirectory.resolve("4-partial-page.json")))
-                            val request = json.readTree(Files.readAllBytes(providerDirectory.resolve("4-request.json")))
+                            assertFalse(Files.exists(providerDirectory.resolve("6-response-wire.bin")))
+                            assertFalse(Files.exists(providerDirectory.resolve("6-response-sent.json")))
+                            assertFalse(Files.exists(providerDirectory.resolve("6-partial-page.json")))
+                            val request = json.readTree(Files.readAllBytes(providerDirectory.resolve("6-request.json")))
                             assertEquals("/api/open/query-sponsor", request.get("target").stringValue())
-                            val requestWire = Files.readAllBytes(providerDirectory.resolve("4-request-wire.bin"))
+                            val requestWire = Files.readAllBytes(providerDirectory.resolve("6-request-wire.bin"))
                             val requestSplit = String(requestWire, ISO_8859_1).indexOf("\r\n\r\n")
                             assertTrue(requestSplit > 0, "The failure prerequisite is an accepted complete signed request, not a malformed frame.")
                             val requestBody = requestWire.copyOfRange(requestSplit + 4, requestWire.size)
@@ -162,11 +165,14 @@ class SupporterAfdianProviderReadDeadlineHttpTest {
                             assertEquals(request.get("timestamp").longValue(), envelope.get("ts").longValue())
                             val timeoutInvocation = invocations(providerDirectory).single { it.get("label").stringValue() == timeoutLabel }
                             assertTrue(timeoutInvocation.get("actionCompleted").booleanValue())
-                            assertEquals(2, timeoutInvocation.get("actualRequests").intValue())
-                            assertEquals(2, timeoutInvocation.get("statuses").size())
+                            assertEquals(3, timeoutInvocation.get("actualRequests").intValue())
+                            assertEquals(3, timeoutInvocation.get("statuses").size())
                             assertEquals(200, timeoutInvocation.get("statuses").get(0).intValue())
-                            assertTrue(timeoutInvocation.get("statuses").get(1).isNull,
-                                "The two accepted requests have statuses[200,null], not two successful responses.")
+                            assertEquals(200, timeoutInvocation.get("statuses").get(1).intValue())
+                            assertTrue(timeoutInvocation.get("statuses").get(2).isNull,
+                                "The three accepted requests have statuses[200,200,null], not three successful responses.")
+                            assertEquals(listOf("EXACT_HINT_ORDER", "LATEST_PAID_ORDER_PAGE", "SPONSOR_PAGE"),
+                                timeoutInvocation.get("requestKinds").toList().map { it.stringValue() })
                             assertFalse(timeoutInvocation.get("clockOverride").booleanValue())
                             val invocationStarted = Instant.parse(timeoutInvocation.get("startedUtc").stringValue())
                             val invocationEnded = Instant.parse(timeoutInvocation.get("endedUtc").stringValue())
@@ -213,7 +219,7 @@ class SupporterAfdianProviderReadDeadlineHttpTest {
                             provider.restore() // Response restoration only: no clock override, journal seed/reset or HTTP readmission.
                             assertEquals(backoff, journal.read(identity))
                             waitUntilDue(checkNotNull(backoff.nextAttemptAtEpochMillis), evidence)
-                            val appliedResults = processPass(evidence, "r", database.endpoint, provider, expectedProviderRequests = 2)
+                            val appliedResults = processPass(evidence, "r", database.endpoint, provider, expectedProviderRequests = 3)
                             assertEquals(1, appliedResults.size)
                             val applied = appliedResults.single()
                             assertIdentity(applied, identity)
@@ -258,12 +264,12 @@ class SupporterAfdianProviderReadDeadlineHttpTest {
                             provider.assertHealthy()
                             assertEquals(1, provider.withheldResponseCount(), "Restoration and later passes must not withhold another response.")
                             assertEquals(0, provider.incompletePageCount(), "This deadline case must never use the incomplete-page failure mode.")
-                            assertEquals(6, provider.requestCount(), "Only baseline2, deadline-attempt2 and configured recovery2 signed requests are allowed.")
-                            assertFalse(Files.exists(providerDirectory.resolve("4-response-wire.bin")))
-                            assertFalse(Files.exists(providerDirectory.resolve("4-response-sent.json")))
+                            assertEquals(9, provider.requestCount(), "Only baseline3, deadline-attempt exact/latest/sponsor3 and configured recovery3 signed requests are allowed.")
+                            assertFalse(Files.exists(providerDirectory.resolve("6-response-wire.bin")))
+                            assertFalse(Files.exists(providerDirectory.resolve("6-response-sent.json")))
                             val statuses = invocations(providerDirectory).flatMap { it.get("statuses").toList() }
-                            assertEquals(6, statuses.size)
-                            assertEquals(5, statuses.count { !it.isNull && it.intValue() == 200 })
+                            assertEquals(9, statuses.size)
+                            assertEquals(8, statuses.count { !it.isNull && it.intValue() == 200 })
                             assertEquals(1, statuses.count { it.isNull })
                             write(evidence.resolve("read-deadline-recovery.json"), mapOf("synthetic" to true,
                                 "actualSignedRequests" to provider.requestCount(), "actualSuccessfulHttpResponses" to statuses.count { !it.isNull && it.intValue() == 200 },

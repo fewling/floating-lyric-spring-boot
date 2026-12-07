@@ -68,7 +68,7 @@ class SupporterAfdianDurableHintHttpTest {
                         val empty = get(http, initialContext, first, "empty")
                         assertEquals(200, empty.statusCode())
                         assertEquals(0, json.readTree(empty.body()).get("items").size())
-                        val acknowledged = provider.invocation("baseline-http", 2) {
+                        val acknowledged = provider.invocation("baseline-http", 3) {
                             post(http, initialContext, first, "baseline-ingress", AfdianDurableHintOracle.baselineCallback)
                         }
                         assertEquals(200, acknowledged.statusCode(), "Verified baseline HTTP is a prerequisite, not the intended RED.")
@@ -200,7 +200,7 @@ class SupporterAfdianDurableHintHttpTest {
                         assertEquals(2L, finalInspection.body.get("verification").get("attemptCount").longValue())
                         assertEquals("APPLIED", finalInspection.body.get("mappedReceipt").get("state").stringValue())
                         provider.assertHealthy()
-                        assertEquals(5, provider.requestCount(), "Only baseline2, failed lookup1 and restored verification2 are allowed.")
+                        assertEquals(7, provider.requestCount(), "Only baseline3, failed exact lookup1 and restored exact/latest/sponsor verification3 are allowed.")
                     }
                 } finally {
                     close(reopened, second)
