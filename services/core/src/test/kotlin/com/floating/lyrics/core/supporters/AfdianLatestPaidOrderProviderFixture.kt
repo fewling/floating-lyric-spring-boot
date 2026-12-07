@@ -26,9 +26,12 @@ import tools.jackson.databind.DeserializationFeature
 import tools.jackson.databind.json.JsonMapper
 
 /** Four real signed verifications, maximum12 requests, to this original numeric-loopback listener only. */
-internal class AfdianLatestPaidOrderProviderFixture(private val directory: Path) : AutoCloseable {
+internal class AfdianLatestPaidOrderProviderFixture(
+    private val directory: Path,
+    private val initialOrderPages: List<String> = listOf(AfdianLatestPaidOrderOracle.prefixB),
+) : AutoCloseable {
     private data class Window(val id: Int, val label: String, val began: Instant,
-        var hint: String? = null, var prefix: Boolean = false, var sponsor: Boolean = false)
+        var hint: String? = null, var prefixPages: Int = 0, var sponsor: Boolean = false)
     private data class Observation(val window: Int, val target: String, val params: String, val timestamp: Long)
     private val listener = ServerSocket()
     private val closed = AtomicBoolean()
@@ -44,6 +47,7 @@ internal class AfdianLatestPaidOrderProviderFixture(private val directory: Path)
     val endpoint: URI
 
     init {
+        require(initialOrderPages.size in 1..4)
         check(signature(AfdianLatestPaidOrderOracle.signingVectorParams, AfdianLatestPaidOrderOracle.signingVectorTime) ==
             AfdianLatestPaidOrderOracle.signingVectorMd5) { "Independent signing-vector prerequisite failed." }
         try {
@@ -183,12 +187,14 @@ internal class AfdianLatestPaidOrderProviderFixture(private val directory: Path)
             window.sponsor = true
             return if (advanced.get()) AfdianLatestPaidOrderOracle.sponsorC else AfdianLatestPaidOrderOracle.sponsorB
         }
-        if (params == "{\"page\":1}") {
-            check(window.hint != null && !window.prefix && !window.sponsor)
-            window.prefix = true
-            return if (advanced.get()) AfdianLatestPaidOrderOracle.prefixC else AfdianLatestPaidOrderOracle.prefixB
+        val requestedPage = (1..4).singleOrNull { params == "{\"page\":$it}" }
+        if (requestedPage != null) {
+            val pages = if (advanced.get()) listOf(AfdianLatestPaidOrderOracle.prefixC) else initialOrderPages
+            check(window.hint != null && !window.sponsor && requestedPage == window.prefixPages + 1 && requestedPage <= pages.size)
+            window.prefixPages = requestedPage
+            return pages[requestedPage - 1]
         }
-        check(window.hint == null && !window.prefix && !window.sponsor)
+        check(window.hint == null && window.prefixPages == 0 && !window.sponsor)
         val hint = AfdianLatestPaidOrderOracle.hints.singleOrNull { params == "{\"out_trade_no\":\"${it.event}\"}" }
             ?: error("Order lookup did not use an exact authenticated hint or default-size prefix page1.")
         if (hint in listOf(AfdianLatestPaidOrderOracle.a, AfdianLatestPaidOrderOracle.e)) check(!advanced.get())
