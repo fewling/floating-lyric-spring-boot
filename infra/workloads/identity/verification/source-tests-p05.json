@@ -1,0 +1,37 @@
+{
+  "status": "PASS",
+  "actualTests": 31,
+  "actualFailures": 0,
+  "actualErrors": 0,
+  "actualSkipped": 0,
+  "sourceInputsStable": true,
+  "sourceInputs": {
+    ".gitattributes": {
+      "bytes": 1029,
+      "sha256": "713ad51b518737b476d9d37add41707e1e27192ee98b00bc0932cc0b4fea2371"
+    },
+    "infra/workloads/identity/guard.template.json": {
+      "bytes": 8114,
+      "sha256": "aca2babf6aa9b94d4026a91c19303a1fd53a9c7c9e7595c6f7a8b2cb0e10ef0c"
+    },
+    "infra/workloads/identity/pool.template.json": {
+      "bytes": 7408,
+      "sha256": "8fd9394b0a439ebd0195b686e9d3752f985687f663181526c1b80cbbf41d9828"
+    },
+    "infra/workloads/identity/identity_policy.py": {
+      "bytes": 18826,
+      "sha256": "80fa575aac95ad32ab24bec8943d3113b62aba5aa0551c944d174a0610980d4a"
+    },
+    "infra/workloads/identity/verify_identity.py": {
+      "bytes": 5501,
+      "sha256": "fd411bdb38f5110a5cc8ac703cd9748a006e6f8dee7bc5a28e79351ae2451813"
+    },
+    "infra/workloads/identity/tests/test_identity.py": {
+      "bytes": 24519,
+      "sha256": "71624895eae90ef9e2c08b6ce9f261c51d7daa0a3fa9e6f25a7cb1e81b4c0909"
+    }
+  },
+  "byteProfile": "LF_SOURCE_AND_EXACT_BYTE_RECORDS",
+  "actualIssuerAcceptance": false,
+  "paidServicesUsed": false
+}

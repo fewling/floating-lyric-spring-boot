@@ -1,0 +1,292 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Identity32 Cognito Lite pool/client staged source. Admin-only before guarded reviewed activation; cost NO-GO, no deployment authorization.",
+  "Metadata": {
+    "AWS299": {
+      "Scope": "identity-pool-staged",
+      "InitialRegion": "us-east-1",
+      "CostGate": "NO_GO",
+      "ExecutionAuthorization": "NOT_ESTABLISHED",
+      "PublicActivationAdmission": "NO_GO_ALIAS_MUTATION_UNRESOLVED",
+      "CandidateCanonicalizationOnly": true,
+      "ParentIssue": "https://github.com/fewling/flutter-floating-lyric/issues/299",
+      "SliceIssue": "https://github.com/fewling/flutter-floating-lyric/issues/322"
+    }
+  },
+  "Parameters": {
+    "Phase": {
+      "Type": "String",
+      "AllowedValues": [
+        "bootstrap-admin-only",
+        "attach-admin-only",
+        "public-reviewed"
+      ],
+      "Description": "Explicit staged phase. Create admin-only, then attach admin-only, then separately reviewed activation; no default activation."
+    },
+    "CandidateCasePolicy": {
+      "Type": "String",
+      "AllowedValues": [
+        "CASE_SENSITIVE_CANDIDATE",
+        "CASE_INSENSITIVE_CANDIDATE"
+      ],
+      "Description": "Explicit immutable pool case-policy candidate, not production alias-policy approval. Verify compatibility before activation."
+    },
+    "GuardAliasArn": {
+      "Type": "String",
+      "AllowedPattern": "^$|^arn:aws:lambda:us-east-1:[0-9]{12}:function:[A-Za-z0-9_-]{1,64}:guard$",
+      "Description": "Explicit input in every phase: empty string only for admin-only bootstrap; otherwise exact qualified guard-stack alias output."
+    },
+    "ReadinessReviewSha256": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^[a-f0-9]{64}$",
+      "Description": "Reviewed readiness-evidence identifier binding exact pool/client/alias/version/catalogue; not self-authenticating approval."
+    },
+    "CanonicalizationReviewSha256": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^[a-f0-9]{64}$",
+      "Description": "Reviewed pool/server alias-policy compatibility evidence identifier; not production approval by itself."
+    }
+  },
+  "Rules": {
+    "BootstrapHasNoHook": {
+      "RuleCondition": {
+        "Fn::Equals": [
+          {
+            "Ref": "Phase"
+          },
+          "bootstrap-admin-only"
+        ]
+      },
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Equals": [
+              {
+                "Ref": "GuardAliasArn"
+              },
+              ""
+            ]
+          },
+          "AssertDescription": "Bootstrap must remain explicitly admin-only without an attachment."
+        }
+      ]
+    },
+    "AttachedPhasesRequireGuard": {
+      "RuleCondition": {
+        "Fn::Not": [
+          {
+            "Fn::Equals": [
+              {
+                "Ref": "Phase"
+              },
+              "bootstrap-admin-only"
+            ]
+          }
+        ]
+      },
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Equals": [
+                  {
+                    "Ref": "GuardAliasArn"
+                  },
+                  ""
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "Every attached or public phase requires the qualified guard alias."
+        }
+      ]
+    },
+    "PublicRequiresReadinessReviews": {
+      "RuleCondition": {
+        "Fn::Equals": [
+          {
+            "Ref": "Phase"
+          },
+          "public-reviewed"
+        ]
+      },
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::And": [
+              {
+                "Fn::Not": [
+                  {
+                    "Fn::Equals": [
+                      {
+                        "Ref": "ReadinessReviewSha256"
+                      },
+                      ""
+                    ]
+                  }
+                ]
+              },
+              {
+                "Fn::Not": [
+                  {
+                    "Fn::Equals": [
+                      {
+                        "Ref": "CanonicalizationReviewSha256"
+                      },
+                      ""
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "Public activation requires both reviewed evidence identifiers; actual review remains an external gate."
+        }
+      ]
+    }
+  },
+  "Conditions": {
+    "AttachGuard": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "Phase"
+            },
+            "bootstrap-admin-only"
+          ]
+        }
+      ]
+    },
+    "PublicSignupEnabled": {
+      "Fn::Equals": [
+        {
+          "Ref": "Phase"
+        },
+        "public-reviewed"
+      ]
+    },
+    "CandidateCaseSensitive": {
+      "Fn::Equals": [
+        {
+          "Ref": "CandidateCasePolicy"
+        },
+        "CASE_SENSITIVE_CANDIDATE"
+      ]
+    }
+  },
+  "Resources": {
+    "IdentityPool": {
+      "Type": "AWS::Cognito::UserPool",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "UserPoolTier": "LITE",
+        "DeletionProtection": "ACTIVE",
+        "AdminCreateUserConfig": {
+          "AllowAdminCreateUserOnly": {
+            "Fn::If": [
+              "PublicSignupEnabled",
+              false,
+              true
+            ]
+          }
+        },
+        "UsernameAttributes": [
+          "email"
+        ],
+        "UsernameConfiguration": {
+          "CaseSensitive": {
+            "Fn::If": [
+              "CandidateCaseSensitive",
+              true,
+              false
+            ]
+          }
+        },
+        "AutoVerifiedAttributes": [
+          "email"
+        ],
+        "LambdaConfig": {
+          "Fn::If": [
+            "AttachGuard",
+            {
+              "PreSignUp": {
+                "Ref": "GuardAliasArn"
+              }
+            },
+            {
+              "Ref": "AWS::NoValue"
+            }
+          ]
+        }
+      }
+    },
+    "IdentityPublicClient": {
+      "Type": "AWS::Cognito::UserPoolClient",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "UserPoolId": {
+          "Ref": "IdentityPool"
+        },
+        "GenerateSecret": false,
+        "ExplicitAuthFlows": [
+          "ALLOW_USER_PASSWORD_AUTH",
+          "ALLOW_REFRESH_TOKEN_AUTH"
+        ],
+        "SupportedIdentityProviders": [
+          "COGNITO"
+        ],
+        "AllowedOAuthFlowsUserPoolClient": false,
+        "PreventUserExistenceErrors": "ENABLED",
+        "EnableTokenRevocation": true,
+        "ReadAttributes": [
+          "email",
+          "email_verified"
+        ],
+        "WriteAttributes": [
+          "email"
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "UserPoolId": {
+      "Value": {
+        "Ref": "IdentityPool"
+      }
+    },
+    "UserPoolArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "IdentityPool",
+          "Arn"
+        ]
+      }
+    },
+    "PublicClientId": {
+      "Value": {
+        "Ref": "IdentityPublicClient"
+      }
+    },
+    "Phase": {
+      "Value": {
+        "Ref": "Phase"
+      }
+    },
+    "CandidateCasePolicy": {
+      "Value": {
+        "Ref": "CandidateCasePolicy"
+      }
+    },
+    "GuardAliasArn": {
+      "Value": {
+        "Ref": "GuardAliasArn"
+      }
+    }
+  }
+}
