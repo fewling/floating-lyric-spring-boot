@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "actualTests": 31,
+  "actualFailures": 0,
+  "actualErrors": 0,
+  "actualSkipped": 0,
+  "sourceInputsStable": true,
+  "sourceInputs": {
+    "infra/workloads/identity/guard.template.json": {
+      "bytes": 8115,
+      "sha256": "f92ccb63cef1767698284cfd661ea005cad034ee148fc2048f4b4fbff705e1ce"
+    },
+    "infra/workloads/identity/pool.template.json": {
+      "bytes": 7409,
+      "sha256": "0044c041ddc08c98d061a0c5b6f858c81fbf3170eafa66e5462191439a2ddd65"
+    },
+    "infra/workloads/identity/identity_policy.py": {
+      "bytes": 18827,
+      "sha256": "ca12a719fe63c30e0975b2e8c1f16a985fd521dc032e5bc3d643abd18a1a1d93"
+    },
+    "infra/workloads/identity/verify_identity.py": {
+      "bytes": 5502,
+      "sha256": "f45f2a6ea305cc335dcb314effd3fec676c06da1cd47bf4aaeef25c9c188fb73"
+    },
+    "infra/workloads/identity/tests/test_identity.py": {
+      "bytes": 24520,
+      "sha256": "779564d6656343a33022dc9dd162dbaad00f3beeb5ced0f1501e9e324ea868ca"
+    }
+  },
+  "guardLogRetentionDays": 14,
+  "publicActivationAdmission": "NO_GO_ALIAS_MUTATION_UNRESOLVED",
+  "cloudOrIssuerOperated": false,
+  "paidServicesUsed": false
+}

@@ -1,0 +1,268 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Identity32 Java25 guard-stack source candidate. Independently reviewed deployable artifact required; no private catalogue grants, cost NO-GO.",
+  "Metadata": {
+    "AWS299": {
+      "Scope": "identity-guard-candidate",
+      "InitialRegion": "us-east-1",
+      "CostGate": "NO_GO",
+      "ExecutionAuthorization": "NOT_ESTABLISHED",
+      "PublicActivationAdmission": "NO_GO_ALIAS_MUTATION_UNRESOLVED",
+      "PhysicalCatalogueComposition": "BLOCKED_DAT_001",
+      "ParentIssue": "https://github.com/fewling/flutter-floating-lyric/issues/299",
+      "SliceIssue": "https://github.com/fewling/flutter-floating-lyric/issues/322"
+    }
+  },
+  "Parameters": {
+    "PermissionsBoundaryArn": {
+      "Type": "String",
+      "AllowedPattern": "^arn:aws:iam::[0-9]{12}:policy/[A-Za-z0-9_+=,.@-]+(/[A-Za-z0-9_+=,.@-]+)*$",
+      "Description": "Existing owner-reviewed boundary; no effective permission or execution-role acceptance is implied."
+    },
+    "ExpectedUserPoolId": {
+      "Type": "String",
+      "AllowedPattern": "^us-east-1_[A-Za-z0-9]{1,55}$",
+      "Description": "Exact literal pool-stack output, trusted server configuration; never from an incoming event or client metadata."
+    },
+    "ExpectedPublicClientId": {
+      "Type": "String",
+      "AllowedPattern": "^[A-Za-z0-9_+]{1,128}$",
+      "Description": "Exact literal no-secret public client output, trusted server configuration; no normalization."
+    },
+    "ArtifactBucketName": {
+      "Type": "String",
+      "AllowedPattern": "^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$",
+      "Description": "Existing private versioned artifact bucket; ownership, immutable publication and permissions require readback."
+    },
+    "ArtifactObjectKey": {
+      "Type": "String",
+      "AllowedPattern": "^artifacts/sha256/[a-f0-9]{64}/[A-Za-z0-9._/-]+[.]zip$",
+      "Description": "Reviewed content-addressed Lambda ZIP key; digest/provenance and complete deployable composition are external gates."
+    },
+    "ArtifactObjectVersion": {
+      "Type": "String",
+      "AllowedPattern": "^[A-Za-z0-9+/=._-]{1,1024}$",
+      "Description": "Exact non-null S3 object version; never the mutable current key without a version."
+    },
+    "ArtifactCodeSha256Base64": {
+      "Type": "String",
+      "AllowedPattern": "^[A-Za-z0-9+/]{43}=$",
+      "Description": "Base64 SHA256 of the exact reviewed ZIP; Lambda version publication binds this digest."
+    },
+    "ArtifactHandler": {
+      "Type": "String",
+      "AllowedPattern": "^[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)+(::[A-Za-z_$][A-Za-z0-9_$]*)?$",
+      "Description": "Actual independently reviewed deployable Java handler entrypoint. The injected stream component alone is not a no-arg bootstrap."
+    }
+  },
+  "Rules": {
+    "VersionedArtifactRequired": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Equals": [
+                  {
+                    "Ref": "ArtifactObjectVersion"
+                  },
+                  "null"
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "Unversioned null S3 objects are not supported."
+        }
+      ]
+    }
+  },
+  "Resources": {
+    "IdentityGuardLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "RetentionInDays": 14
+      }
+    },
+    "IdentityGuardRole": {
+      "Type": "AWS::IAM::Role",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "PermissionsBoundary": {
+          "Ref": "PermissionsBoundaryArn"
+        },
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "IdentityGuardLogsOnly",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "IdentityGuardLogGroup",
+                      "Arn"
+                    ]
+                  },
+                  "Condition": {
+                    "Bool": {
+                      "aws:SecureTransport": "true"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "IdentityGuard": {
+      "Type": "AWS::Lambda::Function",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "Runtime": "java25",
+        "SnapStart": {
+          "ApplyOn": "None"
+        },
+        "Architectures": [
+          "x86_64"
+        ],
+        "Handler": {
+          "Ref": "ArtifactHandler"
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "IdentityGuardRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "S3Bucket": {
+            "Ref": "ArtifactBucketName"
+          },
+          "S3Key": {
+            "Ref": "ArtifactObjectKey"
+          },
+          "S3ObjectVersion": {
+            "Ref": "ArtifactObjectVersion"
+          }
+        },
+        "MemorySize": 256,
+        "Timeout": 4,
+        "ReservedConcurrentExecutions": 1,
+        "LoggingConfig": {
+          "LogFormat": "JSON",
+          "ApplicationLogLevel": "WARN",
+          "SystemLogLevel": "WARN",
+          "LogGroup": {
+            "Ref": "IdentityGuardLogGroup"
+          }
+        },
+        "Environment": {
+          "Variables": {
+            "IDENTITY_EXPECTED_USER_POOL_ID": {
+              "Ref": "ExpectedUserPoolId"
+            },
+            "IDENTITY_EXPECTED_PUBLIC_CLIENT_ID": {
+              "Ref": "ExpectedPublicClientId"
+            }
+          }
+        }
+      }
+    },
+    "IdentityGuardVersion": {
+      "Type": "AWS::Lambda::Version",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "IdentityGuard"
+        },
+        "CodeSha256": {
+          "Ref": "ArtifactCodeSha256Base64"
+        },
+        "Description": "Reviewed ZIP digest-bound guard version; deployment and actual handler readiness remain unverified."
+      }
+    },
+    "IdentityGuardAlias": {
+      "Type": "AWS::Lambda::Alias",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "IdentityGuard"
+        },
+        "FunctionVersion": {
+          "Fn::GetAtt": [
+            "IdentityGuardVersion",
+            "Version"
+          ]
+        },
+        "Name": "guard"
+      }
+    },
+    "CognitoPreSignUpPermission": {
+      "Type": "AWS::Lambda::Permission",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Ref": "IdentityGuardAlias"
+        },
+        "Principal": "cognito-idp.amazonaws.com",
+        "SourceArn": {
+          "Fn::Sub": "arn:${AWS::Partition}:cognito-idp:${AWS::Region}:${AWS::AccountId}:userpool/${ExpectedUserPoolId}"
+        },
+        "SourceAccount": {
+          "Ref": "AWS::AccountId"
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "GuardAliasArn": {
+      "Value": {
+        "Ref": "IdentityGuardAlias"
+      }
+    },
+    "GuardVersion": {
+      "Value": {
+        "Fn::GetAtt": [
+          "IdentityGuardVersion",
+          "Version"
+        ]
+      }
+    },
+    "ExpectedUserPoolId": {
+      "Value": {
+        "Ref": "ExpectedUserPoolId"
+      }
+    },
+    "ExpectedPublicClientId": {
+      "Value": {
+        "Ref": "ExpectedPublicClientId"
+      }
+    }
+  }
+}

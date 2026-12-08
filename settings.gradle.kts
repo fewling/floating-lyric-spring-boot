@@ -18,3 +18,5 @@ include("libs:identity-protection")
 // Deployable services — each builds its own Spring Boot jar and runs on its own.
 include("services:core")
 include("services:auth")
+// The synchronous Cognito boundary is a plain JVM module, not another Spring app.
+include("services:identity-hooks")

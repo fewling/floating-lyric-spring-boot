@@ -1,0 +1,359 @@
+{
+  "format": "LOCAL_IDENTITY_STREAM_TEST_DERIVED_SUMMARY",
+  "schemaVersion": 1,
+  "status": "QUALIFIED_STREAM_HANDLER_GREEN_NOT_ISSUER_ACCEPTANCE",
+  "testCount": 39,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "actualOriginalExitCode": 0,
+  "originalJobOrdinaryCleanupVerified": true,
+  "sourceInputsStableDuringRun": true,
+  "selectedToolInputsStableDuringRun": true,
+  "actualTerminalReceiptSha256": "d645b9c4f0a2e41d783b97743a5d5f28c63534b8cd0fb426ce0c24b3a1a37698",
+  "testedSourceInputs": {
+    "settings.gradle.kts": {
+      "bytes": 731,
+      "sha256": "f56d25f961327b7995e69946e4cdbe6ded061a85509873e3c08ca27d320c2984"
+    },
+    "services/identity-hooks/build.gradle.kts": {
+      "bytes": 565,
+      "sha256": "a39a7b8bb18aae9900265e5daeaac906208dd5d487c7339c905bbfd8eea237f9"
+    },
+    "services/identity-hooks/gradle.lockfile": {
+      "bytes": 4776,
+      "sha256": "1b6f8e09a6465402955e4a5edba97beeaedb20bfcc5215c7069a02933e4f7867"
+    },
+    "services/identity-hooks/src/main/kotlin/com/floating/lyrics/identity/hooks/PreSignUpStreamHandler.kt": {
+      "bytes": 7546,
+      "sha256": "5401b728512f6dff4466e4bc459cd3fb0a4b23a22dde44dd787220a53252ff6b"
+    },
+    "services/identity-hooks/src/test/kotlin/com/floating/lyrics/identity/hooks/PreSignUpStreamHandlerTest.kt": {
+      "bytes": 23708,
+      "sha256": "3d576f70c04025470b67624b3bf902c55dea136d68b98ec34d8ec8fb8b060846"
+    },
+    "libs/identity-protection/src/main/kotlin/com/floating/lyrics/identity/protection/PublicIssuerSignupGuard.kt": {
+      "bytes": 3361,
+      "sha256": "8dc139c9519dbfaa81b542754d54a73349addce7cb65cbbd1b1c20d78012cd90"
+    }
+  },
+  "cases": [
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "null and nonobject JSON roots cannot authorize signup()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "reader failure leaks neither event data nor error detail through logger or denial()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "ordinary input IO failure is a generic denial without its cause()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "a different app client cannot use this handler authority()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "unavailable authority cannot authorize an otherwise valid stream event()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "a different user pool cannot use this handler authority()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "claimed trusted flags cannot replace missing authority()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "deep additive JSON is rejected without changing the security fields()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "a large otherwise structured additive payload exceeds the admitted input bound()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "forged client metadata and validation data cannot release a reservation()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "an initially expired context denies before reading payload bytes()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "malformed UTF8 is not replacement decoded into an alias()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "fresh public signup returns the complete Cognito event without confirmation or verification grants()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "an escaped lone low surrogate cannot establish an alias()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "canonical alias collision denies rather than selecting an owner()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "increasing reports cannot resurrect an initially expired admission()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "fresh flow remains valid when later context reports increase()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "duplicate security keys are rejected even when both values would allow()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "a retained reservation denies the public stream signup()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "valid astral pairs survive alias and additive metadata without rewriting()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "output flush failure is not an allowed invocation()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "an unsupported event version cannot authorize signup()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "escaped unpaired surrogate cannot establish a signup alias()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "a fatal input error is not masked as ordinary denial()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "a later increasing context report cannot reset an observed expiry()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "known grant flags cannot be strings numbers null arrays or objects()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "parallel reserved requests all remain denied on one component()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "parallel fresh and reserved requests cannot share an allow decision()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "ordinary output IO failure is a generic denial without its cause()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "a second JSON value cannot follow an allowed event()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "a fatal catalogue error propagates through the stream boundary unchanged()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "an unpaired surrogate in an unknown object key denies the event()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "input confirmation and verification booleans are returned false()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "admin federation and migration sources do not select an exception()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "repeated rejection does not poison a legitimate fresh retry or publish an allow()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "interrupted boundary failure restores the thread flag with test cleanup()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "security context and alias fields require their documented JSON types()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "nested unknown additive strings also require Unicode scalars()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.hooks.PreSignUpStreamHandlerTest",
+      "name": "context expiry observed after input read stops the invocation()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    }
+  ],
+  "notRawProcessOutput": true,
+  "configuredIssuerAcceptance": false,
+  "wholeColdWarmFiveSecondAcceptance": false,
+  "productionCatalogueComposition": false,
+  "paidServicesUsed": false
+}
