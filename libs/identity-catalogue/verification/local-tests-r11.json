@@ -1,0 +1,214 @@
+{
+  "format": "LOCAL_IDENTITY_CATALOGUE_TEST_DERIVED_SUMMARY",
+  "version": 1,
+  "status": "QUALIFIED_LOGICAL_CATALOGUE_GREEN_NOT_AUTHORITY",
+  "actualTests": 91,
+  "actualFailures": 0,
+  "actualErrors": 0,
+  "actualSkipped": 0,
+  "classMethodCounts": {
+    "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest": 46,
+    "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest": 45
+  },
+  "actualOriginalExitCode": 0,
+  "actualTerminalReceiptSha256": "ac9aec72768ecc072b819c0d581d7258442c5f4e5dc759615811294c9171122e",
+  "testedRuntimeBuildAndFixtureInputs": {
+    "libs/identity-catalogue/build.gradle.kts": {
+      "bytes": 1301,
+      "sha256": "9ce3b744e428e353a29e00fb16e0c2ee0da9fc7c924de4449d042179da347bcf"
+    },
+    "libs/identity-catalogue/gradle.lockfile": {
+      "bytes": 4769,
+      "sha256": "89d565aa5174616fea62d01a783abd24a6c9e37af921010e6d7855142501e481"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/AliasClaim.java": {
+      "bytes": 12142,
+      "sha256": "dc6a423b5b4bad776fbce85995b5843eb58848909b8fbd0d33c56531e153a0cf"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/AliasOwner.java": {
+      "bytes": 7123,
+      "sha256": "86d7adafe01825be5016b6e7f8dec7d170888c40dd05fbe5c2b2f142c0f291ac"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/AliasOwnership.java": {
+      "bytes": 6715,
+      "sha256": "01033faf74f0012a5bfd1fcd702ac3b94f90547ec0653bcff8d013aa402fe913"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/AliasOwnershipFile.java": {
+      "bytes": 10386,
+      "sha256": "d97cff1f60895f309d81b4626364e0be2471db1160ed7ad970cc83ae7e7c4544"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/AliasPolicyReference.java": {
+      "bytes": 6635,
+      "sha256": "a8c53d2eb38ca3f6bb7443a926c3bcc73597fb058984c20a9bf230a5774daa58"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/AliasSetEvidence.java": {
+      "bytes": 9044,
+      "sha256": "9227eddf116539629af0412397c9ba53c37be6df573b43901bacb66978d6d7be"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/BooleanEvidence.java": {
+      "bytes": 8623,
+      "sha256": "c6ed106501565958e4421609331373b5a9305a81161833f8ccb4a0c0b8ce04a7"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/CatalogueCoverage.java": {
+      "bytes": 15285,
+      "sha256": "617a73f787ecdb8fb3f3b07cb61a55f785df85b59d4f32b6e07ae7b31897e0ec"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/CatalogueCustody.java": {
+      "bytes": 8661,
+      "sha256": "48ab33fa088c73f97876f5a6650f1f3bc31df1798f638e317caa4a44f15c212f"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/CatalogueManifest.java": {
+      "bytes": 16099,
+      "sha256": "ac4cf87921d7fee4bc441ee4f51331c15fb1637cea607a0de9f0587d06a28eb7"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/CatalogueSource.java": {
+      "bytes": 9179,
+      "sha256": "7cf9bce3f8b87a1dbc0f4fe0bf9bba54bd6e20c59f7680d9619084e47492440e"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/CohortAssessment.java": {
+      "bytes": 7838,
+      "sha256": "6548f3221348dc0dad21b355a516b150d050df5d99afc8e711aaa29ea58ba968"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/CohortCount.java": {
+      "bytes": 5054,
+      "sha256": "cc89c7985bfa3f3f4a411955a364c372ac63887389a31fecd49d650fb1fb4fb0"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/CountEvidence.java": {
+      "bytes": 8698,
+      "sha256": "6106bfb63524ff9f69c042cf9ee7c5cdef6a1bce748462256f0cd4c5ded94bf6"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/EntityStateCount.java": {
+      "bytes": 5151,
+      "sha256": "b641d12498853b589ec7f72aa8239b2cb217b587414b80a12a8b977a2d992279"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/EvidenceProvenance.java": {
+      "bytes": 8451,
+      "sha256": "5f3dc01c48e1a0842d8d8079d88b843376d575023488f4e1cdfbab3e6805c970"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/IdentityReservation.java": {
+      "bytes": 15047,
+      "sha256": "874de78809cbc094c36f957a40e9dd52e708fd39308a33c3c3b06fc877d5db45"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/IdentityReservationFile.java": {
+      "bytes": 10396,
+      "sha256": "5c1a5d13f6e1e9d1efe274f44b985655568e7dc21ce5dda88a811aa1b4dd8d3d"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/IssuerTarget.java": {
+      "bytes": 5950,
+      "sha256": "a9a4916506d56be0f513804cfbedff60b401633e682eabb9b0ce520d79efc5a8"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/ManifestFile.java": {
+      "bytes": 7915,
+      "sha256": "579b715a781056dbbc9e311631c68b4052d270894585b4d13d81608f23908d8f"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/MigrationEvidence.java": {
+      "bytes": 9788,
+      "sha256": "8d2c5ee30ca0af2d4eaa698ae87e0f30115cfa0e1ca6e16e7fc6bf536ab5fbb4"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/ProofConsumptionEvidence.java": {
+      "bytes": 9677,
+      "sha256": "902a6af313414043d5e3853438ecbb600f4a22e7ef160dfca1d5a9ec878fc769"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/ProofReference.java": {
+      "bytes": 16990,
+      "sha256": "ae9b1eb7a963edc022c53327fca1c92cf563ccdb372078ea9ce8c53844f2ed94"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/ProofReferenceFile.java": {
+      "bytes": 10506,
+      "sha256": "bcbbb2f64a09bb2b129a940c82ef89d37f90ac0296e93e972036be49ee17b39a"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/ProviderIdentity.java": {
+      "bytes": 6387,
+      "sha256": "7fd5f059cecc5846231ea89c91c9541ff2cd060d31050795d7616e773a57f582"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/ProviderSetEvidence.java": {
+      "bytes": 9115,
+      "sha256": "ef28e453cff3c436b45c8958d1f5c5901d35db649b0fde8f23f5340f07abee07"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/RecoveryChannel.java": {
+      "bytes": 12484,
+      "sha256": "2b50d1013b8293718f6b455d1983c58c30140fb6faf4c788e6cdd7cf84c86818"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/RecoveryChannelSetEvidence.java": {
+      "bytes": 9248,
+      "sha256": "49c24bae5e2a9ed6dfec3666a4dcd8655aa13283ffe76ce71860ad73d8e564a1"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/TextEvidence.java": {
+      "bytes": 8628,
+      "sha256": "dbece1ea3a4c07b5e5623636fbfeedc727a706d329ea6e6aecc9a5a865d73359"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/TimestampEvidence.java": {
+      "bytes": 8778,
+      "sha256": "f655b31431a7096b901cd5abfb367b3486e32da3d873df64b62a6674f7e3e12e"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/WriterCoverage.java": {
+      "bytes": 10112,
+      "sha256": "bc541efad046543f7c82944af37699937101508ad6fcd6cddfa4cc364e88a1a6"
+    },
+    "libs/identity-catalogue/src/main/kotlin/com/floating/lyrics/identity/catalogue/CatalogueDirectoryDryRun.kt": {
+      "bytes": 29726,
+      "sha256": "14040bc826d3ece25656e8e87329299fab731ebffff4e0093e3a7e9b5ba16118"
+    },
+    "libs/identity-catalogue/src/main/kotlin/com/floating/lyrics/identity/catalogue/IdentityCatalogueOperator.kt": {
+      "bytes": 2937,
+      "sha256": "3e5674a4099501f93f0ce163b2bd67a4892716141cc266d286b70cadc7f2417d"
+    },
+    "libs/identity-catalogue/src/main/kotlin/com/floating/lyrics/identity/catalogue/StrictCatalogueDocuments.kt": {
+      "bytes": 18689,
+      "sha256": "2bd784346c1af92484cb2cadba76e34dbf0314dd75aacd7b3e2585ae788ad530"
+    },
+    "libs/identity-catalogue/src/main/resources/identity-catalogue/identity-catalogue.schema-bundle.json": {
+      "bytes": 45519,
+      "sha256": "f68efeeda008b6cbc88f9742d67f838557941e306d5255a965e1c5ce24b78c5c"
+    },
+    "libs/identity-catalogue/src/test/kotlin/com/floating/lyrics/identity/catalogue/IdentityCatalogueDirectoryTest.kt": {
+      "bytes": 31601,
+      "sha256": "908a82a6597bcbd1f58c4e8c8999016b771c77f6defa8fc9f05cd60d903512d6"
+    },
+    "libs/identity-catalogue/src/test/kotlin/com/floating/lyrics/identity/catalogue/IdentityCatalogueSemanticsTest.kt": {
+      "bytes": 39697,
+      "sha256": "43e173ab5c273e2fd6e4dce6bd1581636a921e5126b06949960ae8befd0b9c4c"
+    },
+    "libs/identity-catalogue/src/test/resources/identity-catalogue/collision/alias-ownership.json": {
+      "bytes": 1889,
+      "sha256": "c87f4595351f86eee52d18d311a0e16a3bae28675b780fd82c1fdda2b31ab884"
+    },
+    "libs/identity-catalogue/src/test/resources/identity-catalogue/collision/identity-reservations.json": {
+      "bytes": 26807,
+      "sha256": "5d76382292c568a90d55c21aa18d49e091fb0eabcab0631700977a4cae0bd199"
+    },
+    "libs/identity-catalogue/src/test/resources/identity-catalogue/collision/manifest.json": {
+      "bytes": 21565,
+      "sha256": "5c28789a367f570d4f5c29e70f6242eda1c4e178739b201d2788037820e31857"
+    },
+    "libs/identity-catalogue/src/test/resources/identity-catalogue/negative-cases.json": {
+      "bytes": 5404,
+      "sha256": "f5d9423963c8ac80d3a70b44a068fd3154c71cb63966ce3c377b7352d6d10796"
+    },
+    "libs/identity-catalogue/src/test/resources/identity-catalogue/proof-references.json": {
+      "bytes": 3270,
+      "sha256": "5f6214b5cdf2be6f295e1a50fdf73cdf1138cb5bfb683d0a381a3d16464adc1b"
+    },
+    "libs/identity-catalogue/src/test/resources/identity-catalogue/reserved/alias-ownership.json": {
+      "bytes": 1323,
+      "sha256": "003e2d2e339e32c286814d6f9e5b2350b7a1af9ea1a5346be8dbb9f15a52762b"
+    },
+    "libs/identity-catalogue/src/test/resources/identity-catalogue/reserved/identity-reservations.json": {
+      "bytes": 13475,
+      "sha256": "49cf2a4310ce9177398b3d06bea75346fbc505417b5f37a2a8c3a1731664b38f"
+    },
+    "libs/identity-catalogue/src/test/resources/identity-catalogue/reserved/manifest.json": {
+      "bytes": 21565,
+      "sha256": "08fc5cfcef193c2e31f375ff338594c6a250fda9c6985b0156c704d4e3cb0822"
+    }
+  },
+  "publicationMetadataRefreshedAfterExecution": true,
+  "producerCommit": "b1dfa62ce955594f8fe4b329915509519a109724",
+  "allActualModuleGeneratedJavaClassBytesEqualPreviouslyCliTestedClasses": true,
+  "comparedModelClassFiles": 74,
+  "sourceAndToolInputsStableDuringExecution": true,
+  "notRawProcessOutput": true,
+  "actualIssuerAcceptance": false,
+  "catalogueAuthorityEstablished": false,
+  "paidServicesUsed": false
+}

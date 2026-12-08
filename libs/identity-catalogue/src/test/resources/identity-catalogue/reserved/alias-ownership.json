@@ -1,0 +1,43 @@
+{
+  "format": "ALIAS_OWNERSHIP_FILE",
+  "schemaVersion": "1",
+  "handlingLabel": "SYNTHETIC_DRY_RUN",
+  "catalogueRevision": "synthetic-catalogue-v1",
+  "aliasOwnerships": [
+    {
+      "canonicalAlias": "Reserved-Synthetic@example.invalid",
+      "aliasPolicyVersion": "synthetic-exact-v1",
+      "owners": [
+        {
+          "legacyUid": "Synthetic-Legacy-Owner",
+          "identityRecordRevision": "synthetic-record-v1",
+          "claimRefs": [
+            "synthetic-email-claim"
+          ],
+          "provenance": [
+            {
+              "evidenceRef": "synthetic-fixture/not-production-evidence",
+              "recordedAt": "2026-01-01T00:00:00Z",
+              "method": "SYNTHETIC_FIXTURE",
+              "sourceRevision": "synthetic-source-v1",
+              "actorRef": "synthetic-actor-metadata-not-authentication"
+            }
+          ]
+        }
+      ],
+      "collision": {
+        "status": "KNOWN",
+        "value": false,
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      }
+    }
+  ]
+}

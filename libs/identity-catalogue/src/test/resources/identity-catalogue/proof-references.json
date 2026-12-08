@@ -1,0 +1,96 @@
+{
+  "format": "IDENTITY_PROOF_REFERENCE_FILE",
+  "schemaVersion": "1",
+  "handlingLabel": "SYNTHETIC_DRY_RUN",
+  "catalogueRevision": "synthetic-catalogue-v1",
+  "proofReferences": [
+    {
+      "referenceId": "synthetic-audit-reference-NOT-A-GRANT",
+      "legacyUid": "Synthetic-Legacy-Owner",
+      "kind": "AUTHORIZED_OPERATOR",
+      "operation": "ADMIN_EXCEPTION",
+      "target": {
+        "issuer": "https://issuer.synthetic.invalid",
+        "poolRef": "synthetic-pool",
+        "clientRef": "synthetic-client",
+        "targetSubject": {
+          "status": "UNKNOWN",
+          "reasonCode": "NOT_OBSERVED",
+          "provenance": [
+            {
+              "evidenceRef": "synthetic-fixture/not-production-evidence",
+              "recordedAt": "2026-01-01T00:00:00Z",
+              "method": "SYNTHETIC_FIXTURE",
+              "sourceRevision": "synthetic-source-v1",
+              "actorRef": "synthetic-actor-metadata-not-authentication"
+            }
+          ]
+        }
+      },
+      "catalogueRevision": "synthetic-catalogue-v1",
+      "aliasPolicyVersion": "synthetic-exact-v1",
+      "statusRevision": "synthetic-record-v1",
+      "issuedAt": {
+        "status": "UNKNOWN",
+        "reasonCode": "NOT_OBSERVED",
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "expiresAt": {
+        "status": "UNKNOWN",
+        "reasonCode": "NOT_OBSERVED",
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "consumption": {
+        "status": "UNKNOWN",
+        "reasonCode": "NOT_OBSERVED",
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "idempotencyRef": {
+        "status": "UNKNOWN",
+        "reasonCode": "NOT_OBSERVED",
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "evidenceRef": "synthetic-fixture/not-production-evidence",
+          "recordedAt": "2026-01-01T00:00:00Z",
+          "method": "SYNTHETIC_FIXTURE",
+          "sourceRevision": "synthetic-source-v1",
+          "actorRef": "synthetic-actor-metadata-not-authentication"
+        }
+      ]
+    }
+  ]
+}

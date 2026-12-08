@@ -1,0 +1,42 @@
+{
+  "format": "LOCAL_GRADLE_APPLICATION_CLI_DERIVED_SUMMARY",
+  "version": 1,
+  "status": "QUALIFIED_ACTUAL_LOCAL_CLI_MATRIX_NOT_CATALOGUE_OR_ISSUER_AUTHORITY",
+  "actualTerminalReceiptSha256": "13fdc8aeb853255ff84df7a29fe0c73130d73cb9ff34733f346ea2fc0c804a49",
+  "cases": [
+    {
+      "case": "collision",
+      "actualApplicationLine": "identity_catalogue_dry_run code=PREVIEW_BLOCKED_NOT_AUTHORITY identities=2 aliases=1 collisions=1 blockers=OWNERSHIP_COLLISION,PASSWORD_PROOF_REQUIRED",
+      "actualOriginalGradleExitCode": 1,
+      "reportedApplicationExitCode": 3,
+      "applicationExitEvidence": "actual Gradle JavaExec diagnostic, not a directly owned child exit handle",
+      "exactSanitizedLineMatched": true
+    },
+    {
+      "case": "reserved",
+      "actualApplicationLine": "identity_catalogue_dry_run code=PREVIEW_BLOCKED_NOT_AUTHORITY identities=1 aliases=1 collisions=0 blockers=PASSWORD_PROOF_REQUIRED",
+      "actualOriginalGradleExitCode": 1,
+      "reportedApplicationExitCode": 3,
+      "applicationExitEvidence": "actual Gradle JavaExec diagnostic, not a directly owned child exit handle",
+      "exactSanitizedLineMatched": true
+    },
+    {
+      "case": "bad-args",
+      "actualApplicationLine": "identity_catalogue_dry_run code=INPUT_REJECTED identities=UNKNOWN aliases=UNKNOWN collisions=UNKNOWN blockers=UNKNOWN",
+      "actualOriginalGradleExitCode": 1,
+      "reportedApplicationExitCode": 2,
+      "applicationExitEvidence": "actual Gradle JavaExec diagnostic, not a directly owned child exit handle",
+      "exactSanitizedLineMatched": true
+    }
+  ],
+  "localGradleApplicationEntrypointExercised": true,
+  "packagedDistributionExercised": false,
+  "sourceAndToolInputsStable": true,
+  "syntheticInputTreesByteIdenticalBeforeAfter": true,
+  "inputStabilityIsNotSyscallOrAtomicityProof": true,
+  "allOriginalJobsClosedOrdinarily": true,
+  "notRawProcessOutput": true,
+  "actualIssuerAcceptance": false,
+  "catalogueAuthorityEstablished": false,
+  "paidServicesUsed": false
+}

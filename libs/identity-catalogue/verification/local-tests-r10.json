@@ -1,0 +1,950 @@
+{
+  "format": "LOCAL_IDENTITY_CATALOGUE_TEST_DERIVED_SUMMARY",
+  "version": 1,
+  "status": "QUALIFIED_LOGICAL_CATALOGUE_GREEN_NOT_AUTHORITY",
+  "actualTests": 91,
+  "actualFailures": 0,
+  "actualErrors": 0,
+  "actualSkipped": 0,
+  "classMethodCounts": {
+    "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest": 46,
+    "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest": 45
+  },
+  "actualOriginalExitCode": 0,
+  "actualTerminalReceiptSha256": "9bac73f649a09c44febc27f9a98683fda5fd276bde03abded5d6cd34294a6b5a",
+  "sourceInputsStableDuringExecution": true,
+  "selectedToolInputsStableDuringExecution": true,
+  "allOriginalJobsClosedOrdinarily": true,
+  "testedModuleInputs": {
+    "libs/identity-catalogue/build.gradle.kts": {
+      "bytes": 1301,
+      "sha256": "9ce3b744e428e353a29e00fb16e0c2ee0da9fc7c924de4449d042179da347bcf"
+    },
+    "libs/identity-catalogue/contracts/private-models.provenance.json": {
+      "bytes": 9076,
+      "sha256": "c5733a3f1841581911d566aef1900e9bb01521e46cbb29ac3a13f49157e7e192"
+    },
+    "libs/identity-catalogue/contracts/schema-export.provenance.json": {
+      "bytes": 1007,
+      "sha256": "720bdf9607139b82f671e018a5f47caebc8f917de2fec601cabf9dd6ce6e28c6"
+    },
+    "libs/identity-catalogue/gradle.lockfile": {
+      "bytes": 4769,
+      "sha256": "89d565aa5174616fea62d01a783abd24a6c9e37af921010e6d7855142501e481"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/AliasClaim.java": {
+      "bytes": 12192,
+      "sha256": "25d68eff4f483297e2b1199d729eb1956254503900cb6c9e9fd995079e885c3b"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/AliasOwner.java": {
+      "bytes": 7141,
+      "sha256": "7b3ba8ff0cefd78f318033b9f27e3bfb241b1a877af644dab23e1d69a8f5a504"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/AliasOwnership.java": {
+      "bytes": 6733,
+      "sha256": "b97faaa3da3c59dce5604edbebee3a1537c885f4e9ed54a9dc54a07a2c729d1e"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/AliasOwnershipFile.java": {
+      "bytes": 10412,
+      "sha256": "8f0e337f002c28f7ed50b0a2ba1dfeeff07df7b539f915977b7fd688cf1e1ea5"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/AliasPolicyReference.java": {
+      "bytes": 6653,
+      "sha256": "c79908559ab17ebe64793597ccb2ba87f08368f122cc675e95e694ed46b06895"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/AliasSetEvidence.java": {
+      "bytes": 9098,
+      "sha256": "5960fa9095ad9b5f946c9386e83a5b7bce0255418775bb4965cffa6d09147171"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/BooleanEvidence.java": {
+      "bytes": 8677,
+      "sha256": "2ab51d992cf07df2b5a887c643f29f8e206560b3eab2b6deda35054788ac4967"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/CatalogueCoverage.java": {
+      "bytes": 15327,
+      "sha256": "e9451902d4b35f7a5be5a631cfcb8a7d8b7983b0875bea4484df066618eb2a72"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/CatalogueCustody.java": {
+      "bytes": 8687,
+      "sha256": "14df6cfea2e23aca1bbe9155c64d6bda38b00341707b91cb46a33b587ae27ee5"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/CatalogueManifest.java": {
+      "bytes": 16149,
+      "sha256": "5c39466f9222d1008065c6e8555f259b9a6751e481b889223a695dbd11c5e208"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/CatalogueSource.java": {
+      "bytes": 9209,
+      "sha256": "41d000b82453d5614648d0749fc9c4fb173e31d450fcbab242a3a3f7d495f9e2"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/CohortAssessment.java": {
+      "bytes": 7920,
+      "sha256": "61da4f9bf06f96a68f3fe7f1c02aead381362677c55fd7c380251eebba6c6f29"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/CohortCount.java": {
+      "bytes": 5096,
+      "sha256": "4bbfd31e69777a677619c7aecebad1308f259ba5e0426a9e65b556fef0f5b80d"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/CountEvidence.java": {
+      "bytes": 8752,
+      "sha256": "5ded00a68b6926bc20e1e08c9fe18b34838d6bc454855f7be1645eafd5a6ed28"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/EntityStateCount.java": {
+      "bytes": 5185,
+      "sha256": "aebd6c7e8b6e0e0d2c3f226e2634eacfcf8bf10617540e0230cda6ae2c90ebe1"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/EvidenceProvenance.java": {
+      "bytes": 8489,
+      "sha256": "8a79b0d26c7fa773fdfa865d35b5dad1e29e4e98c6a8436701eca8924d48c857"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/IdentityReservation.java": {
+      "bytes": 15097,
+      "sha256": "e7de6fdbd93575026f34e9b7dc7aa406f5229d4be46e6880c0018b06dd34b596"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/IdentityReservationFile.java": {
+      "bytes": 10422,
+      "sha256": "7acfa8fbbc3f2633334011c810ec16e5230318f286923ca82552853e4fd7ae2f"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/IssuerTarget.java": {
+      "bytes": 5968,
+      "sha256": "ea59eaefe5000f26329f2c1d758b343ad37f7432b1eb5bea8654420f9c4adb50"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/ManifestFile.java": {
+      "bytes": 7941,
+      "sha256": "c9f0f4f8f49b37621423d34716957337942581e3274f1af9c90a99342882bed7"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/MigrationEvidence.java": {
+      "bytes": 9858,
+      "sha256": "b33111a2544d6bd446952c3576fa4be98109ab0c1ebcc4d42047f638779aec47"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/ProofConsumptionEvidence.java": {
+      "bytes": 9743,
+      "sha256": "190dd326b2e3b96e05a0300bbe6ed93f0c157ef0720145a1fa84916edabb2f31"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/ProofReference.java": {
+      "bytes": 17060,
+      "sha256": "6385d63e34340dcc43ed1be0b01f1c4a99028e21567544260b2f3a21ddc23f35"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/ProofReferenceFile.java": {
+      "bytes": 10532,
+      "sha256": "f76c81204fd2771d62f3268a14a2ff78668adf90825bd27bec35fe09546bd568"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/ProviderIdentity.java": {
+      "bytes": 6405,
+      "sha256": "f7db581869506483730cc3c375d1ee589d215f906997ef792925c0d5fe8cf2ed"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/ProviderSetEvidence.java": {
+      "bytes": 9169,
+      "sha256": "65c19490d55ecc80b4899158d48ef8c377249c9825a7add1520d10579800183c"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/RecoveryChannel.java": {
+      "bytes": 12530,
+      "sha256": "190dc90b40040a76226d5f7ea97a5b55654bc5689c26e9996035f4928fb8a604"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/RecoveryChannelSetEvidence.java": {
+      "bytes": 9302,
+      "sha256": "57c23842be304320fbc238f8baa214c7b0cbbc679b13e221d527c041c62466d8"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/TextEvidence.java": {
+      "bytes": 8682,
+      "sha256": "9d4014050afa7d12ef73a76cc9977e5a77a58f60e513f2671a0eb1d3052b5aaa"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/TimestampEvidence.java": {
+      "bytes": 8832,
+      "sha256": "181ead15717201d56fc0be5bc8e0ec7e745f6f74ff99db338f3575971b95e9a1"
+    },
+    "libs/identity-catalogue/src/generated/java/com/floating/lyrics/identity/catalogue/generated/WriterCoverage.java": {
+      "bytes": 10142,
+      "sha256": "563fe59047632a7580ba4843725e257fca734df062fef72014eefd0f3d7e28bb"
+    },
+    "libs/identity-catalogue/src/main/kotlin/com/floating/lyrics/identity/catalogue/CatalogueDirectoryDryRun.kt": {
+      "bytes": 29726,
+      "sha256": "14040bc826d3ece25656e8e87329299fab731ebffff4e0093e3a7e9b5ba16118"
+    },
+    "libs/identity-catalogue/src/main/kotlin/com/floating/lyrics/identity/catalogue/IdentityCatalogueOperator.kt": {
+      "bytes": 2937,
+      "sha256": "3e5674a4099501f93f0ce163b2bd67a4892716141cc266d286b70cadc7f2417d"
+    },
+    "libs/identity-catalogue/src/main/kotlin/com/floating/lyrics/identity/catalogue/StrictCatalogueDocuments.kt": {
+      "bytes": 18689,
+      "sha256": "2bd784346c1af92484cb2cadba76e34dbf0314dd75aacd7b3e2585ae788ad530"
+    },
+    "libs/identity-catalogue/src/main/resources/identity-catalogue/identity-catalogue.schema-bundle.json": {
+      "bytes": 45519,
+      "sha256": "f68efeeda008b6cbc88f9742d67f838557941e306d5255a965e1c5ce24b78c5c"
+    },
+    "libs/identity-catalogue/src/test/kotlin/com/floating/lyrics/identity/catalogue/IdentityCatalogueDirectoryTest.kt": {
+      "bytes": 31601,
+      "sha256": "908a82a6597bcbd1f58c4e8c8999016b771c77f6defa8fc9f05cd60d903512d6"
+    },
+    "libs/identity-catalogue/src/test/kotlin/com/floating/lyrics/identity/catalogue/IdentityCatalogueSemanticsTest.kt": {
+      "bytes": 39697,
+      "sha256": "43e173ab5c273e2fd6e4dce6bd1581636a921e5126b06949960ae8befd0b9c4c"
+    },
+    "libs/identity-catalogue/src/test/resources/identity-catalogue/collision/alias-ownership.json": {
+      "bytes": 1889,
+      "sha256": "c87f4595351f86eee52d18d311a0e16a3bae28675b780fd82c1fdda2b31ab884"
+    },
+    "libs/identity-catalogue/src/test/resources/identity-catalogue/collision/identity-reservations.json": {
+      "bytes": 26807,
+      "sha256": "5d76382292c568a90d55c21aa18d49e091fb0eabcab0631700977a4cae0bd199"
+    },
+    "libs/identity-catalogue/src/test/resources/identity-catalogue/collision/manifest.json": {
+      "bytes": 21565,
+      "sha256": "5c28789a367f570d4f5c29e70f6242eda1c4e178739b201d2788037820e31857"
+    },
+    "libs/identity-catalogue/src/test/resources/identity-catalogue/negative-cases.json": {
+      "bytes": 5404,
+      "sha256": "f5d9423963c8ac80d3a70b44a068fd3154c71cb63966ce3c377b7352d6d10796"
+    },
+    "libs/identity-catalogue/src/test/resources/identity-catalogue/proof-references.json": {
+      "bytes": 3270,
+      "sha256": "5f6214b5cdf2be6f295e1a50fdf73cdf1138cb5bfb683d0a381a3d16464adc1b"
+    },
+    "libs/identity-catalogue/src/test/resources/identity-catalogue/reserved/alias-ownership.json": {
+      "bytes": 1323,
+      "sha256": "003e2d2e339e32c286814d6f9e5b2350b7a1af9ea1a5346be8dbb9f15a52762b"
+    },
+    "libs/identity-catalogue/src/test/resources/identity-catalogue/reserved/identity-reservations.json": {
+      "bytes": 13475,
+      "sha256": "49cf2a4310ce9177398b3d06bea75346fbc505417b5f37a2a8c3a1731664b38f"
+    },
+    "libs/identity-catalogue/src/test/resources/identity-catalogue/reserved/manifest.json": {
+      "bytes": 21565,
+      "sha256": "08fc5cfcef193c2e31f375ff338594c6a250fda9c6985b0156c704d4e3cb0822"
+    }
+  },
+  "cases": [
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "KNOWN evidence cannot carry a reason and nonKNOWN evidence must carry one()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "manifest hashes and relative path spellings must match their closed lexical formats()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "collision fixtures preserve both case distinct retained owners in generated carriers()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "every KNOWN evidence kind requires an explicit value including generated default arrays()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "NOT_APPLICABLE declarations require the policy reason and POLICY_RULE provenance()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "integer lexical overflow signs and leading zeros are not accepted or rounded()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "scalar values are not coerced into header text evidence booleans or counts()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "decoded unpaired high low reversed and interrupted surrogates are rejected()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "document kinds are fixed and proof references cannot become directory records()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "proof references parse only as recorded metadata with explicitly unknown consumption()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "bounded record collections admit five thousand shapes but not five thousand and one()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "nonnegative integer bounds are preserved as exact long carrier values()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "policy not applicable reason cannot be reused by UNKNOWN or UNAVAILABLE evidence()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "reserved alias ownership parses into the generated relation without releasing its owner()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "valid leap dates and nanosecond UTC timestamp spellings are preserved()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "object array and element types must match without singleton wrapping()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "deep object and array inputs fail closed without accepting a prefix()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "trailing documents tokens and comments are rejected rather than partially parsed()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "unsupported versions labels and enum spellings fail closed()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "integer fields reject fractional and exponent tokens even when mathematically integral()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "all required document headers and root collections must be present()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "absent UNKNOWN arrays retain their status and reason without inferring an empty observation()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "fixed cohort and entity state array cardinalities cannot shrink or grow()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "malformed UTF8 inside an otherwise valid string is never replaced or ignored()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "duplicate ordinary and escaped object keys are rejected before conversion()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "UNKNOWN evidence with a present false zero or empty collection is rejected()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "timestamps require exact UTC Z syntax rather than offsets or permissive date parsing()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "only ordinary JSON whitespace may surround a valid document()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "every evidence kind rejects an explicit null value rather than treating it as absent()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "nonempty string minima and field specific maxima are enforced()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "opaque identifiers are not trimmed case folded normalized or required to be UUIDs()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "known proof-reference expiry before issuance is rejected without granting proof authority()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "required fields within records references and provenance cannot be omitted()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "string limits count Unicode scalars and admit the exact UTF8 boundary()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "impossible calendar dates and times fail even when the timestamp pattern matches()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "manifest file and provenance arrays enforce minimum and maximum lengths()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "valid raw and escaped astral scalars survive carrier conversion exactly()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "valid reserved manifest parses into its generated carrier without establishing authority()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "empty input null arrays and scalar roots are denied by every fixed root method()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "unique claim references are checked before the generated Set can discard duplicates()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "explicit nulls in headers evidence objects values and array items are rejected()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "closed objects reject unknown credential and authority looking fields()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "evidence collection bounds apply before generated collection conversion()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "file byte limit admits an exactly bounded document and rejects one extra whitespace byte()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "invalid escapes and unescaped control characters cannot enter strings()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueDirectoryTest",
+      "name": "reserved identity records retain exact identifiers and explicit false and empty evidence()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "conflicting exact provider subjects block without merging distinct alias owners()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "unverified contacts keep a restrictive disposition rather than verification authority()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "unknown declared source revision remains unknown rather than an empty known value()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "declared byte length cannot differ from actual detached bytes()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "invalid skipped or unreadable counts cannot produce a partial-success preview()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "duplicate identity-local claim references cannot disappear through set conversion()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "relative and non-normalized manifest inputs are rejected()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "unknown retained-channel ownership cannot become an absent or verified recovery path()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "unknown writer watermark and completeness remain restrictive rather than ready()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "duplicate provider identifiers are not silently deduplicated()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "duplicate canonical groups cannot masquerade as separate aliases()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "federated-only input requires provider proof and is not routed to password verification()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "a same-length whitespace change fails the actual detached hash()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "multiple declared identity files retain both collision owners()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "proof references and caller ready flags are not directory authority()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "disabled identities retain reservation and an explicit restrictive disposition()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "inconsistent required writer watermarks are rejected rather than treated as current()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "linked provider input retains all restrictions pending the real provider adapter()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "operator arguments and directory rejection use generic unknown summaries()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "missing and undeclared files prevent a directory preview()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "complete synthetic collision directory retains every exact owner in an immutable non-authorizing preview()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "cohort totals cannot contradict known membership or omit a required kind()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "known restriction facts cannot be hidden behind false cohort membership()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "stale or reassigned retained channels require ownership reconciliation()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "operator JVM seam emits only sanitized blocked-preview counts not identity data()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "duplicate exact identity UIDs cannot be silently overwritten()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "a consistent empty synthetic directory is only a non-authorizing preview()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "all nine cohort kinds and their kind-specific dispositions are required()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "declared collision must equal the complete distinct owner count()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "missing and extra owners fail the full exact ownership relation()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "deleted and tombstoned identities cannot become unreserved or enabled()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "unknown ownership history pagination and expected coverage never establish absence()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "ALL is the identity total and the other six exhaustive migration buckets must reconcile()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "detached revision handling and document kind must match the manifest()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "known anonymous input remains local-only without password or paid ownership conversion()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "declared file record count cannot differ from parsed records()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "duplicate detached declarations are rejected before preview()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "reserved input retains its exact owner without collision or authority()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "unknown disabled evidence and its cohort cannot silently become known false()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "owner revisions and claim references must resolve exactly()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "source intervals and evidence recording times cannot contradict manifest creation()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "unknown provider and recovery arrays cannot use DTO defaults as empty evidence()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "unknown alias claims cannot leave an apparently unreserved complete graph()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "unsafe detached path declarations cannot escape or normalize the input root()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    },
+    {
+      "class": "com.floating.lyrics.identity.catalogue.IdentityCatalogueSemanticsTest",
+      "name": "canonical keys and policy versions cannot be reassigned()",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failureTypes": []
+    }
+  ],
+  "notRawProcessOutput": true,
+  "authorityEstablished": false,
+  "actualIssuerAcceptance": false,
+  "paidServicesUsed": false
+}

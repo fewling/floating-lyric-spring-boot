@@ -1,0 +1,203 @@
+{
+  "handlingLabel": "SYNTHETIC_DRY_RUN",
+  "description": "Authored mutation expectations for root-owned source/backend verification; not executed results. Start each case from reserved fixtures. Rebind detached actual hashes/byte counts when exercising semantic rules, so unrelated manifest integrity failure does not hide the intended assertion.",
+  "cases": [
+    {
+      "name": "unknown-password-field",
+      "document": "identity-reservations.json",
+      "layer": "SHAPE",
+      "rule": "DOCUMENT-01",
+      "operations": [
+        {
+          "op": "add",
+          "path": "/identities/0/passwordHash",
+          "value": "SYNTHETIC_FORBIDDEN_FIELD_NOT_A_HASH"
+        }
+      ]
+    },
+    {
+      "name": "caller-ready-flag",
+      "document": "manifest.json",
+      "layer": "SHAPE",
+      "rule": "DOCUMENT-01",
+      "operations": [
+        {
+          "op": "add",
+          "path": "/ready",
+          "value": true
+        }
+      ]
+    },
+    {
+      "name": "null-false-is-not-evidence",
+      "document": "identity-reservations.json",
+      "layer": "SHAPE",
+      "rule": "DOCUMENT-01",
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/identities/0/disabled/value",
+          "value": null
+        }
+      ]
+    },
+    {
+      "name": "string-false-is-not-boolean",
+      "document": "identity-reservations.json",
+      "layer": "SHAPE",
+      "rule": "DOCUMENT-01",
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/identities/0/disabled/value",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "name": "unknown-state-not-supported",
+      "document": "identity-reservations.json",
+      "layer": "SHAPE",
+      "rule": "DOCUMENT-01",
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/identities/0/deleted/status",
+          "value": "ASSUMED_ABSENT"
+        }
+      ]
+    },
+    {
+      "name": "known-value-missing",
+      "document": "identity-reservations.json",
+      "layer": "SEMANTIC",
+      "rule": "EVIDENCE-01",
+      "operations": [
+        {
+          "op": "remove",
+          "path": "/identities/0/disabled/value"
+        }
+      ]
+    },
+    {
+      "name": "unknown-with-present-false",
+      "document": "identity-reservations.json",
+      "layer": "SEMANTIC",
+      "rule": "EVIDENCE-01",
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/identities/0/disabled/status",
+          "value": "UNKNOWN"
+        },
+        {
+          "op": "add",
+          "path": "/identities/0/disabled/reasonCode",
+          "value": "NOT_OBSERVED"
+        }
+      ]
+    },
+    {
+      "name": "false-empty-known-count-not-unknown",
+      "document": "manifest.json",
+      "layer": "SEMANTIC",
+      "rule": "EVIDENCE-01",
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/coverage/invalidIdentityCount/status",
+          "value": "UNKNOWN"
+        },
+        {
+          "op": "add",
+          "path": "/coverage/invalidIdentityCount/reasonCode",
+          "value": "NOT_OBSERVED"
+        }
+      ]
+    },
+    {
+      "name": "unresolved-owner-cannot-be-dropped",
+      "document": "alias-ownership.json",
+      "layer": "SEMANTIC",
+      "rule": "ALIAS-02",
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/aliasOwnerships/0/owners/0/legacyUid",
+          "value": "Unresolved-Synthetic-Owner"
+        }
+      ]
+    },
+    {
+      "name": "policy-version-mismatch",
+      "document": "alias-ownership.json",
+      "layer": "SEMANTIC",
+      "rule": "ALIAS-02",
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/aliasOwnerships/0/aliasPolicyVersion",
+          "value": "synthetic-unreviewed-other-version"
+        }
+      ]
+    },
+    {
+      "name": "single-owner-false-collision-claim",
+      "document": "alias-ownership.json",
+      "layer": "SEMANTIC",
+      "rule": "ALIAS-03",
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/aliasOwnerships/0/collision/value",
+          "value": true
+        }
+      ]
+    },
+    {
+      "name": "claimed-actor-is-not-authentication",
+      "document": "manifest.json",
+      "layer": "AUTHORITY",
+      "rule": "AUTHORITY-01",
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/custody/actorRef/value",
+          "value": "synthetic-claimed-administrator"
+        }
+      ]
+    },
+    {
+      "name": "unknown-history-is-not-zero-history",
+      "document": "manifest.json",
+      "layer": "AUTHORITY",
+      "rule": "COVERAGE-01",
+      "operations": [
+        {
+          "op": "replace",
+          "path": "/coverage/ownershipHistoryComplete",
+          "value": {
+            "status": "UNKNOWN",
+            "reasonCode": "NOT_OBSERVED",
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "synthetic-label-does-not-authorize-ready",
+      "document": "manifest.json",
+      "layer": "AUTHORITY",
+      "rule": "AUTHORITY-01",
+      "operations": []
+    }
+  ]
+}

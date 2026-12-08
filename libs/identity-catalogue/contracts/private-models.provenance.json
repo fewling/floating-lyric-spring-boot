@@ -1,0 +1,194 @@
+{
+  "format": "PRIVATE_IDENTITY_CATALOGUE_MODEL_PROVENANCE",
+  "version": "1",
+  "producerRepository": "https://github.com/fewling/flutter-floating-lyric-openapi",
+  "producerCommit": "b1dfa62ce955594f8fe4b329915509519a109724",
+  "producerPublication": "PUSHED_FORMATTER_SOURCE_CHECKPOINT_NOT_ISSUER_ACCEPTANCE",
+  "generatorVersion": "7.23.0",
+  "generatorJarSha256": "cb087e40001e31eb08ef6140dd5de10938dbeb89016a1fe0481eaa25cd569026",
+  "modelTextFormat": "UTF8_LF_NO_TRAILING_ASCII_HORIZONTAL_WHITESPACE_SINGLE_FINAL_LF",
+  "sourceInputs": [
+    {
+      "name": "identity-catalogue.openapi.yaml",
+      "bytes": 56479,
+      "sha256": "ba446a701dbe93e3a39688a892d82bb280a23807a97d8c53238ac1df0a952eec"
+    },
+    {
+      "name": "private-identity-catalogue-generator-config.json",
+      "bytes": 684,
+      "sha256": "860a6a629d990bbc5a1a2154807e1b94e75908378d12e9f046fa94dd43684d72"
+    },
+    {
+      "name": "openapitools.json",
+      "bytes": 137,
+      "sha256": "f5e1e5ddc531940ef72758c997cf6f9bae24f2636d1d0c9ba2474eb98e96d8d7"
+    },
+    {
+      "name": "generate-private-identity-catalogue-models.ps1",
+      "bytes": 15466,
+      "sha256": "8dcde6587ad1a6a3b6a0d93f0525604009d56978d2824c39d7271912f71d00ca"
+    },
+    {
+      "name": "java.exe",
+      "bytes": 50296,
+      "sha256": "d412ea875f8d8441db42c15dfacb52d95e76ceaee72d58f4ef81c7a9e5836707"
+    },
+    {
+      "name": "openapi-generator-cli-7.23.0.jar",
+      "bytes": 31730439,
+      "sha256": "cb087e40001e31eb08ef6140dd5de10938dbeb89016a1fe0481eaa25cd569026"
+    }
+  ],
+  "qualifiedGenerationReceiptSha256": "0154baceecfda6dc2805dbe7704058b8071a8321e15df15a7f18aaca012b2b04",
+  "generatorOwnerSha256": "7e0d82883a5e045f2f96c252815034f9ffcc1bd50e6b8103f467e4ab61e9a8a3",
+  "generatedJavaFiles": {
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/AliasClaim.java": {
+      "bytes": 12142,
+      "sha256": "dc6a423b5b4bad776fbce85995b5843eb58848909b8fbd0d33c56531e153a0cf"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/AliasOwner.java": {
+      "bytes": 7123,
+      "sha256": "86d7adafe01825be5016b6e7f8dec7d170888c40dd05fbe5c2b2f142c0f291ac"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/AliasOwnership.java": {
+      "bytes": 6715,
+      "sha256": "01033faf74f0012a5bfd1fcd702ac3b94f90547ec0653bcff8d013aa402fe913"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/AliasOwnershipFile.java": {
+      "bytes": 10386,
+      "sha256": "d97cff1f60895f309d81b4626364e0be2471db1160ed7ad970cc83ae7e7c4544"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/AliasPolicyReference.java": {
+      "bytes": 6635,
+      "sha256": "a8c53d2eb38ca3f6bb7443a926c3bcc73597fb058984c20a9bf230a5774daa58"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/AliasSetEvidence.java": {
+      "bytes": 9044,
+      "sha256": "9227eddf116539629af0412397c9ba53c37be6df573b43901bacb66978d6d7be"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/BooleanEvidence.java": {
+      "bytes": 8623,
+      "sha256": "c6ed106501565958e4421609331373b5a9305a81161833f8ccb4a0c0b8ce04a7"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/CatalogueCoverage.java": {
+      "bytes": 15285,
+      "sha256": "617a73f787ecdb8fb3f3b07cb61a55f785df85b59d4f32b6e07ae7b31897e0ec"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/CatalogueCustody.java": {
+      "bytes": 8661,
+      "sha256": "48ab33fa088c73f97876f5a6650f1f3bc31df1798f638e317caa4a44f15c212f"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/CatalogueManifest.java": {
+      "bytes": 16099,
+      "sha256": "ac4cf87921d7fee4bc441ee4f51331c15fb1637cea607a0de9f0587d06a28eb7"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/CatalogueSource.java": {
+      "bytes": 9179,
+      "sha256": "7cf9bce3f8b87a1dbc0f4fe0bf9bba54bd6e20c59f7680d9619084e47492440e"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/CohortAssessment.java": {
+      "bytes": 7838,
+      "sha256": "6548f3221348dc0dad21b355a516b150d050df5d99afc8e711aaa29ea58ba968"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/CohortCount.java": {
+      "bytes": 5054,
+      "sha256": "cc89c7985bfa3f3f4a411955a364c372ac63887389a31fecd49d650fb1fb4fb0"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/CountEvidence.java": {
+      "bytes": 8698,
+      "sha256": "6106bfb63524ff9f69c042cf9ee7c5cdef6a1bce748462256f0cd4c5ded94bf6"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/EntityStateCount.java": {
+      "bytes": 5151,
+      "sha256": "b641d12498853b589ec7f72aa8239b2cb217b587414b80a12a8b977a2d992279"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/EvidenceProvenance.java": {
+      "bytes": 8451,
+      "sha256": "5f3dc01c48e1a0842d8d8079d88b843376d575023488f4e1cdfbab3e6805c970"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/IdentityReservation.java": {
+      "bytes": 15047,
+      "sha256": "874de78809cbc094c36f957a40e9dd52e708fd39308a33c3c3b06fc877d5db45"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/IdentityReservationFile.java": {
+      "bytes": 10396,
+      "sha256": "5c1a5d13f6e1e9d1efe274f44b985655568e7dc21ce5dda88a811aa1b4dd8d3d"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/IssuerTarget.java": {
+      "bytes": 5950,
+      "sha256": "a9a4916506d56be0f513804cfbedff60b401633e682eabb9b0ce520d79efc5a8"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/ManifestFile.java": {
+      "bytes": 7915,
+      "sha256": "579b715a781056dbbc9e311631c68b4052d270894585b4d13d81608f23908d8f"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/MigrationEvidence.java": {
+      "bytes": 9788,
+      "sha256": "8d2c5ee30ca0af2d4eaa698ae87e0f30115cfa0e1ca6e16e7fc6bf536ab5fbb4"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/ProofConsumptionEvidence.java": {
+      "bytes": 9677,
+      "sha256": "902a6af313414043d5e3853438ecbb600f4a22e7ef160dfca1d5a9ec878fc769"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/ProofReference.java": {
+      "bytes": 16990,
+      "sha256": "ae9b1eb7a963edc022c53327fca1c92cf563ccdb372078ea9ce8c53844f2ed94"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/ProofReferenceFile.java": {
+      "bytes": 10506,
+      "sha256": "bcbbb2f64a09bb2b129a940c82ef89d37f90ac0296e93e972036be49ee17b39a"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/ProviderIdentity.java": {
+      "bytes": 6387,
+      "sha256": "7fd5f059cecc5846231ea89c91c9541ff2cd060d31050795d7616e773a57f582"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/ProviderSetEvidence.java": {
+      "bytes": 9115,
+      "sha256": "ef28e453cff3c436b45c8958d1f5c5901d35db649b0fde8f23f5340f07abee07"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/RecoveryChannel.java": {
+      "bytes": 12484,
+      "sha256": "2b50d1013b8293718f6b455d1983c58c30140fb6faf4c788e6cdd7cf84c86818"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/RecoveryChannelSetEvidence.java": {
+      "bytes": 9248,
+      "sha256": "49c24bae5e2a9ed6dfec3666a4dcd8655aa13283ffe76ce71860ad73d8e564a1"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/TextEvidence.java": {
+      "bytes": 8628,
+      "sha256": "dbece1ea3a4c07b5e5623636fbfeedc727a706d329ea6e6aecc9a5a865d73359"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/TimestampEvidence.java": {
+      "bytes": 8778,
+      "sha256": "f655b31431a7096b901cd5abfb367b3486e32da3d873df64b62a6674f7e3e12e"
+    },
+    "src/generated/java/com/floating/lyrics/identity/catalogue/generated/WriterCoverage.java": {
+      "bytes": 10112,
+      "sha256": "bc541efad046543f7c82944af37699937101508ad6fcd6cddfa4cc364e88a1a6"
+    }
+  },
+  "handEditedGeneratedModels": false,
+  "semanticOrIssuerAcceptance": false,
+  "producerCommitSourceBindings": [
+    {
+      "path": "contracts/private/identity-catalogue.openapi.yaml",
+      "bytes": 56479,
+      "sha256": "ba446a701dbe93e3a39688a892d82bb280a23807a97d8c53238ac1df0a952eec"
+    },
+    {
+      "path": "private-identity-catalogue-generator-config.json",
+      "bytes": 684,
+      "sha256": "860a6a629d990bbc5a1a2154807e1b94e75908378d12e9f046fa94dd43684d72"
+    },
+    {
+      "path": "openapitools.json",
+      "bytes": 137,
+      "sha256": "f5e1e5ddc531940ef72758c997cf6f9bae24f2636d1d0c9ba2474eb98e96d8d7"
+    },
+    {
+      "path": "scripts/generate-private-identity-catalogue-models.ps1",
+      "bytes": 15466,
+      "sha256": "8dcde6587ad1a6a3b6a0d93f0525604009d56978d2824c39d7271912f71d00ca"
+    }
+  ]
+}

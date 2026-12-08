@@ -1,0 +1,766 @@
+{
+  "format": "IDENTITY_RESERVATION_FILE",
+  "schemaVersion": "1",
+  "handlingLabel": "SYNTHETIC_DRY_RUN",
+  "catalogueRevision": "synthetic-catalogue-v1",
+  "identities": [
+    {
+      "legacyUid": "Synthetic-Legacy-Owner",
+      "recordRevision": "synthetic-record-v1",
+      "provenance": [
+        {
+          "evidenceRef": "synthetic-fixture/not-production-evidence",
+          "recordedAt": "2026-01-01T00:00:00Z",
+          "method": "SYNTHETIC_FIXTURE",
+          "sourceRevision": "synthetic-source-v1",
+          "actorRef": "synthetic-actor-metadata-not-authentication"
+        }
+      ],
+      "providers": {
+        "status": "KNOWN",
+        "value": [
+          {
+            "providerId": "password",
+            "subject": {
+              "status": "KNOWN",
+              "value": "Synthetic-Legacy-Owner",
+              "provenance": [
+                {
+                  "evidenceRef": "synthetic-fixture/not-production-evidence",
+                  "recordedAt": "2026-01-01T00:00:00Z",
+                  "method": "SYNTHETIC_FIXTURE",
+                  "sourceRevision": "synthetic-source-v1",
+                  "actorRef": "synthetic-actor-metadata-not-authentication"
+                }
+              ]
+            },
+            "issuer": {
+              "status": "KNOWN",
+              "value": "synthetic-legacy-auth",
+              "provenance": [
+                {
+                  "evidenceRef": "synthetic-fixture/not-production-evidence",
+                  "recordedAt": "2026-01-01T00:00:00Z",
+                  "method": "SYNTHETIC_FIXTURE",
+                  "sourceRevision": "synthetic-source-v1",
+                  "actorRef": "synthetic-actor-metadata-not-authentication"
+                }
+              ]
+            },
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          }
+        ],
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "aliases": {
+        "status": "KNOWN",
+        "value": [
+          {
+            "claimRef": "synthetic-email-claim",
+            "kind": "EMAIL",
+            "rawValue": "Reserved-Synthetic@example.invalid",
+            "sourceField": "synthetic.email",
+            "providerId": {
+              "status": "KNOWN",
+              "value": "password",
+              "provenance": [
+                {
+                  "evidenceRef": "synthetic-fixture/not-production-evidence",
+                  "recordedAt": "2026-01-01T00:00:00Z",
+                  "method": "SYNTHETIC_FIXTURE",
+                  "sourceRevision": "synthetic-source-v1",
+                  "actorRef": "synthetic-actor-metadata-not-authentication"
+                }
+              ]
+            },
+            "verified": {
+              "status": "KNOWN",
+              "value": true,
+              "provenance": [
+                {
+                  "evidenceRef": "synthetic-fixture/not-production-evidence",
+                  "recordedAt": "2026-01-01T00:00:00Z",
+                  "method": "SYNTHETIC_FIXTURE",
+                  "sourceRevision": "synthetic-source-v1",
+                  "actorRef": "synthetic-actor-metadata-not-authentication"
+                }
+              ]
+            },
+            "canonicalValue": {
+              "status": "KNOWN",
+              "value": "Reserved-Synthetic@example.invalid",
+              "provenance": [
+                {
+                  "evidenceRef": "synthetic-fixture/not-production-evidence",
+                  "recordedAt": "2026-01-01T00:00:00Z",
+                  "method": "SYNTHETIC_FIXTURE",
+                  "sourceRevision": "synthetic-source-v1",
+                  "actorRef": "synthetic-actor-metadata-not-authentication"
+                }
+              ]
+            },
+            "canonicalPolicyVersion": {
+              "status": "KNOWN",
+              "value": "synthetic-exact-v1",
+              "provenance": [
+                {
+                  "evidenceRef": "synthetic-fixture/not-production-evidence",
+                  "recordedAt": "2026-01-01T00:00:00Z",
+                  "method": "SYNTHETIC_FIXTURE",
+                  "sourceRevision": "synthetic-source-v1",
+                  "actorRef": "synthetic-actor-metadata-not-authentication"
+                }
+              ]
+            },
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          }
+        ],
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "emailVerified": {
+        "status": "KNOWN",
+        "value": true,
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "disabled": {
+        "status": "KNOWN",
+        "value": false,
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "deleted": {
+        "status": "KNOWN",
+        "value": false,
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "tombstoned": {
+        "status": "KNOWN",
+        "value": false,
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "recoveryChannels": {
+        "status": "KNOWN",
+        "value": [],
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "migration": {
+        "status": "KNOWN",
+        "value": "NOT_MIGRATED",
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "cohorts": [
+        {
+          "kind": "PASSWORD",
+          "membership": {
+            "status": "KNOWN",
+            "value": true,
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          },
+          "disposition": "RESERVED_PASSWORD_PROOF_REQUIRED"
+        },
+        {
+          "kind": "ANONYMOUS",
+          "membership": {
+            "status": "KNOWN",
+            "value": false,
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          },
+          "disposition": "NOT_APPLICABLE"
+        },
+        {
+          "kind": "FEDERATED_ONLY",
+          "membership": {
+            "status": "KNOWN",
+            "value": false,
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          },
+          "disposition": "NOT_APPLICABLE"
+        },
+        {
+          "kind": "LINKED_PROVIDER",
+          "membership": {
+            "status": "KNOWN",
+            "value": false,
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          },
+          "disposition": "NOT_APPLICABLE"
+        },
+        {
+          "kind": "UNVERIFIED",
+          "membership": {
+            "status": "KNOWN",
+            "value": false,
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          },
+          "disposition": "NOT_APPLICABLE"
+        },
+        {
+          "kind": "DISABLED",
+          "membership": {
+            "status": "KNOWN",
+            "value": false,
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          },
+          "disposition": "NOT_APPLICABLE"
+        },
+        {
+          "kind": "DELETED_OR_TOMBSTONED",
+          "membership": {
+            "status": "KNOWN",
+            "value": false,
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          },
+          "disposition": "NOT_APPLICABLE"
+        },
+        {
+          "kind": "ALIAS_COLLISION",
+          "membership": {
+            "status": "KNOWN",
+            "value": true,
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          },
+          "disposition": "COLLISION_RECONCILIATION_REQUIRED"
+        },
+        {
+          "kind": "STALE_OR_REASSIGNED_RECOVERY",
+          "membership": {
+            "status": "KNOWN",
+            "value": false,
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          },
+          "disposition": "NOT_APPLICABLE"
+        }
+      ]
+    },
+    {
+      "legacyUid": "synthetic-legacy-owner",
+      "recordRevision": "synthetic-record-v1",
+      "provenance": [
+        {
+          "evidenceRef": "synthetic-fixture/not-production-evidence",
+          "recordedAt": "2026-01-01T00:00:00Z",
+          "method": "SYNTHETIC_FIXTURE",
+          "sourceRevision": "synthetic-source-v1",
+          "actorRef": "synthetic-actor-metadata-not-authentication"
+        }
+      ],
+      "providers": {
+        "status": "KNOWN",
+        "value": [
+          {
+            "providerId": "password",
+            "subject": {
+              "status": "KNOWN",
+              "value": "synthetic-legacy-owner",
+              "provenance": [
+                {
+                  "evidenceRef": "synthetic-fixture/not-production-evidence",
+                  "recordedAt": "2026-01-01T00:00:00Z",
+                  "method": "SYNTHETIC_FIXTURE",
+                  "sourceRevision": "synthetic-source-v1",
+                  "actorRef": "synthetic-actor-metadata-not-authentication"
+                }
+              ]
+            },
+            "issuer": {
+              "status": "KNOWN",
+              "value": "synthetic-legacy-auth",
+              "provenance": [
+                {
+                  "evidenceRef": "synthetic-fixture/not-production-evidence",
+                  "recordedAt": "2026-01-01T00:00:00Z",
+                  "method": "SYNTHETIC_FIXTURE",
+                  "sourceRevision": "synthetic-source-v1",
+                  "actorRef": "synthetic-actor-metadata-not-authentication"
+                }
+              ]
+            },
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          }
+        ],
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "aliases": {
+        "status": "KNOWN",
+        "value": [
+          {
+            "claimRef": "synthetic-email-claim",
+            "kind": "EMAIL",
+            "rawValue": "Reserved-Synthetic@example.invalid",
+            "sourceField": "synthetic.email",
+            "providerId": {
+              "status": "KNOWN",
+              "value": "password",
+              "provenance": [
+                {
+                  "evidenceRef": "synthetic-fixture/not-production-evidence",
+                  "recordedAt": "2026-01-01T00:00:00Z",
+                  "method": "SYNTHETIC_FIXTURE",
+                  "sourceRevision": "synthetic-source-v1",
+                  "actorRef": "synthetic-actor-metadata-not-authentication"
+                }
+              ]
+            },
+            "verified": {
+              "status": "KNOWN",
+              "value": true,
+              "provenance": [
+                {
+                  "evidenceRef": "synthetic-fixture/not-production-evidence",
+                  "recordedAt": "2026-01-01T00:00:00Z",
+                  "method": "SYNTHETIC_FIXTURE",
+                  "sourceRevision": "synthetic-source-v1",
+                  "actorRef": "synthetic-actor-metadata-not-authentication"
+                }
+              ]
+            },
+            "canonicalValue": {
+              "status": "KNOWN",
+              "value": "Reserved-Synthetic@example.invalid",
+              "provenance": [
+                {
+                  "evidenceRef": "synthetic-fixture/not-production-evidence",
+                  "recordedAt": "2026-01-01T00:00:00Z",
+                  "method": "SYNTHETIC_FIXTURE",
+                  "sourceRevision": "synthetic-source-v1",
+                  "actorRef": "synthetic-actor-metadata-not-authentication"
+                }
+              ]
+            },
+            "canonicalPolicyVersion": {
+              "status": "KNOWN",
+              "value": "synthetic-exact-v1",
+              "provenance": [
+                {
+                  "evidenceRef": "synthetic-fixture/not-production-evidence",
+                  "recordedAt": "2026-01-01T00:00:00Z",
+                  "method": "SYNTHETIC_FIXTURE",
+                  "sourceRevision": "synthetic-source-v1",
+                  "actorRef": "synthetic-actor-metadata-not-authentication"
+                }
+              ]
+            },
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          }
+        ],
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "emailVerified": {
+        "status": "KNOWN",
+        "value": true,
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "disabled": {
+        "status": "KNOWN",
+        "value": false,
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "deleted": {
+        "status": "KNOWN",
+        "value": false,
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "tombstoned": {
+        "status": "KNOWN",
+        "value": false,
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "recoveryChannels": {
+        "status": "KNOWN",
+        "value": [],
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "migration": {
+        "status": "KNOWN",
+        "value": "NOT_MIGRATED",
+        "provenance": [
+          {
+            "evidenceRef": "synthetic-fixture/not-production-evidence",
+            "recordedAt": "2026-01-01T00:00:00Z",
+            "method": "SYNTHETIC_FIXTURE",
+            "sourceRevision": "synthetic-source-v1",
+            "actorRef": "synthetic-actor-metadata-not-authentication"
+          }
+        ]
+      },
+      "cohorts": [
+        {
+          "kind": "PASSWORD",
+          "membership": {
+            "status": "KNOWN",
+            "value": true,
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          },
+          "disposition": "RESERVED_PASSWORD_PROOF_REQUIRED"
+        },
+        {
+          "kind": "ANONYMOUS",
+          "membership": {
+            "status": "KNOWN",
+            "value": false,
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          },
+          "disposition": "NOT_APPLICABLE"
+        },
+        {
+          "kind": "FEDERATED_ONLY",
+          "membership": {
+            "status": "KNOWN",
+            "value": false,
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          },
+          "disposition": "NOT_APPLICABLE"
+        },
+        {
+          "kind": "LINKED_PROVIDER",
+          "membership": {
+            "status": "KNOWN",
+            "value": false,
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          },
+          "disposition": "NOT_APPLICABLE"
+        },
+        {
+          "kind": "UNVERIFIED",
+          "membership": {
+            "status": "KNOWN",
+            "value": false,
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          },
+          "disposition": "NOT_APPLICABLE"
+        },
+        {
+          "kind": "DISABLED",
+          "membership": {
+            "status": "KNOWN",
+            "value": false,
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          },
+          "disposition": "NOT_APPLICABLE"
+        },
+        {
+          "kind": "DELETED_OR_TOMBSTONED",
+          "membership": {
+            "status": "KNOWN",
+            "value": false,
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          },
+          "disposition": "NOT_APPLICABLE"
+        },
+        {
+          "kind": "ALIAS_COLLISION",
+          "membership": {
+            "status": "KNOWN",
+            "value": true,
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          },
+          "disposition": "COLLISION_RECONCILIATION_REQUIRED"
+        },
+        {
+          "kind": "STALE_OR_REASSIGNED_RECOVERY",
+          "membership": {
+            "status": "KNOWN",
+            "value": false,
+            "provenance": [
+              {
+                "evidenceRef": "synthetic-fixture/not-production-evidence",
+                "recordedAt": "2026-01-01T00:00:00Z",
+                "method": "SYNTHETIC_FIXTURE",
+                "sourceRevision": "synthetic-source-v1",
+                "actorRef": "synthetic-actor-metadata-not-authentication"
+              }
+            ]
+          },
+          "disposition": "NOT_APPLICABLE"
+        }
+      ]
+    }
+  ]
+}

@@ -8,3 +8,13 @@ services/core/src/test/resources/local-config-activation/artifact-*.json -text
 
 # Private test controller hash must survive Windows checkout unchanged.
 scripts/local-runtime-config-test-transport.py text eol=lf
+
+# Byte-bound identity sources and synthetic manifests use a stable LF profile.
+libs/identity-protection/** text eol=lf
+libs/identity-catalogue/** text eol=lf
+services/identity-hooks/** text eol=lf
+infra/workloads/identity/** text eol=lf
+libs/identity-catalogue/src/test/resources/identity-catalogue/** -text
+libs/identity-catalogue/contracts/** -text
+services/identity-hooks/verification/** -text
+infra/workloads/identity/verification/** -text

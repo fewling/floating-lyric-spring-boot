@@ -14,6 +14,7 @@ pluginManagement {
 // Shared libraries — plain jars that services compile against.
 include("libs:contracts")
 include("libs:identity-protection")
+include("libs:identity-catalogue")
 
 // Deployable services — each builds its own Spring Boot jar and runs on its own.
 include("services:core")
