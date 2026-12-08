@@ -106,3 +106,46 @@ generated classfiles** remain byte-identical to the classes exercised by c02;
 the formatter changed source whitespace only. The c02 receipt remains its original
 execution, not a newly fabricated CLI attempt. Producer-publication metadata was
 refreshed afterward against the four exact committed source inputs.
+
+## Integrated source and installed-operator checkpoint
+
+Backend source commit `0ea375e9d9d207f899b313bf55e6fa36cf916c5c` integrates this
+module and the injected signup boundary. The fresh combined execution passed
+**158 tests, zero failures/errors/skips**: domain 28, strict documents 46,
+directory semantics 45, stream boundary 39; original Gradle exit 0.
+[The combined derived summary](verification/local-combined-tests-i35-r01.json)
+binds its source/build/lock inputs and actual terminal receipt SHA256
+`be0db9ec2cbf7dec5c2e3014a0abed2ced4ac554d1e0eb04c2bc41afb19753da`.
+Selected raw inputs, tools and HEAD/blob/status references stayed unchanged, and
+the original runtime Job and handles closed ordinarily.
+
+The separate installed-package p02 execution built `installDist` offline, then
+ran the unedited generated Windows launcher from a fresh installed directory,
+without Gradle or source classpaths for the application cases. Its actual native
+launcher exits were **3 / 3 / 2** for collision / reserved / bad arguments, with
+exact sanitized summary lines and empty stderr. Seven packaged JARs and two
+launchers matched their actual resolved/generated output bytes; the packaged
+schema resource matched the pinned bundle. All four original Jobs/handles closed
+ordinarily; source/tools, synthetic trees, package and resolved-runtime inputs
+were byte/membership-stable. A local JDK 25 is required for this thin application
+package; the verification supplied its pinned JAVA_HOME explicitly.
+[The installed CLI derived summary](verification/local-installed-cli-i36-p02.json)
+binds actual terminal receipt SHA256
+`a3dfc6a3ff548c8ff5793ce49f51987a6050631cf3569ee836c0b0aeb22a12bc`.
+
+The earlier p01 install failed before any application case: its verification init
+also visited the included convention-plugin build and threw "Expected application
+project is missing". The correction scopes that external init to the explicit
+canonical main build root and validates actual rootDirectory metadata. A fresh
+p02 passed with identical application-source inputs; p01 remains failed and its
+original receipt is retained. No application-code workaround or source/dependency
+change was needed.
+
+These summaries were derived and added after the executions, so their tested
+source revision remains the immutable commit above, not a later documentation
+commit. The earlier Gradle-run c02 evidence remains a distinct historical tier.
+Installed local CLI coverage is not a production release, real issuer/native app,
+trusted catalogue/proof/publication, physical schema/import or deadline/cost GO.
+DAT-001 and NO_GO_ALIAS_MUTATION_UNRESOLVED remain unchanged. No paid service was
+used and no cloud deployment, legacy-data export/import or issuer/database
+operation was performed.
